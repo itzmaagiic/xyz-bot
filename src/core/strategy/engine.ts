@@ -48,6 +48,11 @@ export interface EngineMemory {
   bagBlocked: Set<string>;
   /** map index the blocked list belongs to */
   bagMap: number;
+  /**
+   * full team: the member the catch simulation replaced for the newcomer (D-055) – the swap screen follows it
+   * instead of its own raw-score rule, so a catch picked for the league is not thrown away there
+   */
+  plannedRelease: { incoming: number; release: number; why: string } | null;
 }
 
 export function newMemory(): EngineMemory {
@@ -58,6 +63,7 @@ export function newMemory(): EngineMemory {
     pendingBag: null,
     bagBlocked: new Set(),
     bagMap: -1,
+    plannedRelease: null,
   };
 }
 
@@ -234,9 +240,9 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
       return { kind: 'wait', ms: 700, why: 'battle running' };
     }
     case 'catch':
-      return decideCatch(state, doc);
+      return decideCatch(state, doc, mem);
     case 'swap':
-      return decideSwap(state, doc);
+      return decideSwap(state, doc, mem);
     case 'item': {
       const cards = Array.from(doc.querySelectorAll('#item-choices .item-card'));
       if (!cards.length) return { kind: 'wait', ms: 500, why: 'items loading' };
@@ -568,7 +574,8 @@ function decideMap(state: GameState, doc: Document, s: BotSettings, mem: EngineM
   };
 }
 
-function decideCatch(state: GameState, doc: Document): Decision {
+function decideCatch(state: GameState, doc: Document, mem: EngineMemory): Decision {
+  mem.plannedRelease = null; // a plan only lives from this catch to its swap screen
   const domCards = readCards(doc, '#catch-choices .poke-card');
   if (!domCards.length) {
     if (shown(doc, '#btn-skip-catch')) return { kind: 'wait', ms: 500, why: 'catch options loading' };
@@ -596,6 +603,15 @@ function decideCatch(state: GameState, doc: Document): Decision {
     }));
     const t = trace(options, id(pick.index), sim.find((o) => o.index === pick.index)?.current ?? null);
     if (pick.index < 0) return { kind: 'click', selector: '#btn-skip-catch', why: pick.why, trace: t };
+    const incoming = offer[pick.index];
+    if (incoming && run.team.length >= run.maxTeamSize) {
+      // D-055: the simulation replaced the first member with the lowest level (simulateCatch) – the swap screen
+      // releases exactly that one, so the simulated value is what the team really gets
+      let lo = 0;
+      run.team.forEach((m, i) => (m.level < run.team[lo]!.level ? (lo = i) : 0));
+      const out = run.team[lo];
+      if (out) mem.plannedRelease = { incoming: incoming.speciesId, release: out.speciesId, why: pick.why };
+    }
     return { kind: 'click', selector: '#catch-choices .poke-card', index: pick.index, why: pick.why, trace: t };
   }
   const c = chooseCatch(offer, run?.team ?? [], run?.maxTeamSize ?? 6, vsTypes(run));
@@ -610,7 +626,7 @@ function decideCatch(state: GameState, doc: Document): Decision {
   };
 }
 
-function decideSwap(state: GameState, doc: Document): Decision {
+function decideSwap(state: GameState, doc: Document, mem: EngineMemory): Decision {
   const incomingEl = doc.querySelector('#swap-incoming .poke-card');
   const incoming = incomingEl ? parsePokeCard(incomingEl) : null;
   const domTeam = readCards(doc, '#swap-choices .poke-card');
@@ -625,6 +641,18 @@ function decideSwap(state: GameState, doc: Document): Decision {
     };
   if (!domTeam.length) return { kind: 'wait', ms: 500, why: 'swap screen loading' };
   const team = state.run && sameSpecies(state.run.team, domTeam) ? state.run.team : domTeam;
+  const plan = mem.plannedRelease;
+  // the plan stays until the next catch: a retried click on this screen must decide the same way
+  if (plan && incoming && incoming.speciesId === plan.incoming) {
+    const idx = domTeam.findIndex((m) => m.speciesId === plan.release);
+    if (idx >= 0)
+      return {
+        kind: 'click',
+        selector: '#swap-choices .poke-card',
+        index: idx,
+        why: `release ${team[idx]?.name ?? domTeam[idx]!.name} for ${incoming.name}, as simulated at the catch (${plan.why})`,
+      };
+  }
   const c = chooseRelease(incoming, team);
   if (c.index < 0) {
     if (shown(doc, '#btn-cancel-swap')) return { kind: 'click', selector: '#btn-cancel-swap', why: c.why };

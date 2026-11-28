@@ -320,3 +320,21 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 - Die Niederlagen fallen weiter beim Champion (10 von 11 im 5. Liga-Kampf). Eine frühe Niederlage: Regigigas kam aus einem wilden Kampf mit unter ⅓ KP zu Whitney (Simulation 20 %).
 - Bei etwa 20 Runs je Seite kann der Unterschied Zufall sein (grob p ≈ 0,2). Eine Verbesserung ist aber nicht zu sehen. Deshalb folgt ein **paralleler A/B-Test** mit Schalter `partialDamage`: `chal16a` aus, `chal16b` an, gleiche Zeit, gleiche Spielversion.
 
+### Warum der Champion gewinnt (Regigigas-Runs `chal13b`–`chal15`)
+| Liga | Champion | Siege |
+|---|---|---|
+| Sinnoh | Cynthia (gemischt) | 5 von 6 |
+| Johto | Lance (Drache) | 5 von 8 |
+| Kanto | Blau (gemischt) | 3 von 5 |
+| Unova | Lauro (gemischt) | 5 von 9 |
+| Hoenn | Troy, nur Stahl (Metagross ×3, Stolloss, Heatran, Jirachi) | 3 von 10 |
+| Kalos | Diantha (Fee, Gestein, Drache) | 1 von 7 |
+- Jedes Pokémon greift **nur mit eigenen Typen** an (`getBestMove`). Typ-Items wirken nur bei passendem Typ, das Metronom nutzt den zweiten eigenen Typ, und TMs heben nur die Attackenstufe. Regigigas (nur Normal) trifft Stahl und Gestein mit ×0,5 und Geist gar nicht.
+- Gegen Troy und Diantha muss also der Rest des Teams treffen. Damit zählen die Fänge mit vollem Team, siehe Änderung 13.
+- Die Liga wird erst nach der Starterwahl ausgelost (`initWorldTournamentTypes` nutzt den Typ des Starters). Der Starter kann sich also nicht nach der Liga richten.
+- Der Level-Rückstand zum Champion beträgt etwa 35 (Team ≈ 95, Champion ≈ 130). Level-Relikte schließen ihn nicht: Sternenstaub gibt 15 % Chance auf +1 je Kampf.
+
+### Änderung 13: Der Tausch folgt dem Plan der Fang-Simulation (2026-11-28, D-055)
+- Mit vollem Team hat der Tausch-Bildschirm die Wahl der Fang-Simulation 14-mal verworfen („schwächer als jedes Mitglied“). Darunter waren Mantine (0,40 → 1,25) und Meganium (0,33 → 0,46) auf der Liga-Karte verlorener Runs.
+- Jetzt gibt der Tausch genau das Mitglied frei, das die Simulation ersetzt hat.
+

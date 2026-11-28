@@ -523,3 +523,15 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Nebenbefund aus derselben Prüfung: v3.9 wählt mit den Tasten 1 und 2 den linken oder rechten Pfad auf der Karte, aber nur **ohne** Shift (`_shiftLike`). Der Bot tauscht die Spitze mit Shift+1…6, das trifft weiter `swapPartyLeadWith`. Es gibt also keinen Konflikt.
 - Prüfung: `tests/unit/ranked.test.ts`, R-042 und R-261.
 
+**D-055 – Volles Team: Der Tausch folgt dem Plan der Fang-Simulation** (2026-11-28, Auswertung `chal14`/`chal15`)
+- Befund: Mit vollem Team simuliert `simulateCatch` jeden Kandidaten so, dass er das Mitglied mit dem niedrigsten Level ersetzt, und bewertet das gegen Arena, nächste Arena und Liga. Der Tausch-Bildschirm danach entschied aber neu nach Rohwert (`chooseRelease`, `monScore`):
+  - 14-mal „ist schwächer als jedes Mitglied – Team behalten“. Damit war der gefangene Kandidat verloren.
+  - 34-mal wurde „das schwächste“ Mitglied nach Rohwert freigegeben, nicht unbedingt das simulierte.
+  - Beispiele auf der Liga-Karte von verlorenen Runs: Mantine mit Wert 0,40 → 1,25 und Meganium mit 0,33 → 0,46. Beide Male behielt der Tausch das alte Team.
+- Entscheidung:
+  - `decideCatch` merkt sich bei vollem Team, wen die Simulation ersetzt hat (`plannedRelease`: Neuling, freizugebendes Mitglied, Begründung). Die Regel ist dieselbe wie in der Simulation: das erste Mitglied mit dem niedrigsten Level.
+  - `decideSwap` gibt genau dieses Mitglied frei, wenn der Neuling passt. Fehlt das Mitglied oder ist es ein anderer Neuling (Legendären- oder Geschenkknoten), gilt die alte Regel.
+  - Der Plan gilt bis zum nächsten Fang. So entscheidet ein wiederholter Klick auf demselben Bildschirm gleich.
+- Grenze: Die Simulation probiert nur das Mitglied mit dem niedrigsten Level als Ersatz aus. Jedes Mitglied durchzuspielen kostet etwa sechsmal so viel Rechenzeit und folgt, falls die Messung es nahelegt.
+- Prüfung: `tests/unit/catch-swap.test.ts`, dann Messung.
+
