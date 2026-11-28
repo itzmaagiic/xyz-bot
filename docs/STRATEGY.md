@@ -192,6 +192,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal14b` | + Frühphase in der Starterwahl → Regigigas (60 min) | **6 / 9** |
 | `chal15a` | + Teilschaden im verlorenen Kampf (60 min) | 3 / 11 |
 | `chal15b` | + Teilschaden im verlorenen Kampf (60 min) | 4 / 9 |
+| `chal16a` | A/B: Teilschaden aus | 5 / 9 |
+| `chal16b` | A/B: Teilschaden an | 6 / 10 |
+| `chal17a` | Teilschaden aus, + Tausch folgt Fang-Simulation (60 min) | 5 / 9 |
+| `chal17b` | Teilschaden aus, + Tausch folgt Fang-Simulation (60 min) | **7 / 9** |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -346,4 +350,9 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 ### Änderung 13: Der Tausch folgt dem Plan der Fang-Simulation (2026-11-28, D-055)
 - Mit vollem Team hat der Tausch-Bildschirm die Wahl der Fang-Simulation 14-mal verworfen („schwächer als jedes Mitglied“). Darunter waren Mantine (0,40 → 1,25) und Meganium (0,33 → 0,46) auf der Liga-Karte verlorener Runs.
 - Jetzt gibt der Tausch genau das Mitglied frei, das die Simulation ersetzt hat.
+- Messung `chal17a/b` (parallel je 60 min): **12 von 18 neuen Runs (67 %)**, alle Niederlagen in der Liga. Der Plan griff 5-mal. Dreimal gab er dabei aber den Carry Regigigas frei, siehe Änderung 14.
+
+### Änderung 14: Ein Fang ersetzt nie den Carry (2026-11-28, D-056)
+- Bei gleichem Level traf „das erste Mitglied mit dem niedrigsten Level“ den Carry auf Platz 1, in der Simulation wie beim Tausch. Jetzt gilt überall dieselbe Regel `releaseIndex`: nie der Carry, sonst das niedrigste Level, dann die schwächere Art, dann das hinterste Mitglied.
+- Messung: `chal18a/b`.
 

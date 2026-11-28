@@ -536,3 +536,12 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Grenze: Die Simulation probiert nur das Mitglied mit dem niedrigsten Level als Ersatz aus. Jedes Mitglied durchzuspielen kostet etwa sechsmal so viel Rechenzeit und folgt, falls die Messung es nahelegt.
 - Prüfung: `tests/unit/catch-swap.test.ts`, dann Messung.
 
+**D-056 – Ein Fang ersetzt nie den Carry** (2026-11-28, Messung `chal17`)
+- Befund: Mit D-055 folgte der Tausch der Regel der Fang-Simulation: „das erste Mitglied mit dem niedrigsten Level“. Alle Mitglieder, die stehen, bekommen +2 Level je Kampf und haben deshalb oft dasselbe Level. Dann traf die Regel Platz 1, und dort steht meist der Carry. In `chal17` gab der Bot dreimal Regigigas frei („release Regigigas for Golem“).
+  - Die Simulation selbst bewertete Fänge mit vollem Team schon vorher so, als ersetzten sie den Carry. Die alte Tausch-Regel (Rohwert) hatte das nur zufällig verdeckt.
+  - Dieselbe Regel galt in der Routen-Simulation für Legendäre, die dem vollen Team beitreten.
+- Entscheidung: Eine gemeinsame reine Funktion `releaseIndex` (`src/core/bridge/release.ts`) für Fang-Simulation, Routen-Simulation und Tausch-Plan:
+  - nie der Carry (Starter, `_isStarter` bzw. `isStarter`)
+  - sonst das niedrigste Level, bei Gleichstand die schwächere Art (Summe der Basiswerte), bei vollem Gleichstand das hinterste Mitglied
+- Prüfung: `tests/unit/release.test.ts`, `tests/unit/catch-swap.test.ts` („never the carry, even when every member has the same level“). Ohne die Änderung schlägt der zweite Test fehl.
+

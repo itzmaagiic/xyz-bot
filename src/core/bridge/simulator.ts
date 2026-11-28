@@ -15,6 +15,7 @@ import { FLAGS } from '../flags';
 import { simBase } from './sim-seed';
 import { noteError } from '../log/note';
 import { arenaLeagueSpecs, leagueBoost } from './league';
+import { releaseIndex } from './release';
 declare const state: any;
 declare function runBattle(p: any[], e: any[], items: any[], eItems: any[], log: any, cfg: any, passives: any[]): any;
 declare function getRngSeed(): number;
@@ -720,10 +721,9 @@ export async function simulateCatch(req: CatchSimRequest): Promise<CatchSimResul
         const mon = clone(offer[c]);
         if (t.length < 6) t.push(mon);
         else {
-          // full team: the newcomer replaces the lowest-level member (what the swap screen would do)
-          let lo = 0;
-          t.forEach((m: any, i: number) => (m.level < t[lo].level ? (lo = i) : 0));
-          t[lo] = mon;
+          // full team: the newcomer replaces the member the swap screen will release (D-055) – never the carry (D-056)
+          const lo = simReleaseIndex(t);
+          if (lo >= 0) t[lo] = mon;
         }
       }
       const curRate = chainRate(sb, projectTeam(t, boost, false), cur.teams, n, 11 + c, cur.metas);
@@ -872,6 +872,19 @@ async function legendaryEnemy(node: any, team: any[]): Promise<any | null> {
 /** Fights a chain in a row (no healing in between); true only if every fight is won. */
 function fightChain(team: any[], teams: any[][], metas?: FightMeta[]): boolean {
   return fightChainCount(team, teams, metas) === teams.length;
+}
+
+/** releaseIndex on game instances: the starter is the carry (D-049), base stat total breaks level ties (D-056). */
+function simReleaseIndex(team: any[]): number {
+  return releaseIndex(
+    team,
+    (m: any) => !!m?._isStarter,
+    (m: any) => {
+      const bs = m?.baseStats;
+      if (!bs) return null;
+      return Object.values(bs).reduce((a: number, b: any) => a + (Number(b) || 0), 0) as number;
+    },
+  );
 }
 
 /**
@@ -1054,9 +1067,8 @@ export async function simulatePaths(req: PathSimRequest): Promise<PathSimResult>
               m.currentHp = m.maxHp;
               if (team.length < 6) team.push(m);
               else {
-                let lo = 0;
-                team.forEach((x: any, i: number) => (x.level < team[lo].level ? (lo = i) : 0));
-                team[lo] = m;
+                const lo = simReleaseIndex(team);
+                if (lo >= 0) team[lo] = m;
               }
             }
           } else if (kind === 'pokecenter') {

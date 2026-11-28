@@ -68,6 +68,14 @@ describe('catch with a full team remembers whom the simulation replaced (D-055)'
     // like simulateCatch: the first member with the lowest level (Jolteon, Lv 91)
     expect(mem.plannedRelease).toMatchObject({ incoming: 29, release: 135 });
   });
+  it('never the carry, even when every member has the same level (D-056, live chal17: "release Regigigas")', () => {
+    const tied = fullTeam.map((x) => ({ ...x, level: 96 }));
+    const { st, doc } = catchState(tied);
+    const mem = newMemory();
+    decide(st, doc, s, mem);
+    expect(mem.plannedRelease).not.toBeNull();
+    expect(mem.plannedRelease!.release).not.toBe(486);
+  });
   it('with room in the team nothing is planned', () => {
     const { st, doc } = catchState(fullTeam.slice(0, 5));
     const mem = newMemory();

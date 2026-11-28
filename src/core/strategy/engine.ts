@@ -34,6 +34,7 @@ import {
 } from './challenge';
 import { normalizeItemId } from './choices';
 import { FLAGS } from '../flags';
+import { releaseIndex } from '../bridge/release';
 
 export interface EngineMemory {
   /** signature on which a team reorder was already attempted (avoid loops) */
@@ -605,11 +606,14 @@ function decideCatch(state: GameState, doc: Document, mem: EngineMemory): Decisi
     if (pick.index < 0) return { kind: 'click', selector: '#btn-skip-catch', why: pick.why, trace: t };
     const incoming = offer[pick.index];
     if (incoming && run.team.length >= run.maxTeamSize) {
-      // D-055: the simulation replaced the first member with the lowest level (simulateCatch) – the swap screen
-      // releases exactly that one, so the simulated value is what the team really gets
-      let lo = 0;
-      run.team.forEach((m, i) => (m.level < run.team[lo]!.level ? (lo = i) : 0));
-      const out = run.team[lo];
+      // D-055: the swap screen releases exactly the member the simulation replaced (same rule, never the carry,
+      // D-056), so the simulated value is what the team really gets
+      const lo = releaseIndex(
+        run.team,
+        (m) => !!m.isStarter,
+        (m) => (m.actualStats ? null : Object.values(m.baseStats ?? {}).reduce((a, b) => a + (Number(b) || 0), 0)),
+      );
+      const out = lo >= 0 ? run.team[lo] : undefined;
       if (out) mem.plannedRelease = { incoming: incoming.speciesId, release: out.speciesId, why: pick.why };
     }
     return { kind: 'click', selector: '#catch-choices .poke-card', index: pick.index, why: pick.why, trace: t };
