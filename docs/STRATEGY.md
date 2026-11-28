@@ -190,6 +190,8 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal13b` | Starter Regigigas (Arena, 60 min) | 4 / 8 |
 | `chal14a` | + Frühphase in der Starterwahl → Regigigas (60 min) | 4 / 9 |
 | `chal14b` | + Frühphase in der Starterwahl → Regigigas (60 min) | **6 / 9** |
+| `chal15a` | + Teilschaden im verlorenen Kampf (60 min) | 3 / 11 |
+| `chal15b` | + Teilschaden im verlorenen Kampf (60 min) | 4 / 9 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -312,4 +314,9 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 - Das wirkt überall, wo die Simulation einen Fortschritt liefert: Reihenfolge vor jedem Liga-Kampf, Route auf der Liga-Karte, Relikte und Fänge gegen die Liga (`leagueProgress`), zweite Karte im Voraus.
 - Die Begründung auf der Liga-Karte zeigt jetzt „~N % of the way“ statt „team Ø Lv 0“.
 - Messung: `artifacts/chal15a` und `artifacts/chal15b`, Arena Stufe 3, Starter automatisch, parallel je 60 min.
+
+### Messung nach Änderung 12 (2026-11-28, `chal15a/b`)
+- **7 Siege in 20 neuen Runs (35 %)**, davor `chal14` 10 von 18 (56 %). Gezählt ohne den fortgesetzten Story-Run aus dem Spielstand. Der Run-Export hält nur die letzten 10 Runs, die Summen stammen daher aus der Statistik des Overlays.
+- Die Niederlagen fallen weiter beim Champion (10 von 11 im 5. Liga-Kampf). Eine frühe Niederlage: Regigigas kam aus einem wilden Kampf mit unter ⅓ KP zu Whitney (Simulation 20 %).
+- Bei etwa 20 Runs je Seite kann der Unterschied Zufall sein (grob p ≈ 0,2). Eine Verbesserung ist aber nicht zu sehen. Deshalb folgt ein **paralleler A/B-Test** mit Schalter `partialDamage`: `chal16a` aus, `chal16b` an, gleiche Zeit, gleiche Spielversion.
 

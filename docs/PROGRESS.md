@@ -8,7 +8,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Carry-Bauweise mit automatischer Starterwahl (D-049 bis D-052). Gewählt wird Regigigas. Arena Stufe 3: **10 von 18 (56 %)** in `chal14a/b`, 0 frühe Niederlagen. Zuvor etwa 9 %.
   - **Offene Schwachstelle:** Fast alle Niederlagen fallen beim Champion nach gewonnenen Top 4.
-  - **Änderung 12 (D-053):** Teilschaden im verlorenen Kampf zählt, damit Entscheidungen näher an den Champion-Sieg führen. Messung `chal15a/b` läuft.
+  - **Änderung 12 (D-053):** Teilschaden im verlorenen Kampf zählt, damit Entscheidungen näher an den Champion-Sieg führen. `chal15a/b`: 7 von 20, also keine sichtbare Verbesserung. Paralleler A/B-Test `chal16a` (aus) gegen `chal16b` (an) läuft.
   - Spielversion jetzt 3.9, ohne Probleme (GAME_RECON §2). Neu in 3.9 ist Ranked gegen echte Spieler; der Bot spielt es nie (D-054, R-261).
   - Verlauf der Änderungen 1–11 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
 
