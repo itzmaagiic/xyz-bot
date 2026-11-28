@@ -6,10 +6,11 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 
 ## In Arbeit
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
-  - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Carry-Bauweise (D-049 bis D-051) mit automatischer Starterwahl nach Carry-Potenzial. Siegquote auf Stufe 3 etwa 40–55 %, in der Tages-Challenge „Geist“ 9 von 16. Zuvor lag sie bei etwa 9 %.
-  - **Offene Schwachstellen:** Slakoth verliert in 6 von 24 Runs schon auf Etappe 1–2. Starter ohne Entwicklung (Regigigas 4 von 8, Giratina 2 von 8) sterben nicht früh. Die übrigen Niederlagen fallen in der Liga.
-  - **Änderung 11 (D-052):** Frühphase in der Starterwahl, kein pauschaler Mega-Aufschlag. Automatisch gewählt wird jetzt Regigigas. Bestätigungsmessung `chal14a/b` läuft, danach geht es an die Liga-Niederlagen.
-  - Verlauf der Änderungen 1–10 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
+  - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Carry-Bauweise mit automatischer Starterwahl (D-049 bis D-052). Gewählt wird Regigigas. Arena Stufe 3: **10 von 18 (56 %)** in `chal14a/b`, 0 frühe Niederlagen. Zuvor etwa 9 %.
+  - **Offene Schwachstelle:** Fast alle Niederlagen fallen beim Champion nach gewonnenen Top 4.
+  - **Änderung 12 (D-053):** Teilschaden im verlorenen Kampf zählt, damit Entscheidungen näher an den Champion-Sieg führen. Messung `chal15a/b` läuft.
+  - Spielversion jetzt 3.9, ohne Probleme (GAME_RECON §2).
+  - Verlauf der Änderungen 1–11 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
 
 ## Nächster Schritt
 1. **Phase 3 (Kern und Baseline-Run), weitere Inkremente in dieser Reihenfolge:**
@@ -127,11 +128,12 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
-- 2026-11-27/28 · Spielstärke Challenge, Änderungen 2–10 (D-043 bis D-051), Messungen `chal4`–`chal13`:
+- 2026-11-27/28 · Spielstärke Challenge, Änderungen 2–11 (D-043 bis D-052), Messungen `chal4`–`chal14`:
   - D-043 Liga-Kette ab dem aktuellen Gegner, erster Sieg. D-044 Liga als Bewertungsziel. D-045 Mega-Steine schützen. D-046/D-047 Teamaufbau auf der Route (korrigiert). D-048 Liga-Projektion gemessen (ohne Nutzen).
   - Recherche der Meta (STRATEGY.md): Carry plus Typ-Stapel, Level als wichtigste Ressource.
   - D-049 Carry-Bauweise: Slakoth 3 von 8, Mega-Mewtu 1 von 8. D-050 Starter automatisch nach Carry-Potenzial der Endform: Arena 4 von 8, Tages-Challenge Geist 5 von 8. D-051 Carry-Items und Typ-Relikte je Team: 7 von 16 (Schwankung).
   - Starter-Vergleich Arena (`chal13`): Regigigas 4 von 8, Giratina 2 von 8, beide ohne frühe Niederlage. Slakoth: 10 von 24, 6 frühe.
+  - D-052 Frühphase in der Starterwahl → Regigigas: `chal14a/b` 10 von 18 (56 %), 0 frühe Niederlagen, Spielversion 3.9 ohne Probleme.
 - 2026-11-27 · Challenge-Fokus (D-040 bis D-042):
   - Baseline `chal1`: 8 Arenen mit simulierten 100 %, dann Niederlage in der Liga. Änderung 1 (Fänge nach Stärke der Art bei gesättigter Simulation), gemessen in `chal3`: stärkere Teams, Ergebnis unverändert (Liga).
   - Run-Logs enthalten Relikte, Challenge-Art und Ordensstufe sowie den Trace für die Relikt- und Starterwahl.

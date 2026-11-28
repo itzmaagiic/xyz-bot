@@ -516,7 +516,11 @@ function decideMap(state: GameState, doc: Document, s: BotSettings, mem: EngineM
         trace: trace(options, `node:${r.nodeId}`, r.boss),
         why:
           (state.sim.pathSim
-            ? `sim route ${types}: survive + beat ${state.sim.bossName ?? 'boss'} ${pct(r.boss)}, team Ø Lv ${r.boost.toFixed(0)}`
+            ? `sim route ${types}: survive + beat ${state.sim.bossName ?? 'boss'} ${pct(r.boss)}, ` +
+              // no successful run → no level average; say how far the team gets instead (D-053)
+              (r.boss > 0 || r.progress === undefined
+                ? `team Ø Lv ${r.boost.toFixed(0)}`
+                : `~${pct(r.progress)} of the way`)
             : `sim route ${types}: survive ${pct(r.survive)}, ${state.sim.bossName ?? 'boss'} ${pct(r.boss)} at +${r.boost.toFixed(0)} lv`) +
           (state.sim.nextBossName
             ? `, then ${state.sim.nextBossName} ~${pct(r.next)}${/ \+\d+$/.test(state.sim.nextBossName) ? ' of the fights' : ''}`

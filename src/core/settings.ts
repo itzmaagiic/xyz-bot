@@ -49,7 +49,8 @@ export const DEFAULT_SETTINGS: BotSettings = {
   reorderTeam: true,
   notifications: true,
   overlayCollapsed: false,
-  knownGameVersion: '3.8',
+  // verified live on 3.9 (chal14: 20 runs, 0 pauses, 0 clicks without effect)
+  knownGameVersion: '3.9',
 };
 
 export const SETTINGS_KEY = 'pkbot.settings';

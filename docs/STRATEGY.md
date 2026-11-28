@@ -186,6 +186,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal11b` | Tages-Challenge Geist → Giratina (60 min) | **5 / 8** |
 | `chal12a` | + Carry-Items (Arena, Slaking) | 3 / 8 |
 | `chal12b` | + Carry-Items (Tages-Challenge, Giratina) | 4 / 8 |
+| `chal13a` | Starter Giratina (Arena, 60 min) | 2 / 8 |
+| `chal13b` | Starter Regigigas (Arena, 60 min) | 4 / 8 |
+| `chal14a` | + Frühphase in der Starterwahl → Regigigas (60 min) | 4 / 9 |
+| `chal14b` | + Frühphase in der Starterwahl → Regigigas (60 min) | **6 / 9** |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -292,4 +296,20 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 ### Änderung 11: Frühphase in der Starterwahl (2026-11-28, D-052)
 - Die automatische Wahl bewertet auch, wie stark ein Starter am Anfang ist. Den pauschalen Mega-Aufschlag gibt es nicht mehr. Für den PC des Spielstands wird jetzt Regigigas gewählt.
 - Messung: `artifacts/chal14a` und `artifacts/chal14b`, beide Arena Stufe 3 mit automatischer Wahl, parallel je 60 min.
+
+### Messung nach Änderung 11 (2026-11-28, `chal14a/b`, je 60 min, parallel, Spielversion **3.9**)
+- Gewählt wurde in allen 20 Runs Regigigas („PC starter #486 (carry 231, …)“).
+- **10 Siege in 18 abgeschlossenen Runs (56 %)**, 0 frühe Niederlagen. Alle 8 Niederlagen fielen in der Liga.
+- Zusammen mit `chal13b`: Regigigas 14 von 26 (54 %), Slakoth 10 von 24 (42 %) bei 6 frühen Niederlagen.
+- Spielversion 3.9 (bisher 3.8): 2405 Entscheidungen, 0 Klicks ohne Wirkung, 0 Pausen, 0 Watchdog-Neulesungen. Der Bot läuft auf 3.9 unverändert.
+- **Wo die Liga verloren geht:** In 7 von 8 Niederlagen gewann das Team die Top 4 und verlor gegen den **Champion** (5. Kampf ohne Heilung). Die Simulation zeigte schon vor der Liga 0 % für die ganze Kette, aber 46–80 % „of the chain“. Sie wusste also, dass es eng wird, konnte aber nicht unterscheiden, was näher an einen Champion-Sieg führt: Ein verlorener Kampf zählte 0, egal ob der Champion fast oder gar nicht angeschlagen war.
+- Ein Run verlor bei simulierten 90–95 % (Zufall in der Restwahrscheinlichkeit).
+- Level beim Liga-Start (Regigigas-, Giratina- und Slakoth-Runs `chal11`–`chal14`): Siege Ø 95, Niederlagen Ø 92. Das Level allein erklärt die Niederlagen nicht. Die Liga selbst zählt stark: Kalos (Diantha) 3 Siege bei 6 Niederlagen, Unova 6 zu 4.
+- Nebenbefund: Etwa 18 % der Relikt-Entscheidungen liefen über die Typ-Heuristik ohne Simulation, weil keines der Relikte im Kampf wirkt und keines dem Carry hilft (z. B. `bug_relevel` für Pinsir). Pinsir wuchs dann schneller als der Carry (Lv 129 gegen 107). Ob das schadet, ist offen.
+
+### Änderung 12: Teilschaden im verlorenen Kampf zählt (2026-11-28, D-053)
+- Die Simulation zählt im verlorenen Kampf den Anteil der KP, die dem Gegnerteam abgenommen wurden (`dealtShare` aus dem `eTeam` von `runBattle`). „4 Kämpfe gewonnen, Champion auf 10 % gebracht“ ist jetzt 4,9 statt 4,0. Ein voller Sieg bleibt genau die Zahl der Kämpfe, die Siegquote ändert sich also nicht.
+- Das wirkt überall, wo die Simulation einen Fortschritt liefert: Reihenfolge vor jedem Liga-Kampf, Route auf der Liga-Karte, Relikte und Fänge gegen die Liga (`leagueProgress`), zweite Karte im Voraus.
+- Die Begründung auf der Liga-Karte zeigt jetzt „~N % of the way“ statt „team Ø Lv 0“.
+- Messung: `artifacts/chal15a` und `artifacts/chal15b`, Arena Stufe 3, Starter automatisch, parallel je 60 min.
 

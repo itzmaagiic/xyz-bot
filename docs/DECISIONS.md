@@ -501,3 +501,13 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Ergebnis für den PC des Spielstands: 1. Regigigas (231), 2. Giratina (222), 3. Slakoth → Slaking (221), 4. Dialga, 5. Reshiram, 6. Mega-Mewtu (209).
 - Grenze: Die Stichproben sind klein (je 8 Runs). Die Reihenfolge der vorderen drei ist knapp und kann sich mit weiteren Messungen ändern.
 - Prüfung: `tests/unit/carry.test.ts` („the early phase counts too“), dann zwei parallele Arena-Messungen mit automatischer Wahl (`chal14a/b`).
+
+**D-053 – Teilschaden im verlorenen Kampf zählt als Fortschritt** (2026-11-28, Messung `chal14`)
+- Befund: In 7 von 8 Liga-Niederlagen von `chal14a/b` scheiterte das Team am Champion, nachdem es die Top 4 geschlagen hatte. Die Simulation zählte einen verlorenen Kampf als 0. Fänge, Relikte, Routen und Reihenfolgen, die den Champion fast besiegen, sahen damit genauso aus wie solche, die gar nichts ausrichten. Für den letzten und entscheidenden Kampf fehlte jedes Signal.
+- Entscheidung:
+  - `fightChainCount` liefert gewonnene Kämpfe plus den Anteil der abgenommenen KP im verlorenen Kampf (`dealtShare` über das `eTeam` von `runBattle`, das Spiel gibt dort die Kampfkopien mit `currentHp` und `maxHp` zurück). Der Anteil ist auf unter 1 begrenzt, ein voller Sieg bleibt exakt die Zahl der Kämpfe. Damit bleibt `=== teams.length` die Siegprüfung, und die Siegquoten ändern sich nicht.
+  - Alle Fortschrittswerte erben das: Kette vor der Liga (`progress` der Szenarien), Routen-Simulation, Liga-Anteil bei Relikten und Fängen, zweite Karte im Voraus.
+  - Begründung auf der Karte: Bei 0 % Erfolg steht „~N % of the way“ statt des Level-Schnitts von 0 erfolgreichen Runs.
+- Alternative verworfen: KO-Zahl statt KP-Anteil. Sie ist gröber (ein Champion mit 6 Pokémon gibt nur 6 Stufen) und unterscheidet nicht zwischen „letztes Pokémon fast besiegt“ und „unberührt“.
+- Prüfung: `tests/unit/sim-partial.test.ts` (Teilschaden, volle Siege exakt, Champion nach den Top 4, Begründung auf der Karte), dann Messung `chal15a/b`.
+

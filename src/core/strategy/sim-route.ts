@@ -125,6 +125,8 @@ export interface SimRouteChoice {
   boost: number;
   /** estimated chance vs the boss after this one */
   next: number;
+  /** share of the boss chain won on average incl. the damage of a lost fight (D-053), path simulation only */
+  progress?: number;
   /** best route per accessible first node (run logs, R-006) */
   alternatives?: { nodeId: string; value: number; boss: number; survive: number; next: number; path: string[] }[];
 }
@@ -155,7 +157,15 @@ export function evaluatePath(
         FUTURE_LEVEL * ps.avgLevel * ps.success +
         // when a full clear is unlikely (e.g. the Elite Four chain), get as far as possible instead of choosing blindly
         PROGRESS_WEIGHT * (ps.progress ?? ps.success);
-    return { value, path: [...path], survive: ps.success, boss: ps.success, boost: ps.avgLevel, next: ps.next };
+    return {
+      value,
+      path: [...path],
+      survive: ps.success,
+      boss: ps.success,
+      boost: ps.avgLevel,
+      next: ps.next,
+      progress: ps.progress,
+    };
   }
   let boost = 0;
   let survive = 1;

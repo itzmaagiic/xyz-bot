@@ -24,6 +24,7 @@ Spielstands (alle Regionen offen, Sprache Deutsch). Wiki-Seiten waren nur Hinwei
 
 - Quelle: `PATCH_NOTES[0].version` (`"3.8"`), Fallback `.title-version` (Text `v3.8`).
 - Der Bot speichert die zuletzt gesehene Version und zeigt bei Abweichung eine Warnung (Modus „vorsichtig“: pausiert bei jedem Fehlschlag sofort).
+- **Nachtrag 2026-11-28:** Das Spiel meldet seit den Messungen `chal14a/b` die Version **3.9**. Der Bot lief darauf ohne Anpassung: 20 Runs, 2405 Entscheidungen, 0 Klicks ohne Wirkung, 0 Pausen. Die bekannte Version in den Standard-Einstellungen steht deshalb auf 3.9. Die Abschnitte zum Spielcode beruhen weiter auf dem entschlüsselten Bundle von v3.8; Änderungen von 3.9 sind noch nicht im Code nachgelesen.
 
 ## 3. Einstellungen (`getSettings()`)
 

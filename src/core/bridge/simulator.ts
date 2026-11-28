@@ -784,7 +784,24 @@ function levelUp(m: any, by: number, participated = false): void {
 }
 
 /** One fight; copies HP back onto the persistent team. Returns true on a win. */
-function fightInto(team: any[], enemy: any[], meta?: FightMeta): boolean {
+/**
+ * Share of the enemy team's HP removed (0..1) – from runBattle's eTeam (battle copies with currentHp/maxHp).
+ * The partial progress of a lost fight (D-053).
+ */
+export function dealtShare(eTeam: readonly { currentHp?: number; maxHp?: number }[] | null | undefined): number {
+  let max = 0;
+  let left = 0;
+  for (const m of eTeam ?? []) {
+    const mx = Number(m?.maxHp) || 0;
+    if (mx <= 0) continue;
+    max += mx;
+    left += Math.max(0, Math.min(mx, Number(m?.currentHp) || 0));
+  }
+  return max > 0 ? 1 - left / max : 0;
+}
+
+/** One fight like the game: HP carry over, levels on a win. Returns whether it was won and the share dealt. */
+function fightOutcome(team: any[], enemy: any[], meta?: FightMeta): { won: boolean; dealt: number } {
   const p = clone(team);
   if (typeof applyMegaEvolution === 'function') p.forEach((m: any) => applyMegaEvolution(m));
   const e = clone(enemy);
@@ -795,10 +812,14 @@ function fightInto(team: any[], enemy: any[], meta?: FightMeta): boolean {
     const a = after[i];
     if (a) m.currentHp = Math.max(0, Math.min(m.maxHp, a.currentHp));
   });
-  if (!r?.playerWon) return false;
+  if (!r?.playerWon) return { won: false, dealt: dealtShare(r?.eTeam) };
   const sent: Set<number> | null = r?.playerParticipants instanceof Set ? r.playerParticipants : null;
   team.forEach((m, i) => levelUp(m, 2, !!sent?.has(i)));
-  return true;
+  return { won: true, dealt: 1 };
+}
+
+function fightInto(team: any[], enemy: any[], meta?: FightMeta): boolean {
+  return fightOutcome(team, enemy, meta).won;
 }
 
 declare const LEGENDARY_IDS: number[];
@@ -853,11 +874,16 @@ function fightChain(team: any[], teams: any[][], metas?: FightMeta[]): boolean {
   return fightChainCount(team, teams, metas) === teams.length;
 }
 
-/** Number of chain fights won before the first loss. */
-function fightChainCount(team: any[], teams: any[][], metas?: FightMeta[]): number {
+/**
+ * Chain fights won before the first loss, plus the share of the enemy HP removed in that lost fight (D-053):
+ * a team that gets the champion down to its last member scores higher than one swept by it. A full clear is
+ * exactly teams.length, so `=== teams.length` stays the win check.
+ */
+export function fightChainCount(team: any[], teams: any[][], metas?: FightMeta[]): number {
   let won = 0;
   for (let i = 0; i < teams.length; i++) {
-    if (!fightInto(team, teams[i]!, metas?.[i] ?? { kind: 'boss' })) return won;
+    const r = fightOutcome(team, teams[i]!, metas?.[i] ?? { kind: 'boss' });
+    if (!r.won) return won + Math.min(0.999, r.dealt);
     won++;
   }
   return won;
