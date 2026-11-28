@@ -15,7 +15,7 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 - **Spielstärke:** Bei sicheren Bossen fängt der Bot die stärkere Art statt einer schwachen.
 - **Live-Funde behoben:** Ist ein Attacken-Lehrer ohne lernfähiges Mitglied, überspringt der Bot ihn. Den Bildschirm „Neues Pokémon!“ (Legendären-Knoten) nimmt er an.
 - **Liga** (D-043): Vor jedem Liga-Kampf simuliert der Bot nur noch die verbleibenden Gegner. Er stellt das Team so um, dass es am weitesten kommt, statt ein angeschlagenes Mitglied vorne zu lassen.
-- **Näher an den Champion** (D-053): Die Simulation zählt im verlorenen Kampf, wie viel Schaden das Team dem Gegner gemacht hat. So erkennt der Bot Fänge, Relikte, Routen und Reihenfolgen, die den Champion fast besiegen, statt alle verlorenen Kämpfe gleich zu werten. Auf der Liga-Karte steht in der Begründung jetzt, wie weit das Team kommt.
+- **Teilschaden als Schalter** (D-053): Die Simulation kann im verlorenen Kampf den Schaden am Gegner mitzählen (`partialDamage`). Im A/B-Test half das nicht, deshalb ist es standardmäßig aus. Auf der Liga-Karte steht in der Begründung jetzt, wie weit das Team kommt, statt „Ø Lv 0“.
 - **Fänge mit vollem Team** (D-055): Hat die Simulation einen Fang als Gewinn bewertet, gibt der Bot beim Tausch genau das Mitglied frei, das die Simulation ersetzt hat. Bisher lehnte der Tausch solche Fänge oft ab, weil der Neuling nach reinem Rohwert schwächer war.
 - **Fair Play** (D-054): Der Bot spielt nie Ranked gegen echte Spieler. Er öffnet Ranked nicht und pausiert mit Hinweis, wenn auf der Seite ein Ranked-Run offen ist.
 - **Spielversion 3.9 geprüft:** Der Bot läuft darauf unverändert (20 Runs ohne Pause). Die Warnung zur geänderten Version erscheint erst ab der nächsten Version.

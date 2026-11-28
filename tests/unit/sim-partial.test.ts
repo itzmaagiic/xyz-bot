@@ -37,6 +37,7 @@ describe('fightChainCount: won fights plus the damage share of the lost one (D-0
   // each entry: does the player win, and how much HP the enemy keeps (per member)
   let script: { won: boolean; enemyHp: number }[] = [];
   beforeEach(() => {
+    FLAGS.partialDamage = true; // off by default since the A/B chal16 (D-053) – these tests cover the switched-on path
     script = [];
     g.state = { isEndlessMode: false, items: [] };
     g.runBattle = (p: Record<string, unknown>[], e: Record<string, unknown>[]) => {
@@ -53,6 +54,7 @@ describe('fightChainCount: won fights plus the damage share of the lost one (D-0
     g.augMult = () => 1;
   });
   afterEach(() => {
+    FLAGS.partialDamage = false;
     for (const k of ['state', 'runBattle', 'calcHp', 'mutPct', 'augMult']) delete g[k];
   });
   const team = () => [{ level: 50, currentHp: 150, maxHp: 150, baseStats: { hp: 80 } }];

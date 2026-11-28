@@ -510,6 +510,7 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Begründung auf der Karte: Bei 0 % Erfolg steht „~N % of the way“ statt des Level-Schnitts von 0 erfolgreichen Runs.
 - Alternative verworfen: KO-Zahl statt KP-Anteil. Sie ist gröber (ein Champion mit 6 Pokémon gibt nur 6 Stufen) und unterscheidet nicht zwischen „letztes Pokémon fast besiegt“ und „unberührt“.
 - Prüfung: `tests/unit/sim-partial.test.ts` (Teilschaden, volle Siege exakt, Champion nach den Top 4, Begründung auf der Karte), dann Messung `chal15a/b`.
+- **Ergebnis (2026-11-28): nicht besser, Standard wieder aus.** `chal15a/b` gewann 7 von 20, der parallele A/B-Test `chal16` 5 von 9 (aus) gegen 6 von 10 (an). Zusammen: an 13 von 30 (43 %), aus 15 von 27 (56 %, mit `chal14`). Der Teilschaden bleibt als Schalter `partialDamage` im Code, der Standard ist `false` (Regel: Standard = beste gemessene Konfiguration). Die Begründung „~N % of the way“ auf der Karte bleibt.
 
 **D-054 – Fair Play: Der Bot spielt nie Ranked** (2026-11-28, Patch Notes v3.9 vom 2026-11-27)
 - Befund:

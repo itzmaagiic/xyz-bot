@@ -320,6 +320,15 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 - Die Niederlagen fallen weiter beim Champion (10 von 11 im 5. Liga-Kampf). Eine frühe Niederlage: Regigigas kam aus einem wilden Kampf mit unter ⅓ KP zu Whitney (Simulation 20 %).
 - Bei etwa 20 Runs je Seite kann der Unterschied Zufall sein (grob p ≈ 0,2). Eine Verbesserung ist aber nicht zu sehen. Deshalb folgt ein **paralleler A/B-Test** mit Schalter `partialDamage`: `chal16a` aus, `chal16b` an, gleiche Zeit, gleiche Spielversion.
 
+### A/B-Test Teilschaden (2026-11-28, `chal16a` aus, `chal16b` an, parallel je 60 min)
+| Variante | Neue Runs | Siege |
+|---|---|---|
+| aus (`chal16a`) | 9 | 5 |
+| an (`chal16b`) | 10 | 6 (2 frühe Niederlagen) |
+| an, zusammen mit `chal15` | 30 | 13 (43 %) |
+| aus, zusammen mit `chal14` | 27 | 15 (56 %) |
+- Kein messbarer Nutzen. Der Standard ist wieder **aus** (D-053), der Schalter `partialDamage` bleibt.
+
 ### Warum der Champion gewinnt (Regigigas-Runs `chal13b`–`chal15`)
 | Liga | Champion | Siege |
 |---|---|---|
