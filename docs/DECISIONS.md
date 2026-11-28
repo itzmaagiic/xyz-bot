@@ -511,3 +511,15 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Alternative verworfen: KO-Zahl statt KP-Anteil. Sie ist gröber (ein Champion mit 6 Pokémon gibt nur 6 Stufen) und unterscheidet nicht zwischen „letztes Pokémon fast besiegt“ und „unberührt“.
 - Prüfung: `tests/unit/sim-partial.test.ts` (Teilschaden, volle Siege exakt, Champion nach den Top 4, Begründung auf der Karte), dann Messung `chal15a/b`.
 
+**D-054 – Fair Play: Der Bot spielt nie Ranked** (2026-11-28, Patch Notes v3.9 vom 2026-11-27)
+- Befund:
+  - v3.9 bringt „Ranked“: Gen-1-Kanto-Runs, in denen Arenaleiter und Champion Teams echter Spieler nahe dem eigenen Rang nutzen. Die Wertung steigt oder fällt je Run, und der Server prüft jeden Ranked-Run.
+  - Ranked öffnet sich über die Karte „Multiplayer“ (`#btn-multiplayer`, „Play Ranked“) eingebettet (`#rk-embed` mit iframe, URL mit `embed=1`) oder als eigene Seite (`window.PK_RANKED_SITE`). Während eines Matches gibt es `#ranked-match-overlay` und `pk.active`. Gelesen am 2026-11-28 im Spielcode, nur lesend.
+- Entscheidung:
+  - **Ein Bot in einer Rangliste gegen echte Spieler ist unfair**, auch wenn es niemand verbietet. Der Bot spielt Ranked deshalb nie, unabhängig von den Einstellungen.
+  - Der Wächter sperrt `#btn-multiplayer`, `.title-mode-card--multiplayer`, `#rk-embed`/`.rk-embed` und `#ranked-match-overlay` samt Kindern.
+  - Erkennt der Bot einen Ranked-Kontext, pausiert er vor jeder anderen Entscheidung mit dem Hinweis „Ranked ist offen – der Bot spielt nie gegen echte Spieler“. Erkennungsquellen sind die Bridge (Seiten-Flag, aktiver Run) und das DOM (eingebettete Ansicht, Overlay, `html.pk-embed`).
+  - In der eingebetteten Ranked-Ansicht läuft der Bot gar nicht: Chrome-Inhaltsskripte nur im obersten Frame, Userscript mit `@noframes`. Beides gilt schon, die Bedingung ist jetzt aber begründet und dokumentiert.
+- Nebenbefund aus derselben Prüfung: v3.9 wählt mit den Tasten 1 und 2 den linken oder rechten Pfad auf der Karte, aber nur **ohne** Shift (`_shiftLike`). Der Bot tauscht die Spitze mit Shift+1…6, das trifft weiter `swapPartyLeadWith`. Es gibt also keinen Konflikt.
+- Prüfung: `tests/unit/ranked.test.ts`, R-042 und R-261.
+

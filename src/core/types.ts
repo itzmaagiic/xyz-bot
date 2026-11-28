@@ -126,6 +126,8 @@ export interface BridgeSnapshot {
   typeChart: Record<string, Record<string, number>> | null;
   /** how many distinct errors the page world has noted (R-253): the reader fetches new ones with 'errors' */
   errSeq?: number;
+  /** the Ranked site (PK_RANKED_SITE) or an active Ranked run (pk.active) – main world only (D-054) */
+  ranked?: boolean;
 }
 
 export type ScreenKind =
@@ -174,6 +176,8 @@ export interface GameState {
   settings: Record<string, unknown> | null;
   /** true when the page bridge answered; false = DOM-only fallback */
   bridge: boolean;
+  /** a Ranked run (real players) is open on this page – the bot never plays it (D-054) */
+  ranked?: boolean;
   /** simulation results from the game's own battle engine (map screen) */
   sim?: import('./strategy/sim-route').SimData | null;
   /** evaluated battle orders for the upcoming boss (elite-prep screen) */

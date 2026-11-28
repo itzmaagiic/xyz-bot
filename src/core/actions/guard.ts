@@ -21,6 +21,12 @@ export const FORBIDDEN_TARGETS: readonly string[] = [
   '[onclick*="buyVitamin"]',
   '[onclick*="installApp"]',
   '#btn-install-app',
+  // fair play (v3.9 Ranked, D-054): never open Ranked, never touch the embedded Ranked view or its match overlay
+  '#btn-multiplayer',
+  '.title-mode-card--multiplayer',
+  '#rk-embed',
+  '.rk-embed',
+  '#ranked-match-overlay',
 ];
 
 /** The only key presses the bot may send: Shift+1…6 (swap the lead, see bot.ts). */

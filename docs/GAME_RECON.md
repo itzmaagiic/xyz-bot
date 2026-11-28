@@ -24,7 +24,11 @@ Spielstands (alle Regionen offen, Sprache Deutsch). Wiki-Seiten waren nur Hinwei
 
 - Quelle: `PATCH_NOTES[0].version` (`"3.8"`), Fallback `.title-version` (Text `v3.8`).
 - Der Bot speichert die zuletzt gesehene Version und zeigt bei Abweichung eine Warnung (Modus „vorsichtig“: pausiert bei jedem Fehlschlag sofort).
-- **Nachtrag 2026-11-28:** Das Spiel meldet seit den Messungen `chal14a/b` die Version **3.9**. Der Bot lief darauf ohne Anpassung: 20 Runs, 2405 Entscheidungen, 0 Klicks ohne Wirkung, 0 Pausen. Die bekannte Version in den Standard-Einstellungen steht deshalb auf 3.9. Die Abschnitte zum Spielcode beruhen weiter auf dem entschlüsselten Bundle von v3.8; Änderungen von 3.9 sind noch nicht im Code nachgelesen.
+- **Nachtrag 2026-11-28:** Das Spiel meldet seit den Messungen `chal14a/b` die Version **3.9**. Der Bot lief darauf ohne Anpassung: 20 Runs, 2405 Entscheidungen, 0 Klicks ohne Wirkung, 0 Pausen. Die bekannte Version in den Standard-Einstellungen steht deshalb auf 3.9. Die Abschnitte zum Spielcode beruhen weiter auf dem entschlüsselten Bundle von v3.8. Für 3.9 nachgelesen (2026-11-28, nur lesend, Entschlüsseler heißt jetzt `Pue`):
+  - **Patch Notes 3.9** (2026-11-27): Ranked mit Season 1, Lähmung stärker (25 % Aussetzen), einige Items und Relikte geändert, Typ-Items nur bei aktivem Typ-Trait, „Challenge Mode: the Elite Four in the last fights now all use their own type“, frühere Stein-Entwicklungen, Tasten 1–9 für Auswahl.
+  - **Liga der Arena-Challenge:** `rollWorldTournamentRegion` und `buildWtTrainer` sind strukturell unverändert (Level, Abstand −6 je Platz, Bonus `10 + challengeEliteLevelMod`, Move-Tier 2 und 3, zweiter Champion bei Regel 7). Die neuen Typen der Top 4 stecken in den Daten (`WT_GAUNTLETS`), die der Bot zur Laufzeit liest. `arenaLeagueSpecs` gilt also weiter.
+  - **Tasten:** 1/2 wählen den Pfad auf der Karte nur ohne Shift. Shift+Ziffer tauscht weiter die Spitze (`swapPartyLeadWith`), wie der Bot es nutzt.
+  - **Ranked:** Karte `#btn-multiplayer` („Play Ranked“), eingebettet `#rk-embed` (iframe, `embed=1`, `html.pk-embed`), eigene Seite `window.PK_RANKED_SITE`, Match-Overlay `#ranked-match-overlay`, aktiver Run `pk.active`. Der Bot spielt Ranked nie (D-054).
 
 ## 3. Einstellungen (`getSettings()`)
 

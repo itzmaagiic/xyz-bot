@@ -79,6 +79,14 @@ function vsTypes(run: RunState | null): string[] {
 export function decide(state: GameState, doc: Document, s: BotSettings, mem: EngineMemory): Decision {
   const { screen, run } = state;
 
+  // ---- fair play first (D-054): Ranked runs are against real players – the bot never plays them ----------
+  if (state.ranked)
+    return {
+      kind: 'pause',
+      why: 'Ranked ist offen – der Bot spielt nie gegen echte Spieler. Ranked bitte selbst spielen.',
+      cause: 'unsupported',
+    };
+
   // ---- blocking overlays first -------------------------------------------------------------
   if (screen.overlay) {
     switch (screen.overlay) {

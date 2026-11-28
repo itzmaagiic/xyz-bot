@@ -9,7 +9,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Carry-Bauweise mit automatischer Starterwahl (D-049 bis D-052). Gewählt wird Regigigas. Arena Stufe 3: **10 von 18 (56 %)** in `chal14a/b`, 0 frühe Niederlagen. Zuvor etwa 9 %.
   - **Offene Schwachstelle:** Fast alle Niederlagen fallen beim Champion nach gewonnenen Top 4.
   - **Änderung 12 (D-053):** Teilschaden im verlorenen Kampf zählt, damit Entscheidungen näher an den Champion-Sieg führen. Messung `chal15a/b` läuft.
-  - Spielversion jetzt 3.9, ohne Probleme (GAME_RECON §2).
+  - Spielversion jetzt 3.9, ohne Probleme (GAME_RECON §2). Neu in 3.9 ist Ranked gegen echte Spieler; der Bot spielt es nie (D-054, R-261).
   - Verlauf der Änderungen 1–11 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
 
 ## Nächster Schritt

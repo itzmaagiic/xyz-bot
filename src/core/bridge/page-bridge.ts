@@ -31,6 +31,8 @@ import { errorsSince, noteError, noteRejection, noteSeq } from '../log/note';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 declare const state: any;
+/** v3.9 Ranked runtime (pk.active while a Ranked run is open) – read only (D-054) */
+declare const pk: any;
 declare const TYPE_CHART: any;
 declare const PATCH_NOTES: any;
 declare const endlessState: any;
@@ -190,6 +192,10 @@ export function snapshot(includeTypeChart: boolean): BridgeSnapshot {
       ? g(() => (typeof TYPE_CHART !== 'undefined' ? JSON.parse(JSON.stringify(TYPE_CHART)) : null))
       : null,
     errSeq: noteSeq(),
+    // fair play (D-054): read only, like the game's own rankedSite() / rankedOpenFromUrl() checks
+    ranked:
+      g(() => (window as any).PK_RANKED_SITE === true || (typeof pk !== 'undefined' && !!pk && pk.active === true)) ??
+      false,
   };
 }
 

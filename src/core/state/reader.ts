@@ -39,6 +39,7 @@ export class StateReader {
       version,
       settings: snap?.settings ?? null,
       bridge: !!snap,
+      ranked: !!snap?.ranked || rankedInDom(this.doc),
     };
   }
 
@@ -67,4 +68,17 @@ export class StateReader {
       throw e;
     }
   }
+}
+
+/**
+ * Ranked (v3.9) visible in the DOM: the embedded Ranked view (#rk-embed), its match overlay, or this page being the
+ * embedded Ranked frame (html.pk-embed). The site flag PK_RANKED_SITE and an active Ranked run (pk.active) are only
+ * visible in the main world – the bridge reports those (D-054).
+ */
+export function rankedInDom(doc: Document): boolean {
+  return (
+    !!doc.getElementById('rk-embed') ||
+    !!doc.getElementById('ranked-match-overlay') ||
+    !!doc.documentElement?.classList.contains('pk-embed')
+  );
 }
