@@ -61,14 +61,27 @@ export function carryPotential(b: StatBlock): number {
 const UNKNOWN_POTENTIAL = carryPotential({ hp: 50, atk: 50, def: 50, speed: 50, special: 50, spdef: 50 });
 
 /**
- * Starter value (D-050): the carry potential of the line's FINAL form (the PC lists line roots – Slakoth, not
- * Slaking), else of the shown form; then vitamins (each buff point ≈ +0.5 % stats), shiny (+1 trait point) /
- * aurora, and a mega stone that starts equipped. Without stat blocks the base stat total stands in.
+ * Starter value (D-050, D-052): the carry potential of the line's FINAL form (the PC lists line roots – Slakoth,
+ * not Slaking), else of the shown form; times the early-phase factor; then vitamins (each buff point ≈ +0.5 %
+ * stats) and shiny (+1 trait point) / aurora. Without stat blocks the base stat total stands in.
  */
 export function pcStarterScore(c: PcCard, stats: SpeciesStats | undefined): number {
   const block = stats?.final?.stats ?? stats?.stats;
   const base = block ? carryPotential(block) : stats?.bst ? UNKNOWN_POTENTIAL * (stats.bst / 300) : UNKNOWN_POTENTIAL;
-  return base * (1 + c.buff / 200) * (c.shiny || c.aurora ? 1.08 : 1) * (c.mega ? 1.12 : 1);
+  // no bonus for a starting Mega Stone (D-052): it was a guess, and the one measured mega carry did worst (Mega
+  // Mewtwo Y 1/8, chal10a); the stone still stays on its owner (D-045)
+  return base * earlyFactor(stats) * (1 + c.buff / 200) * (c.shiny || c.aurora ? 1.08 : 1);
+}
+
+/**
+ * Early-phase factor (D-052): a line that is weak at the start dies before it gets strong. Measured (chal10–13):
+ * Slakoth (start/final potential 0.11) lost 6 of 24 runs on stage 1–2 (survival ≈ 0.75), starters without an
+ * evolution 0 of 16. Linear between those points: 0.72 + 0.28 × min(1, start/final).
+ */
+export function earlyFactor(stats: SpeciesStats | undefined): number {
+  if (!stats?.final?.stats || !stats.stats) return 1;
+  const ratio = carryPotential(stats.stats) / Math.max(1e-9, carryPotential(stats.final.stats));
+  return 0.72 + 0.28 * Math.min(1, ratio);
 }
 
 export function choosePcStarter(

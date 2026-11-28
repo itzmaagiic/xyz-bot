@@ -483,3 +483,21 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
     - Für den Typ des Carrys: Grundwert 4 plus 0,5 je weiteres Mitglied mit dem Typ, höchstens 6.
     - Für einen Typ, den der Carry nicht hat: 0,5 je Mitglied ab zwei Mitgliedern, höchstens 3.
 - Prüfung: `tests/unit/carry.test.ts` („held items: the carry gets the best fitting item“, „type relics count for every member“), danach Messung `chal12a/b`.
+
+**D-052 – Starterwahl: Frühphase zählt, kein pauschaler Mega-Aufschlag** (2026-11-28, Messung `chal13`)
+- Befund aus dem Starter-Vergleich in der Arena-Challenge, Stufe 3:
+
+  | Starter | Siege | Frühe Niederlagen |
+  |---|---|---|
+  | Slakoth → Slaking | 10 von 24 | 6 (Etappe 1–2) |
+  | Regigigas | 4 von 8 | 0 |
+  | Giratina | 2 von 8 | 0 |
+  | Mega-Mewtu Y (`chal10a`) | 1 von 8 | – |
+
+  Die Bewertung aus D-050 schaute nur auf die Endform und gab dem Mega-Stein pauschal ×1,12. Das war geschätzt, nicht gemessen.
+- Entscheidung (`earlyFactor`, `pcStarterScore`):
+  - **Frühphasen-Faktor:** 0,72 + 0,28 × min(1, Potenzial der gezeigten Form ÷ Potenzial der Endform). Die Werte stammen aus der Messung: Slakoth (Verhältnis 0,11) überstand die Etappen 1–2 in etwa 75 % der Runs, Starter ohne Entwicklung in 100 %.
+  - **Kein Mega-Aufschlag mehr**, bis eine Messung ihn stützt. Der Stein bleibt trotzdem immer beim Besitzer (D-045).
+  - Ergebnis für den PC des Spielstands: 1. Regigigas (231), 2. Giratina (222), 3. Slakoth → Slaking (221), 4. Dialga, 5. Reshiram, 6. Mega-Mewtu (209).
+- Grenze: Die Stichproben sind klein (je 8 Runs). Die Reihenfolge der vorderen drei ist knapp und kann sich mit weiteren Messungen ändern.
+- Prüfung: `tests/unit/carry.test.ts` („the early phase counts too“), dann zwei parallele Arena-Messungen mit automatischer Wahl (`chal14a/b`).

@@ -325,3 +325,34 @@ describe('type relics count for every member that shares the type (D-051)', () =
     expect(carryRelicPriority('st_water_x', slaking, { team: [slaking] })).toBe(0);
   });
 });
+
+describe('PC starter: the early phase counts too (D-052, chal13)', () => {
+  // measured: Slakoth (BST 280) lost 6 of 24 runs on stage 1–2, Regigigas/Giratina 0 of 16
+  const SLAKOTH = { hp: 60, atk: 60, def: 60, speed: 30, special: 35, spdef: 35 };
+  const SLAKING = { hp: 150, atk: 160, def: 100, speed: 100, special: 95, spdef: 65 };
+  const REGIGIGAS = { hp: 110, atk: 160, def: 110, speed: 100, special: 80, spdef: 110 };
+  const stats = {
+    287: {
+      bst: 280,
+      types: ['Normal'],
+      stats: SLAKOTH,
+      final: { id: 289, bst: 670, types: ['Normal'], stats: SLAKING },
+    },
+    486: { bst: 670, types: ['Normal'], stats: REGIGIGAS },
+  };
+  const card = (speciesId: number, o: Partial<{ shiny: boolean; buff: number }> = {}) => ({
+    speciesId,
+    shiny: false,
+    aurora: false,
+    buff: 0,
+    mega: false,
+    ...o,
+  });
+  it('a carry that is strong from map 1 beats a stronger final form that is fragile early', () => {
+    const c = choosePcStarter([card(287, { shiny: true, buff: 50 }), card(486, { buff: 50 })], stats);
+    expect(c.index).toBe(1);
+  });
+  it('without an early weakness (no evolution) nothing changes', () => {
+    expect(choosePcStarter([card(486)], stats).index).toBe(0);
+  });
+});

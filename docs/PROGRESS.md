@@ -8,7 +8,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Carry-Bauweise (D-049 bis D-051) mit automatischer Starterwahl nach Carry-Potenzial. Siegquote auf Stufe 3 etwa 40–55 %, in der Tages-Challenge „Geist“ 9 von 16. Zuvor lag sie bei etwa 9 %.
   - **Offene Schwachstellen:** Slakoth verliert in 6 von 24 Runs schon auf Etappe 1–2. Starter ohne Entwicklung (Regigigas 4 von 8, Giratina 2 von 8) sterben nicht früh. Die übrigen Niederlagen fallen in der Liga.
-  - **Nächstes:** Frühphase in die Starterwahl aufnehmen oder Slakoths Anfang absichern, dann die Liga-Niederlagen gezielt auswerten.
+  - **Änderung 11 (D-052):** Frühphase in der Starterwahl, kein pauschaler Mega-Aufschlag. Automatisch gewählt wird jetzt Regigigas. Bestätigungsmessung `chal14a/b` läuft, danach geht es an die Liga-Niederlagen.
   - Verlauf der Änderungen 1–10 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
 
 ## Nächster Schritt

@@ -289,3 +289,7 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 - Regigigas gewinnt mindestens so oft wie Slakoth, ohne das Risiko am Anfang. Giratina verliert in der Liga öfter.
 - Die Stichproben sind klein (8 Runs). Klar belegt ist nur der Unterschied bei den frühen Niederlagen.
 
+### Änderung 11: Frühphase in der Starterwahl (2026-11-28, D-052)
+- Die automatische Wahl bewertet auch, wie stark ein Starter am Anfang ist. Den pauschalen Mega-Aufschlag gibt es nicht mehr. Für den PC des Spielstands wird jetzt Regigigas gewählt.
+- Messung: `artifacts/chal14a` und `artifacts/chal14b`, beide Arena Stufe 3 mit automatischer Wahl, parallel je 60 min.
+
