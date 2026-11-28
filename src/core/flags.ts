@@ -18,6 +18,8 @@ const DEFAULT_FLAGS = {
   nextMapRoute: true,
   /** carry build (D-049): levels, relics and catches serve one carry (the starter) */
   carry: true,
+  /** a lost fight counts the share of enemy HP removed (D-053) – A/B against off in chal16 */
+  partialDamage: true,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {

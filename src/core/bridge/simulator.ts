@@ -883,7 +883,7 @@ export function fightChainCount(team: any[], teams: any[][], metas?: FightMeta[]
   let won = 0;
   for (let i = 0; i < teams.length; i++) {
     const r = fightOutcome(team, teams[i]!, metas?.[i] ?? { kind: 'boss' });
-    if (!r.won) return won + Math.min(0.999, r.dealt);
+    if (!r.won) return FLAGS.partialDamage ? won + Math.min(0.999, r.dealt) : won;
     won++;
   }
   return won;

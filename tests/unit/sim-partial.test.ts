@@ -2,6 +2,7 @@
 // bring the team closer to beating a champion it cannot beat yet still show up in the simulation.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { dealtShare, fightChainCount } from '../../src/core/bridge/simulator';
+import { FLAGS } from '../../src/core/flags';
 import { detectScreen } from '../../src/core/screens/detector';
 import { DEFAULT_SETTINGS } from '../../src/core/settings';
 import { decide, newMemory } from '../../src/core/strategy/engine';
@@ -85,6 +86,19 @@ describe('fightChainCount: won fights plus the damage share of the lost one (D-0
     const n = fightChainCount(team(), [enemy(), enemy(), enemy(), enemy(), enemy()]);
     expect(n).toBeGreaterThan(4.9);
     expect(n).toBeLessThan(5);
+  });
+
+  it('switched off (A/B chal16): a lost fight counts 0 again', () => {
+    FLAGS.partialDamage = false;
+    try {
+      script = [
+        { won: true, enemyHp: 0 },
+        { won: false, enemyHp: 50 },
+      ];
+      expect(fightChainCount(team(), [enemy(), enemy()])).toBe(1);
+    } finally {
+      FLAGS.partialDamage = true;
+    }
   });
 
   it('closer to beating the champion scores higher', () => {
