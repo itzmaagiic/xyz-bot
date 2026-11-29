@@ -186,3 +186,21 @@ describe('mega goal setting and progress (D-063)', () => {
     }
   });
 });
+
+import { megaStatusFor } from '../../src/core/strategy/challenge';
+
+describe('megaStatusFor: what the overlay shows for the chosen starter (R-262)', () => {
+  it('the missing stone of the chosen line, with its count', () => {
+    expect(megaStatusFor(443, progress(), 'auto')).toEqual({ name: 'Knakrack', mvp: 6, tier: 10 });
+  });
+  it('a line without a missing stone, the goal off or no bracelet: nothing', () => {
+    expect(megaStatusFor(486, progress(), 'auto')).toBeNull();
+    expect(megaStatusFor(92, progress(), 'auto')).toBeNull(); // Gengarite owned
+    expect(megaStatusFor(443, progress(), 'off')).toBeNull();
+    expect(megaStatusFor(443, progress({ bracelet: false }), 'auto')).toBeNull();
+  });
+  it('ORAS stones only once unlocked', () => {
+    expect(megaStatusFor(384, progress(), 'auto')).toBeNull();
+    expect(megaStatusFor(384, progress({ oras: true }), 'auto')).toEqual({ name: 'Rayquaza', mvp: 4, tier: 50 });
+  });
+});

@@ -12,7 +12,7 @@ import { StateReader } from './state/reader';
 import { decide, newMemory, type EngineMemory } from './strategy/engine';
 import { enumeratePaths, evaluatePath, routeContext } from './strategy/sim-route';
 import { FLAGS } from './flags';
-import { isPokeMart, readPcCards } from './strategy/challenge';
+import { isPokeMart, megaStatusFor, readPcCards } from './strategy/challenge';
 import type { Decision, GameState } from './types';
 import type { Platform } from '../platform/types';
 import { type NotedError, noteError, noteRejection, onEveryNote, onNotedError, recentErrors } from './log/note';
@@ -53,6 +53,8 @@ export interface BotView {
   run: RunView | null;
   /** game settings the bot recommends turning on (requires explicit user confirmation) */
   speedSuggestions: WritableSetting[];
+  /** mega stone the current carry works toward (R-262, D-063), null without a goal */
+  mega: { name: string; mvp: number; tier: number } | null;
 }
 
 const STATS_KEY = 'pkbot.stats';
@@ -92,6 +94,7 @@ export class BotController {
     storageProblem: null,
     run: null,
     speedSuggestions: [],
+    mega: null,
   };
 
   constructor(
@@ -607,6 +610,11 @@ export class BotController {
     if (!live()) return paused; // a pause during a long simulation: no "last" action (R-011)
     const d = decide(st, this.doc, this.view.settings, this.mem);
     this.trackRun(st, d);
+    if (st.screen.kind === 'starter' && d.kind === 'click' && d.selector === '#starter-choices .dex-card') {
+      // R-262: the overlay shows the stone this carry works toward
+      const card = readPcCards(this.doc)[d.index ?? 0];
+      this.view.mega = card ? megaStatusFor(card.speciesId, st.pcMega ?? null, this.view.settings.megaGoal) : null;
+    }
     this.view.lastDecision = `${d.kind}: ${d.why}`;
     this.emit();
 

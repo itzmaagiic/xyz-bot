@@ -262,6 +262,12 @@ export class Overlay {
       this.h('span', {}, 'Runs'),
       this.h('span', {}, `${v.stats.runs} · ${v.stats.wins} Siege · ${v.stats.losses} Niederlagen`),
     );
+    // R-262: MVP wins of the carry's line toward its mega stone (counted by the game, read at the starter screen)
+    if (v.mega)
+      kv.append(
+        this.h('span', {}, 'Mega-Ziel'),
+        this.h('span', { id: 'pk-mega' }, `${v.mega.name} ${v.mega.mvp}/${v.mega.tier}`),
+      );
     body.appendChild(kv);
 
     // keep the settings block (and anything typed into it) unless the settings themselves changed

@@ -130,3 +130,18 @@ describe('overlay (D-040)', () => {
     ).toMatch(/Runs\|0 · 0 Siege · 0 Niederlagen/);
   });
 });
+
+describe('overlay: mega goal progress (R-262, D-063)', () => {
+  it('shows the stone the carry works toward with its MVP count', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.mega = { name: 'Knakrack', mvp: 7, tier: 10 };
+    emit();
+    expect(root.getElementById('pk-mega')?.textContent).toBe('Knakrack 7/10');
+  });
+  it('no target (off, owned, no bracelet): no row', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.mega = null;
+    emit();
+    expect(root.getElementById('pk-mega')).toBeNull();
+  });
+});

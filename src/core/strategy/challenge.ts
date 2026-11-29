@@ -180,6 +180,25 @@ function megaTarget(
   };
 }
 
+/**
+ * The missing stone the chosen starter's line works toward (overlay, R-262): the chosen stone if it belongs to the
+ * line, else the one with the fewest MVP wins left. Null when the goal is off, the bracelet is missing or the line
+ * has no missing reachable stone.
+ */
+export function megaStatusFor(
+  speciesId: number,
+  progress: MegaProgress | null,
+  goal: string,
+): { name: string; mvp: number; tier: number } | null {
+  if (!progress?.bracelet || goal === 'off') return null;
+  const open = progress.stones.filter((x) => !x.owned && (!x.oras || progress.oras) && x.line.includes(speciesId));
+  const want = goal !== 'auto' ? open.filter((x) => x.id === goal) : [];
+  const s = (want.length ? want : open).sort(
+    (a, b) => megaLeft(a, progress.weekend) - megaLeft(b, progress.weekend),
+  )[0];
+  return s ? { name: MEGA_STONE_NAME[s.id] ?? s.id, mvp: s.mvp, tier: s.tier } : null;
+}
+
 export function choosePcStarter(
   cards: readonly PcCard[],
   stats: Record<number, SpeciesStats>,
