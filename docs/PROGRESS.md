@@ -6,8 +6,9 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 
 ## In Arbeit
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
-  - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Arena Stufe 3, Carry-Bauweise. `chal23`/`chal24`: **49 von 74 (66 %)**. Alle Niederlagen fallen beim Champion. Änderungen 12–18 mit Messungen unter „Erledigt“.
+  - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Arena Stufe 3, Carry-Bauweise. `chal23` bis `chal25`: **78 von 110 (71 %)**, `chal25` allein 29 von 36. Alle Niederlagen fallen beim Champion. Änderungen 12–18 mit Messungen unter „Erledigt“.
   - **Änderung 19 (D-061), gemessen:** Jedes Mitglied gibt dem ganzen Team seinen Typ-Bonus (Kalos mit Unlicht-Mitglied: 10 von 10). Bei Fang-Gleichstand entscheidet jetzt die Reichweite in der Liga. `chal24`: mit 13 von 18, ohne 11 von 19, aber die Regel griff nur 2-mal, also Zufall. Seit D-060 zusammen 49 von 74 (66 %); Kanto 9 von 14, Kalos 9 von 12.
+  - **Änderung 20 (D-063, R-262), Vorgabe des Nutzers:** Mega-Steine bekommen. Ein Stein kommt über MVP-Siege seiner Linie, der Carry ist der MVP. Neue Einstellung „Mega-Ziel“ (Automatisch, Stein, Aus): Der Carry kommt aus einer Linie mit fehlendem Stein. Messung `chal26` folgt.
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054). Verlauf aller Änderungen: „Erledigt“ und STRATEGY.md.
 
 ## Nächster Schritt

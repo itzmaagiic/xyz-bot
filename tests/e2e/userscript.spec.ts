@@ -4,6 +4,24 @@ import { serveFixture } from './game-stub';
 import { evaluateInUserscriptWorld, injectUserscript } from './userscript-host';
 
 test.describe('Userscript (GM shim)', () => {
+  // D-063/R-262: the mega goal select fits the settings panel on every viewport (no horizontal overflow)
+  test('mega goal setting is reachable and fits the screen', async ({ page, browserName }, info) => {
+    await serveFixture(page, 'title');
+    await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
+    await injectUserscript(page, browserName);
+    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await page.locator('#pkbot-root summary', { hasText: 'Einstellungen' }).click();
+    const sel = page.locator('#pk-megagoal');
+    await expect(sel).toBeVisible();
+    await expect(sel).toHaveValue('auto');
+    await sel.scrollIntoViewIfNeeded();
+    const box = (await sel.boundingBox())!;
+    const vw = page.viewportSize()!.width;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(vw);
+    await page.screenshot({ path: `artifacts/screenshots/settings/mega-goal--${info.project.name}.png` });
+  });
+
   test('overlay + bridge via injected <script> element', async ({ page, browserName }) => {
     await serveFixture(page, 'title');
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });

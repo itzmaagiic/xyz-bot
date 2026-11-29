@@ -155,6 +155,7 @@ test('bot plays the real game without getting stuck', async () => {
     });
     setInterval(() => snap('tick'), 1000);
   });
+  const mvpBefore = await mvpCounts(page);
   if (process.env.LIVE_DUMP_LEAGUE === '1') await watchLeagueEntry(page);
   await page.locator('#pk-toggle').click();
 
@@ -258,6 +259,14 @@ test('bot plays the real game without getting stuck', async () => {
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#pk-export-runs').click()]);
   const bundle = JSON.parse(readFileSync(await dl.path(), 'utf8'));
   writeFileSync(join(OUT, 'runs-export.json'), JSON.stringify(bundle));
+  // D-063: MVP credits of this session (the game's challenge stats in this throwaway profile, read only)
+  const mvpAfter = await mvpCounts(page);
+  const gained = Object.fromEntries(
+    Object.entries(mvpAfter)
+      .map(([k, v]) => [k, v - (mvpBefore[k] ?? 0)] as const)
+      .filter(([, d]) => d > 0),
+  );
+  writeFileSync(join(OUT, 'mvp.json'), JSON.stringify({ gained }, null, 1));
   console.log(`[live] run logs: ${bundle.runs.length} runs → ${join(OUT, 'runs-export.json')}`);
   if (process.env.LIVE_SAVE_RUNS === '1') {
     for (const d of writeRunDirs(bundle, join(import.meta.dirname, '..', '..', 'runs')))
@@ -331,4 +340,15 @@ async function saveLeagueDumps(page: import('@playwright/test').Page): Promise<v
     const league = String((JSON.parse(d) as { league?: string }).league ?? 'League').replace(/\W+/g, '-');
     writeFileSync(join(dir, `${String(++leagueDumpNo).padStart(2, '0')}-${league}.json`), d);
   }
+}
+
+/** MVP count per species from the game's challenge stats (D-063) – read only, {} when unavailable. */
+async function mvpCounts(page: import('@playwright/test').Page): Promise<Record<string, number>> {
+  return page
+    .evaluate(() => {
+      const f = (0, eval)('typeof getChallengeStats === "function" ? getChallengeStats : null') as
+        (() => { mvpCounts?: Record<string, number> }) | null;
+      return { ...(f?.()?.mvpCounts ?? {}) };
+    })
+    .catch(() => ({}));
 }

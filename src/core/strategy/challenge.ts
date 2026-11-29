@@ -1,6 +1,7 @@
 /** Pure decisions for challenge runs (Arena-Challenge, daily, weekly). */
 import { TYPES, effectiveness } from '../data/typechart';
 import { FLAGS } from '../flags';
+import { MEGA_STONE_NAME } from '../data/mega';
 import type { DecisionOption, Mon, RunState } from '../types';
 import { noteError } from '../log/note';
 
@@ -110,11 +111,81 @@ export function earlyFactor(stats: SpeciesStats | undefined): number {
   return 0.72 + 0.28 * Math.min(1, ratio);
 }
 
+/** Mega stone progress read from the game (bridge `megaProgress`, D-063). */
+export interface MegaProgress {
+  /** Mega Bracelet unlocked (tower stage 6) – without it no stone can be owned */
+  bracelet: boolean;
+  /** ORAS stones unlocked (tower stage 7) */
+  oras: boolean;
+  /** mega weekend: every MVP of a mega line counts twice */
+  weekend: boolean;
+  stones: { id: string; tier: number; mvp: number; owned: boolean; oras: boolean; line: number[] }[];
+}
+
+/** settings.megaGoal ('auto' | 'off' | stone id) and the progress read at the starter screen */
+export interface MegaGoalInput {
+  goal: string;
+  progress: MegaProgress | null;
+}
+
+/**
+ * A mega target needs at least this share of the best PC carry's value (D-063): a weak carry loses most runs and
+ * an MVP only counts in a won run. Gible (0.45 of Regigigas) passes, Bagon (0.39) and Shuppet (0.21) do not.
+ */
+export const MEGA_MIN_CARRY = 0.4;
+
+const megaLeft = (s: MegaProgress['stones'][0], weekend: boolean) =>
+  Math.ceil(Math.max(1, s.tier - s.mvp) / (weekend ? 2 : 1));
+
+/**
+ * The PC card whose line earns a missing mega stone fastest (D-063): value = (carry value ÷ best)² ÷ MVP wins still
+ * needed – the square because a weaker carry also wins less often. A chosen stone (settings) is taken whenever the PC
+ * has its line.
+ */
+function megaTarget(
+  cards: readonly PcCard[],
+  mega: MegaGoalInput,
+  value: (i: number) => number,
+): { index: number; why: string } {
+  const p = mega.progress;
+  if (!p) return { index: -1, why: '' };
+  if (!p.bracelet) return { index: -1, why: '; mega goal: no Mega Bracelet yet (tower stage 6)' };
+  const open = p.stones.filter((x) => !x.owned && (!x.oras || p.oras));
+  const want = mega.goal !== 'auto' ? open.filter((x) => x.id === mega.goal) : [];
+  const pool = want.length ? want : open;
+  const top = Math.max(1e-9, ...cards.map((_, i) => value(i)));
+  let best = -1;
+  let bestV = -1;
+  let bestStone: MegaProgress['stones'][0] | null = null;
+  cards.forEach((c, i) => {
+    const st = pool
+      .filter((x) => x.line.includes(c.speciesId))
+      .sort((a, b) => megaLeft(a, p.weekend) - megaLeft(b, p.weekend))[0];
+    if (!st) return;
+    const rel = value(i) / top;
+    if (!want.length && rel < MEGA_MIN_CARRY) return;
+    const v = want.length ? rel : (rel * rel) / megaLeft(st, p.weekend);
+    if (v > bestV) {
+      bestV = v;
+      best = i;
+      bestStone = st;
+    }
+  });
+  if (best < 0 || !bestStone) return { index: -1, why: '; mega goal: no viable carry for a missing stone in the PC' };
+  const s0 = bestStone as MegaProgress['stones'][0];
+  const left = megaLeft(s0, p.weekend);
+  return {
+    index: best,
+    why: `; mega goal ${MEGA_STONE_NAME[s0.id] ?? s0.id} ${s0.mvp}/${s0.tier}, ${left} win${left === 1 ? '' : 's'} as MVP to go`,
+  };
+}
+
 export function choosePcStarter(
   cards: readonly PcCard[],
   stats: Record<number, SpeciesStats>,
   preferred?: number | null,
   league?: LeagueChampion | null,
+  mega?: MegaGoalInput | null,
 ): { index: number; why: string; options?: DecisionOption[] } {
   if (!cards.length) return { index: -1, why: 'no PC Pokémon', options: [] };
   const base = (i: number) => pcStarterScore(cards[i]!, stats[cards[i]!.speciesId]);
@@ -139,6 +210,19 @@ export function choosePcStarter(
   };
   const usualIdx = best;
   if (fit) cards.forEach((_, i) => score(i) > score(best) && (best = i));
+  // D-063: the mega goal picks among the lines whose stone is missing; against a mono-type champion with the matchup
+  let megaWhy = '';
+  if (!isPreferred && mega && mega.goal !== 'off') {
+    const champ = FLAGS.leagueStarter && league?.type ? league.type : null;
+    const value = (i: number) => {
+      if (!champ) return base(i);
+      const m = moveOf(i);
+      return base(i) * championMatchup(m.move, m.types, champ);
+    };
+    const t = megaTarget(cards, mega, value);
+    if (t.index >= 0) best = t.index;
+    megaWhy = t.why;
+  }
   const options: DecisionOption[] = cards.map((c, i) => ({
     id: `starter:${i}`,
     label: `#${c.speciesId}`,
@@ -160,7 +244,7 @@ export function choosePcStarter(
   }
   return {
     index: best,
-    why: `${isPreferred ? 'chosen' : 'PC'} starter #${c.speciesId}${into} (carry ${Math.round(base(best))}, BST ${st?.final?.bst ?? st?.bst ?? '?'}${tags ? ', ' + tags : ''})${vs}`,
+    why: `${isPreferred ? 'chosen' : 'PC'} starter #${c.speciesId}${into} (carry ${Math.round(base(best))}, BST ${st?.final?.bst ?? st?.bst ?? '?'}${tags ? ', ' + tags : ''})${vs}${megaWhy}`,
     options,
   };
 }

@@ -345,6 +345,7 @@ export class BotController {
         trainer: s.trainer,
         preferredStarter: s.preferredStarter,
         chalStarter: s.chalStarter,
+        megaGoal: s.megaGoal,
         resumeRuns: s.resumeRuns,
         actionDelayMs: s.actionDelayMs,
         watchdogSec: s.watchdogSec,
@@ -401,6 +402,7 @@ export class BotController {
         const ids = [...new Set(readPcCards(this.doc).map((c) => c.speciesId))];
         st.pcStats = await ask('speciesStats', { ids }, 5000);
         st.pcLeague = await ask('leagueChampion', {}, 3000);
+        if (this.view.settings.megaGoal !== 'off') st.pcMega = await ask('megaProgress', {}, 3000);
       } catch (e) {
         if (e instanceof PausedDuringSim) return;
         this.log.warn('PC stats unavailable', String(e));

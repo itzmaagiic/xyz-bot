@@ -207,7 +207,10 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
     case 'starter': {
       if (doc.querySelector('#starter-choices .dex-card')) {
         const cards = readPcCards(doc);
-        const c = choosePcStarter(cards, state.pcStats ?? {}, s.chalStarter ?? s.preferredStarter, state.pcLeague);
+        const c = choosePcStarter(cards, state.pcStats ?? {}, s.chalStarter ?? s.preferredStarter, state.pcLeague, {
+          goal: s.megaGoal,
+          progress: state.pcMega ?? null,
+        });
         if (c.index < 0) return { kind: 'pause', why: c.why, cause: 'config' };
         return {
           kind: 'click',

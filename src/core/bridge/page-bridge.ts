@@ -52,6 +52,14 @@ declare function getBestMove(
 /** the move a team member really uses: TM move, else getBestMove with its own tier, item and mega shift */
 declare function resolveMove(m: any): any;
 declare const WT_GAUNTLETS: any[];
+declare const MEGA_STONES: any[];
+declare function isMegaBraceletUnlocked(): boolean;
+declare function orasMegasUnlocked(): boolean;
+declare function megaWeekendActive(): boolean;
+declare function ownsMegaStone(s: any): boolean;
+declare function megaLineMvpCount(s: any): number;
+declare function megaTokenMvp(s: any): number;
+declare function _megaLineSpecies(id: any): Set<any>;
 declare function applyDarkMode(...a: any[]): void;
 
 function g<T>(read: () => T): T | null {
@@ -324,6 +332,52 @@ export function leagueChampion(): { name: string; champion: string; type: string
   };
 }
 
+/**
+ * Mega stone progress (D-063), read only with the game's own functions: a stone belongs to the player once its line
+ * was MVP in `tier` won challenge runs (megaLineMvpCount + megaTokenMvp >= tier) and the Mega Bracelet is unlocked.
+ */
+export function megaProgress(): {
+  bracelet: boolean;
+  oras: boolean;
+  weekend: boolean;
+  stones: { id: string; tier: number; mvp: number; owned: boolean; oras: boolean; line: number[] }[];
+} | null {
+  if (typeof MEGA_STONES === 'undefined' || typeof ownsMegaStone !== 'function') return null;
+  const call = <T>(f: () => T, d: T): T => {
+    try {
+      return f();
+    } catch (e) {
+      noteError('bridge:mega', e);
+      return d;
+    }
+  };
+  const stones = (MEGA_STONES ?? []).map((st: any) => {
+    const line = call(
+      () => (typeof _megaLineSpecies === 'function' ? [..._megaLineSpecies(st.species)] : [st.species]),
+      [st.species],
+    )
+      .map((x: unknown) => Number(x))
+      .filter((x: number) => Number.isFinite(x));
+    const mvp =
+      call(() => (typeof megaLineMvpCount === 'function' ? Number(megaLineMvpCount(st)) || 0 : 0), 0) +
+      call(() => (typeof megaTokenMvp === 'function' ? Number(megaTokenMvp(st)) || 0 : 0), 0);
+    return {
+      id: String(st.id),
+      tier: num(st.tier, 1),
+      mvp,
+      owned: call(() => !!ownsMegaStone(st), false),
+      oras: !!st.oras,
+      line,
+    };
+  });
+  return {
+    bracelet: call(() => typeof isMegaBraceletUnlocked === 'function' && !!isMegaBraceletUnlocked(), false),
+    oras: call(() => typeof orasMegasUnlocked === 'function' && !!orasMegasUnlocked(), false),
+    weekend: call(() => typeof megaWeekendActive === 'function' && !!megaWeekendActive(), false),
+    stones,
+  };
+}
+
 function openBagItem(index: number, expectId: string): boolean {
   const it = state?.items?.[index];
   if (!it || (expectId && itemId(it) !== expectId)) throw new Error('bag item changed');
@@ -355,6 +409,8 @@ export async function handle(req: BridgeRequest): Promise<BridgeResponse> {
         return { id: req.id, ok: true, result: { seq: noteSeq(), errors: errorsSince(Number(req.args?.since) || 0) } };
       case 'speciesStats':
         return { id: req.id, ok: true, result: speciesStats((req.args?.ids as number[]) ?? []) };
+      case 'megaProgress':
+        return { id: req.id, ok: true, result: megaProgress() };
       case 'leagueChampion':
         return { id: req.id, ok: true, result: leagueChampion() };
       case 'openBagItem':

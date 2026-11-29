@@ -639,3 +639,17 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Damit lassen sich Hebel pro Liga an echten Teams bewerten, bevor eine Regel in den Bot kommt und live gemessen wird.
 - Datenschutz: Die Kopien stammen aus dem privaten Spielstand. Sie bleiben in `artifacts/` (gitignored) und werden nie committet (R-148, R-240). Die Wegwerf-Seite blockiert wie der Live-Test alle Speicher- und Konto-Endpunkte.
 - Grenzen: Die Kopie ist der Stand vor der Liga. Wie das Team ohne einen früheren Fang aussähe (andere Kämpfe, andere Level), zeigt das Labor nicht, nur den direkten Tausch.
+
+**D-063 – Mega-Ziel: Der Carry kommt aus einer Linie, deren Mega-Stein noch fehlt** (2026-11-29, Vorgabe des Nutzers, R-262)
+- Anlass: Der Nutzer will vor allem Mega-Steine bekommen (AUFTRAG.md, 2026-11-29).
+- Spielmechanik (v3.9, Spielcode):
+  - Ein Stein gehört dem Spieler, wenn `megaLineMvpCount + megaTokenMvp >= tier` und das Mega-Armband frei ist (`ownsMegaStone`). Das Armband gibt es für Turm-Etappe 6, die ORAS-Steine für Etappe 7.
+  - MVP eines **gewonnenen** Challenge-Runs ist das Teammitglied mit dem meisten Schaden (`pickRunMVP`). Gezählt wird pro Art, für den Stein die ganze Linie. Am Mega-Wochenende zählt ein MVP doppelt, ein Mega-Token zählt 5.
+  - Stufen: 1, 5, 10 oder 50 MVP-Siege (48 Steine, `src/core/data/mega.ts`).
+- Folge für den Bot: In der Carry-Bauweise ist der Carry der MVP. Regigigas und Reshiram haben keinen Mega-Stein, ihre Siege brachten also keinen Stein.
+- Entscheidung (Einstellung `megaGoal`, Standard `auto`):
+  - Die Bridge liest den Stand nur lesend mit den Spielfunktionen (`megaProgress`).
+  - `auto`: Unter den PC-Linien mit fehlendem, erreichbarem Stein wählt der Bot die mit dem höchsten Wert (Carry-Wert ÷ bester Carry)² ÷ fehlende MVP-Siege. Das Quadrat steht dafür, dass ein schwächerer Carry auch seltener gewinnt. Linien unter 40 % des besten Carrys fallen weg (`MEGA_MIN_CARRY`), gegen einen Champion mit einem Typ zählt das Typ-Duell mit (D-060).
+  - Ein gewählter Stein gilt, sobald seine Linie im PC ist, auch mit schwachem Carry. Ein schon besessener Stein fällt auf `auto` zurück. `off` wählt wie bisher den stärksten Carry. Ein vom Nutzer gewählter Starter geht immer vor.
+- Abwägung: Die Siegquote sinkt voraussichtlich, weil Regigigas der stärkste Carry ist. Für das Ziel des Nutzers zählen aber nur Siege mit der richtigen Linie als MVP.
+- Prüfung: `tests/unit/mega-goal.test.ts`. Live: MVP-Zähler des Spiels im Wegwerf-Profil vor und nach der Messung. Testläufe in der Cloud zählen nie für das Konto des Nutzers (Wegwerf-Profil, Sync gesperrt).

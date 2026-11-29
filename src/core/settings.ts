@@ -13,6 +13,11 @@ export interface BotSettings {
   preferredStarter: number | null;
   /** challenge starter from the PC (evolution-line root dex id); null = strongest by simulation score */
   chalStarter: number | null;
+  /**
+   * D-063: 'auto' = the carry comes from a line whose mega stone is still missing (fastest one), a stone id = that
+   * stone, 'off' = the strongest carry regardless of stones. Only an MVP of a won challenge run counts for a stone.
+   */
+  megaGoal: string;
   resumeRuns: boolean;
   /** after game over / champion: start the next run automatically */
   autoRestart: boolean;
@@ -40,6 +45,7 @@ export const DEFAULT_SETTINGS: BotSettings = {
   trainer: 'boy',
   preferredStarter: null,
   chalStarter: null,
+  megaGoal: 'auto',
   resumeRuns: true,
   autoRestart: false,
   maxRuns: 0,
@@ -73,6 +79,7 @@ export function normalizeSettings(raw: unknown): BotSettings {
   if (out.chalLevel !== null) out.chalLevel = Math.min(7, Math.max(0, Math.round(Number(out.chalLevel) || 0)));
   if (out.storyVariant !== 'classic' && out.storyVariant !== 'nuzlocke') out.storyVariant = 'classic';
   if (out.chalStarter !== null) out.chalStarter = Math.round(Number(out.chalStarter)) || null;
+  if (!/^[a-z0-9-]{1,40}$/.test(out.megaGoal)) out.megaGoal = 'auto';
   out.region = Math.min(6, Math.max(1, Math.round(out.region)));
   out.actionDelayMs = Math.min(5000, Math.max(150, Math.round(out.actionDelayMs)));
   out.watchdogSec = Math.min(600, Math.max(15, Math.round(out.watchdogSec)));

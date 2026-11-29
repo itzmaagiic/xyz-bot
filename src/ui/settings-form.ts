@@ -1,4 +1,5 @@
 /** Settings form shared by the in-game overlay and the Chrome options page. */
+import { MEGA_STONES } from '../core/data/mega';
 import type { BotSettings } from '../core/settings';
 import { readPcRoster } from '../core/strategy/challenge';
 import { noteError } from '../core/log/note';
@@ -132,6 +133,26 @@ export function buildSettingsForm(
     e.onchange = () => onChange({ chalStarter: Number(e.value) > 0 ? Number(e.value) : null });
     g.append(el('label', { for: 'pk-chalstarter' }, 'Starter (Dex-Nr.)'), e);
   }
+  // D-063: only an MVP (most damage) of a won challenge run counts for a mega stone – the carry is the MVP
+  sel(
+    'pk-megagoal',
+    'Mega-Ziel',
+    s.megaGoal,
+    [
+      ['auto', 'Automatisch'],
+      ['off', 'Aus'],
+      ...[...MEGA_STONES]
+        .sort((a, b) => a.tier - b.tier || a.name.localeCompare(b.name, 'de'))
+        .map(
+          (m) =>
+            [m.id, `${m.name} (${m.tier} ${m.tier === 1 ? 'Sieg' : 'Siege'}${m.oras ? ', Turm 7' : ''})`] as [
+              string,
+              string,
+            ],
+        ),
+    ],
+    (v) => ({ megaGoal: v }),
+  );
   chk('pk-restart', 'Danach neuen Run starten', s.autoRestart, 'autoRestart');
   num('pk-maxruns', 'Anhalten nach … Runs (0 = nie)', s.maxRuns, 'maxRuns', 0, 999, 1);
 

@@ -198,6 +198,8 @@ export interface GameState {
   pcStats?: Record<number, { bst: number; types: string[] }> | null;
   /** champion of the arena league, rolled before the starter screen (D-060) */
   pcLeague?: { name: string; champion: string; type: string | null } | null;
+  /** mega stone progress for the mega goal (D-063) */
+  pcMega?: import('./strategy/challenge').MegaProgress | null;
   /** simulated value of each catch option (index -1 = skip) */
   catchSim?:
     | {

@@ -218,6 +218,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal24b` | A/B: mit Reichweite bei Fang-Gleichstand (60 min) | **8 / 9** |
 | `chal24c` | A/B: ohne Reichweite (60 min) | 6 / 9 |
 | `chal24d` | A/B: ohne Reichweite (60 min) | 5 / 10 |
+| `chal25a` | Stand nach D-061, mit Liga-Spielständen fürs Labor (60 min) | 6 / 9 |
+| `chal25b` | Stand nach D-061, mit Liga-Spielständen fürs Labor (60 min) | **8 / 9** |
+| `chal25c` | Stand nach D-061, mit Liga-Spielständen fürs Labor (60 min) | 7 / 9 |
+| `chal25d` | Stand nach D-061, mit Liga-Spielständen fürs Labor (60 min) | **8 / 9** |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -532,4 +536,11 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 | Unova | 3 von 8 | 36 % |
 
 - Kanto und Kalos stehen damit besser da als vorher (20 von 36 und 16 von 34), Johto und Unova schlechter (vorher 13 von 21 und 18 von 24). Bei 8 bis 16 Runs je Liga schwanken diese Zahlen stark. Belastbar ist vor allem die Gesamtquote.
+- `chal25` (gleicher Stand, 36 Runs): **29 von 36 (81 %)**, simulierte Chance beim Betreten der Liga 73 %. Hoenn 6 von 7, Johto 6 von 7, Unova 6 von 7, Sinnoh 3 von 3, Kanto 2 von 2, Kalos 6 von 10. Seit D-060 zusammen **78 von 110 (71 %)**.
+
+### Änderung 20: Mega-Ziel (2026-11-29, D-063, R-262)
+- Vorgabe des Nutzers: vor allem Mega-Steine bekommen. Ein Stein gehört dem Spieler, wenn seine Linie oft genug **MVP** (meister Schaden) eines **gewonnenen** Challenge-Runs war: 1, 5, 10 oder 50 Siege je nach Stein. Dazu braucht es das Mega-Armband (Turm-Etappe 6), für die ORAS-Steine Etappe 7.
+- In der Carry-Bauweise ist der Carry der MVP. Regigigas und Reshiram haben keinen Stein, ihre Siege brachten also nichts für dieses Ziel.
+- Neu (`megaGoal`, Standard „Automatisch“): Der Carry kommt aus einer PC-Linie, deren Stein noch fehlt. Gewählt wird nach (Carry-Wert ÷ bester Carry)² ÷ fehlende MVP-Siege, mindestens 40 % des besten Carrys. Gegen Steven zählt das Typ-Duell mit, dort bleibt es meist bei Reshiram. Im Spielstand vom 25.11. wäre das Knakrack (6 von 10 MVP-Siegen, Carry-Wert 140 gegen 231 bei Regigigas).
+- Die Siegquote sinkt dadurch voraussichtlich. Gemessen wird beides: Siege und MVP-Gutschriften pro Linie (MVP-Zähler des Spiels im Wegwerf-Profil vor und nach der Messung, `mvp.json`).
 
