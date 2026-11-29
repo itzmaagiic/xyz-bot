@@ -8,5 +8,5 @@ describe('SessionStart hook budget (R-232)', () => {
     const root = join(__dirname, '..', '..');
     const r = spawnSync('bash', [join(root, 'scripts', 'check-hook-budget.sh')], { encoding: 'utf8', timeout: 60_000 });
     expect(r.status, r.stdout + r.stderr).toBe(0);
-  });
+  }, 60_000); // the script runs the hook 8 times – slow while live runs share the CPU
 });

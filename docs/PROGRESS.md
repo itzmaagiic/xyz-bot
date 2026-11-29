@@ -8,8 +8,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Arena Stufe 3, Carry-Bauweise. `chal23`/`chal24`: **49 von 74 (66 %)**. Alle Niederlagen fallen beim Champion. Änderungen 12–18 mit Messungen unter „Erledigt“.
   - **Änderung 19 (D-061), gemessen:** Jedes Mitglied gibt dem ganzen Team seinen Typ-Bonus (Kalos mit Unlicht-Mitglied: 10 von 10). Bei Fang-Gleichstand entscheidet jetzt die Reichweite in der Liga. `chal24`: mit 13 von 18, ohne 11 von 19, aber die Regel griff nur 2-mal, also Zufall. Seit D-060 zusammen 49 von 74 (66 %); Kanto 9 von 14, Kalos 9 von 12.
-  - Spielversion jetzt 3.9, ohne Probleme (GAME_RECON §2). Neu in 3.9 ist Ranked gegen echte Spieler; der Bot spielt es nie (D-054, R-261).
-  - Verlauf der Änderungen 1–11 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
+  - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054). Verlauf aller Änderungen: „Erledigt“ und STRATEGY.md.
 
 ## Nächster Schritt
 1. **Phase 3 (Kern und Baseline-Run), weitere Inkremente in dieser Reihenfolge:**
