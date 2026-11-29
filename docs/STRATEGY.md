@@ -222,6 +222,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal25b` | Stand nach D-061, mit Liga-Spielständen fürs Labor (60 min) | **8 / 9** |
 | `chal25c` | Stand nach D-061, mit Liga-Spielständen fürs Labor (60 min) | 7 / 9 |
 | `chal25d` | Stand nach D-061, mit Liga-Spielständen fürs Labor (60 min) | **8 / 9** |
+| `chal26a` | Mega-Ziel automatisch, Knakrack (60 min) | 5 / 11 |
+| `chal26b` | Mega-Ziel automatisch, Knakrack (60 min) | 5 / 11 |
+| `chal26c` | Mega-Ziel automatisch, Knakrack (60 min) | 5 / 13 |
+| `chal26d` | Mega-Ziel automatisch, Knakrack (60 min) | 7 / 13 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -543,4 +547,10 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - In der Carry-Bauweise ist der Carry der MVP. Regigigas und Reshiram haben keinen Stein, ihre Siege brachten also nichts für dieses Ziel.
 - Neu (`megaGoal`, Standard „Automatisch“): Der Carry kommt aus einer PC-Linie, deren Stein noch fehlt. Gewählt wird nach (Carry-Wert ÷ bester Carry)² ÷ fehlende MVP-Siege, mindestens 40 % des besten Carrys. Gegen Steven zählt das Typ-Duell mit, dort bleibt es meist bei Reshiram. Im Spielstand vom 25.11. wäre das Knakrack (6 von 10 MVP-Siegen, Carry-Wert 140 gegen 231 bei Regigigas).
 - Die Siegquote sinkt dadurch voraussichtlich. Gemessen wird beides: Siege und MVP-Gutschriften pro Linie (MVP-Zähler des Spiels im Wegwerf-Profil vor und nach der Messung, `mvp.json`).
+- Ergebnis `chal26` (vier Wegwerf-Profile je 60 min, Spielstand vom 25.11.):
+  - Der Bot wählte Kaumalat (Shiny, 50 Buff-Punkte) mit der Begründung „mega goal Knakrack 6/10, 4 wins as MVP to go“. Gegen Hoenn blieb es bei Reshiram, gegen Johto bei Regigigas: Gegen Lance (Drache) erreicht Knakrack mit dem Typ-Duell keine 40 % des besten Carrys.
+  - **22 von 48 Runs gewonnen (46 %)**, vorher mit Regigigas 81 %. 14 von 30 Knakrack-Runs endeten vor der Liga, meist gegen Trainer und Fragezeichen-Knoten auf Lv 14 bis 33. Kaumalat ist früh schwach.
+  - **MVP-Gutschriften: 11 für die Kaumalat-Linie**, 6 für Regigigas, 3 für Reshiram. Wenn Knakrack gewann, war es fast immer MVP (ein Sieg ging an ein anderes Mitglied). In einem Profil war der Stein nach etwa 50 min frei (4 Gutschriften). Danach wählte der Bot selbst das nächste Ziel: Larvitar für Despotarit (Stufe 5).
+  - Pro Instanz und Stunde sind das knapp 3 MVP-Siege für die Ziel-Linie. Ein Stein der Stufe 10 braucht so von 0 aus etwa 3,5 Stunden, einer der Stufe 5 knapp 2.
+- Nächster Hebel: die frühen Niederlagen mit schwachen Carrys wie Kaumalat. Jede vermiedene frühe Niederlage spart einen ganzen Neustart.
 
