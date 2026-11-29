@@ -206,6 +206,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal21b` | A/B: Level-Gewicht 2,5 (60 min) | 5 / 9 |
 | `chal21c` | A/B: Level-Gewicht 5 – abgebrochen nach dem ersten Run (Kampf über 120 s, kein Hänger) | – |
 | `chal21d` | A/B: Level-Gewicht 5 (60 min) | 4 / 8 |
+| `chal22a` | A/B: Level-Gewicht 2,5, + Tutor für den Carry 40 (60 min) | 5 / 9 |
+| `chal22b` | A/B: Level-Gewicht 2,5, + Tutor für den Carry 40 (60 min) | 6 / 9 |
+| `chal22c` | A/B: Level-Gewicht 5, + Tutor für den Carry 40 (60 min) | 4 / 9 |
+| `chal22d` | A/B: Level-Gewicht 5, + Tutor für den Carry 40 (60 min) | **7 / 9** |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -433,4 +437,22 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Das höhere Gewicht brachte wie geplant 4 Level mehr. Dafür ließ es die Move-Tutoren aus, und Regigigas kämpfte in 5 von 8 Runs mit Bodyslam (Stärke 85) statt Gigastoß (150). Die Normal-Attacken haben die Stärken 40, 85 und 150, eine Stufe bringt dem Carry also +76 % bis +112 % Schaden. Ein Tutor zählte in der Route aber nur 5 Punkte und wurde gar nicht simuliert.
 - `chal21c` brach nach dem ersten Run ab: Ein Liga-Kampf gegen Gegner mit je etwa 15.000 KP lief über 120 s, die KP sanken aber laufend. Der Live-Test wertet seitdem sinkende KP auf dem Kampf-Bildschirm als laufenden Kampf, die Gesamtgrenze von 4 Minuten ohne Fortschritt bleibt (`tests/e2e/live-progress.ts`).
 - **Folge:** Ein Move-Tutor, der den Carry eine Stufe hebt, zählt jetzt 40 Punkte (`CARRY_TUTOR`, so viel wie 16 Level beim Gewicht 2,5). Weitere Tutoren zählen wie bisher 5. Danach wird das Level-Gewicht erneut verglichen: `chal22a/b` mit 2,5 und `chal22c/d` mit 5, beide mit dem Tutor-Wert.
+- Ergebnis `chal22` (alle vier parallel je 60 min, beide mit dem Tutor-Wert):
+
+| | Level-Gewicht 2,5 (`a`, `b`) | Level-Gewicht 5 (`c`, `d`) |
+|---|---|---|
+| Siege | 11 von 18 (61 %) | 11 von 18 (61 %) |
+| Niederlagen vor der Liga | 0 | 0 |
+| Ø Level beim Betreten der Liga | 93,3 | **98,8** |
+| Kämpfe pro Run | 42,6 | 47,0 |
+| Item-Knoten pro Run | 4,4 | 3,1 |
+| Move-Tutor pro Run | 4,4 | 2,9 |
+| davon für den Carry | 2,0 | 1,9 |
+| Runs ohne Tutor für den Carry | 0 | 0 |
+| simulierte Chance beim Betreten der Liga | 63 % | 65 % |
+
+- Der Tutor-Wert wirkt: Mit beiden Gewichten bekam der Carry in jedem Run seine Tutoren (mit 5 vorher in 5 von 8 Runs keinen). Gewicht 5 bringt weiter 5,5 Level mehr, kostet aber 1,3 Item-Knoten pro Run und gewinnt nicht öfter. Auch die simulierte Chance beim Betreten der Liga ist praktisch gleich.
+- Folgerung: Das Level beim Betreten der Liga ist vor allem ein **Zeichen** für ein starkes Team (es gewinnt mehr Kämpfe, also mehr Level), nicht der Hebel. Mit allen 149 Runs (`chal14`, `chal17` bis `chal22`) wird der Zusammenhang flacher: Lv 90–94 gewinnt 21 von 38, Lv 95–99 24 von 37, Lv 100–104 19 von 27.
+- Alle 14 Niederlagen fielen beim Champion (Liga-Gegner 5), 5 davon gegen Troy (Hoenn). Hoenn steht über alle 149 Runs bei **9 von 30**, Kalos bei 11 von 23, Kanto bei 11 von 22, Sinnoh bei 26 von 29.
+- **Entscheidung:** Das Level-Gewicht bleibt 2,5 (weniger Änderung bei gleicher Quote). Der Tutor-Wert für den Carry bleibt. Mit 2,5 zusammen `chal17` bis `chal22`: 64 von 106 (60 %).
 

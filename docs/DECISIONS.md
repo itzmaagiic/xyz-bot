@@ -594,3 +594,6 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Ein Tutor hebt die Attackenstufe um 1 (höchstens 2). Für Normal sind das 40, 85 und 150 Stärke, also +76 % bis +112 % Schaden für den Carry. Die Route zählte ihn mit 5 Punkten und simulierte ihn nicht.
   - Entscheidung: Tutoren, die der Carry noch lernen kann, zählen 40 Punkte (`CARRY_TUTOR`, `pathBonus`). Weitere zählen wie bisher 5. Die Route kennt dafür die Attackenstufe des Carrys (`routeContext`).
   - Danach wird das Level-Gewicht erneut verglichen (`chal22`). Der Standard bleibt bis dahin 2,5.
+- Nachtrag nach `chal22` (2026-11-29):
+  - Mit dem Tutor-Wert gewinnen beide Gewichte 11 von 18. Gewicht 5 bringt 5,5 Level mehr (Ø 98,8 gegen 93,3), 1,3 Item-Knoten weniger pro Run und die gleiche simulierte Chance beim Betreten der Liga (65 % gegen 63 %). Jeder Run gab dem Carry seine Tutoren.
+  - Entscheidung: `futureLevel` bleibt 2,5, `CARRY_TUTOR` bleibt 40. Das Level beim Betreten der Liga ist eher Folge eines starken Teams als Ursache des Sieges. Der nächste Hebel ist der Champion selbst, vor allem Troy (Hoenn, 9 von 30).
