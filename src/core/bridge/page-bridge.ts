@@ -40,7 +40,18 @@ declare const PATCH_NOTES: any;
 declare const endlessState: any;
 declare function getSettings(): any;
 declare function saveSettings(s: any): void;
-declare function getBestMove(types: string[], baseStats: any, tier: number): any;
+/** v3.9: getBestMove(types, baseStats, speciesId, moveTier = 1, heldItem = null, moveTypeShift = 0) */
+declare function getBestMove(
+  types: string[],
+  baseStats: any,
+  speciesId: any,
+  tier?: number,
+  item?: any,
+  shift?: number,
+): any;
+/** the move a team member really uses: TM move, else getBestMove with its own tier, item and mega shift */
+declare function resolveMove(m: any): any;
+declare const WT_GAUNTLETS: any[];
 declare function applyDarkMode(...a: any[]): void;
 
 function g<T>(read: () => T): T | null {
@@ -76,7 +87,12 @@ export function serializeMon(m: any): Mon | null {
   const types: string[] = Array.isArray(m.types) ? m.types.map(String) : [];
   const moveTier = num(m.moveTier);
   const move = g(() => {
-    const mv = typeof getBestMove === 'function' ? getBestMove(types, bs, moveTier) : null;
+    const mv =
+      typeof resolveMove === 'function'
+        ? resolveMove(m)
+        : typeof getBestMove === 'function'
+          ? getBestMove(types, bs, m.speciesId ?? m.id, m.moveTier ?? 1, m.heldItem ?? null, 0)
+          : null;
     return mv
       ? { name: String(mv.name), power: num(mv.power), type: String(mv.type), isSpecial: !!mv.isSpecial }
       : null;
@@ -258,15 +274,54 @@ function speciesStats(ids: number[]): Record<number, unknown> {
         const fe = f && f !== id ? dex?.[f] : null;
         if (fe?.baseStats) {
           const fs = statBlock(fe.baseStats);
-          final = { id: f, name: fe.name, bst: sumStats(fs), types: (fe.types ?? []).map(String), stats: fs };
+          const ft = (fe.types ?? []).map(String);
+          final = {
+            id: f,
+            name: fe.name,
+            bst: sumStats(fs),
+            types: ft,
+            stats: fs,
+            moveType: tier2MoveType(ft, fe.baseStats, f),
+          };
         }
       } catch (err) {
         noteError('bridge:evo', err);
       }
     }
-    out[id] = { bst: sumStats(stats), types: (e.types ?? []).map(String), stats, ...(final ? { final } : {}) };
+    const types = (e.types ?? []).map(String);
+    const moveType = tier2MoveType(types, e.baseStats, id);
+    out[id] = { bst: sumStats(stats), types, stats, ...(moveType ? { moveType } : {}), ...(final ? { final } : {}) };
   }
   return out;
+}
+
+/** Type of the move the game gives a species at move tier 2 – a carry gets there by tutors (D-060). Read only. */
+function tier2MoveType(types: string[], baseStats: any, id: number): string | undefined {
+  if (typeof getBestMove !== 'function') return undefined;
+  try {
+    const mv = getBestMove(types, baseStats, id, 2, null, 0);
+    return mv?.type ? String(mv.type) : undefined;
+  } catch (err) {
+    noteError('bridge:best-move', err);
+    return undefined;
+  }
+}
+
+/**
+ * The arena league's champion (D-060). The game rolls the league before the starter screen
+ * (initWorldTournamentTypes, then showStarterSelect), so the starter can be chosen for it. Read only.
+ */
+export function leagueChampion(): { name: string; champion: string; type: string | null } | null {
+  const s = typeof state !== 'undefined' ? state : null;
+  const es = typeof endlessState !== 'undefined' ? endlessState : null;
+  if (!s?.isEndlessMode || es?.wtGauntletPick == null || typeof WT_GAUNTLETS === 'undefined') return null;
+  const gt = WT_GAUNTLETS[Number(es.wtGauntletPick)];
+  if (!gt?.champion) return null;
+  return {
+    name: String(gt.name ?? 'League'),
+    champion: String(gt.champion.name ?? 'Champion'),
+    type: gt.champion.type ? String(gt.champion.type) : null,
+  };
 }
 
 function openBagItem(index: number, expectId: string): boolean {
@@ -300,6 +355,8 @@ export async function handle(req: BridgeRequest): Promise<BridgeResponse> {
         return { id: req.id, ok: true, result: { seq: noteSeq(), errors: errorsSince(Number(req.args?.since) || 0) } };
       case 'speciesStats':
         return { id: req.id, ok: true, result: speciesStats((req.args?.ids as number[]) ?? []) };
+      case 'leagueChampion':
+        return { id: req.id, ok: true, result: leagueChampion() };
       case 'openBagItem':
         return { id: req.id, ok: true, result: openBagItem(Number(req.args?.index), String(req.args?.itemId ?? '')) };
       case 'saveSettings':

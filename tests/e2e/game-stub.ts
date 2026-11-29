@@ -22,7 +22,7 @@ const state = {
     n2_0: { id:'n2_0', type:'boss', layer:2, col:0, visited:false, accessible:false } },
     edges: [{from:'n0_0',to:'n1_0'},{from:'n0_0',to:'n1_1'},{from:'n1_0',to:'n2_0'},{from:'n1_1',to:'n2_0'}] }
 };
-const PATCH_NOTES = [{ version: '3.8' }];
+const PATCH_NOTES = [{ version: '3.9' }];
 const TYPE_CHART = { Normal: {} };
 let __settings = { autoSkipBattles: false, autoSkipAllBattles: false, autoSkipEvolve: false, darkMode: false };
 function getSettings() { return { ...__settings }; }

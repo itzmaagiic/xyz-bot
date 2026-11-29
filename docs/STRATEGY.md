@@ -456,3 +456,20 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Alle 14 Niederlagen fielen beim Champion (Liga-Gegner 5), 5 davon gegen Troy (Hoenn). Hoenn steht über alle 149 Runs bei **9 von 30**, Kalos bei 11 von 23, Kanto bei 11 von 22, Sinnoh bei 26 von 29.
 - **Entscheidung:** Das Level-Gewicht bleibt 2,5 (weniger Änderung bei gleicher Quote). Der Tutor-Wert für den Carry bleibt. Mit 2,5 zusammen `chal17` bis `chal22`: 64 von 106 (60 %).
 
+### Änderung 18: Der Starter passt zum Champion (2026-11-29, D-060)
+- Hoenn gewinnt über 149 Runs nur 9 von 30. **Steven** (deutsch Troy) hat sechs Stahl-Pokémon und feste Typ-Boni: Stahl 4 (60 % weniger Schaden), Psycho 3 (30 % Flächenschaden), Gestein 2 (Verteidigung steigt nach jedem Angriff), Feuer 1, Boden 1. Regigigas trifft Stahl nur mit ×0,5.
+- Das Spiel lost die Liga schon **vor** der Starterwahl aus. Eine Probe-Simulation mit der Kampf-Engine des Spiels (gleiche Mitstreiter Cresselia, Rayquaza, Boreos, Bisofank, Relaxo, gleiche Relikte, Carry Lv 110, Champions Lv 135–140, je 16 Kämpfe) zeigt, wie sehr der Carry zählt:
+
+| Carry (Attacke auf Stufe 2) | Kanto | Johto | Hoenn | Sinnoh | Unova | Kalos |
+|---|---|---|---|---|---|---|
+| Regigigas (Quetschgriff, Normal) | 0 % | 6 % | **0 %** | 13 % | 0 % | 0 % |
+| Reshiram (Blauflammen, Feuer) | 0 % | 0 % | **100 %** | 0 % | 0 % | 0 % |
+| Lavados (Hitzewelle, Feuer) | 0 % | 0 % | 88 % | 0 % | 0 % | 0 % |
+| Giratina (Schattenstoß, Geist) | 6 % | 0 % | 50 % | 0 % | 0 % | 0 % |
+| Dialga (Zeitenlärm, Drache) | 63 % | 6 % | 38 % | 0 % | 0 % | 0 % |
+
+- Die absoluten Werte sind zu niedrig, weil der Probe die Boni eines echten Runs fehlen (Relikt-Synergien, Vitamine, mehr Level für den Carry). Live gewinnt Regigigas Sinnoh 26 von 29. Die Richtung für Hoenn ist aber eindeutig.
+- Neu: Hat der Champion nur einen Typ und trifft die Attacke des üblichen Carrys diesen Typ nicht voll, zählt bei der Starterwahl das Typ-Duell mit (Carry-Wert × √(eigener Multiplikator ÷ Multiplikator des Champions gegen den Carry)). Das betrifft nur Hoenn, dort wählt der Bot Reshiram. Gegen Lance (Drache) trifft Regigigas neutral, die übrigen Champions haben gemischte Typen.
+- Nebenfund: Die Bridge meldete jede Attacke auf Stufe 1 ohne Signatur-Attacke (falsche Parameter für `getBestMove`). Behoben, die Item-Wahl sieht jetzt die echte Attacke.
+- Messung: `chal23a` bis `chal23d` (parallel je 60 min, alle mit dem neuen Stand). Weil sich nur Hoenn-Runs ändern, wird Hoenn mit den 9 von 30 bisher verglichen und die Quote der anderen Ligen mit `chal17` bis `chal22`.
+

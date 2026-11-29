@@ -1,5 +1,6 @@
 /** Pure decisions for challenge runs (Arena-Challenge, daily, weekly). */
-import { TYPES } from '../data/typechart';
+import { TYPES, effectiveness } from '../data/typechart';
+import { FLAGS } from '../flags';
 import type { DecisionOption, Mon, RunState } from '../types';
 import { noteError } from '../log/note';
 
@@ -15,10 +16,35 @@ export interface PcCard {
 export interface SpeciesStats {
   bst: number;
   types: string[];
+  /** type of the move the game gives this form at move tier 2 (getBestMove, signature moves included) */
+  moveType?: string;
   /** base stats of this form (bridge, __POKEDEX__) */
   stats?: StatBlock;
   /** final form of the line (resolveEvoForLevel(id, 100)); absent when it cannot evolve or evolving is forbidden */
-  final?: { id: number; name?: string; bst: number; types: string[]; stats?: StatBlock };
+  final?: { id: number; name?: string; bst: number; types: string[]; stats?: StatBlock; moveType?: string };
+}
+
+/** The arena league's champion, known from the run start (D-044, D-060). `type` only for a mono-type champion. */
+export interface LeagueChampion {
+  name: string;
+  champion: string;
+  type: string | null;
+}
+
+/**
+ * How well a carry fits a mono-type champion (D-060): √(damage multiplier of its move ÷ multiplier of the champion's
+ * type against it). The champion's own moves follow its type. An immunity counts like a ×0.25 resistance, so one
+ * lucky typing does not decide alone. Normal against Steel ≈ 0.71, Fire against Steel = 2.
+ */
+export function championMatchup(
+  moveType: string | undefined,
+  carryTypes: readonly string[],
+  champType: string,
+): number {
+  if (!moveType) return 1;
+  const offence = effectiveness(moveType, [champType]);
+  const defence = Math.max(0.25, effectiveness(champType, carryTypes));
+  return Math.sqrt(offence / defence);
 }
 
 export interface StatBlock {
@@ -88,30 +114,53 @@ export function choosePcStarter(
   cards: readonly PcCard[],
   stats: Record<number, SpeciesStats>,
   preferred?: number | null,
+  league?: LeagueChampion | null,
 ): { index: number; why: string; options?: DecisionOption[] } {
   if (!cards.length) return { index: -1, why: 'no PC Pokémon', options: [] };
+  const base = (i: number) => pcStarterScore(cards[i]!, stats[cards[i]!.speciesId]);
+  const moveOf = (i: number) => {
+    const st = stats[cards[i]!.speciesId];
+    return { move: st?.final?.moveType ?? st?.moveType, types: st?.final?.types ?? st?.types ?? [] };
+  };
+  let best = -1;
+  // preferred species: the strongest copy of it (shiny / buffed / mega) if the PC has it, else the overall best
+  if (preferred != null)
+    cards.forEach((c, i) => c.speciesId === preferred && (best < 0 || base(i) > base(best)) && (best = i));
+  const isPreferred = best >= 0;
+  if (!isPreferred) cards.forEach((_, i) => (best < 0 || base(i) > base(best)) && (best = i));
+  // D-060: against a mono-type champion that resists the usual carry's move, the matchup joins the score
+  const champType = FLAGS.leagueStarter && !isPreferred && league?.type ? league.type : null;
+  const usual = moveOf(best);
+  const fit = champType && usual.move && effectiveness(usual.move, [champType]) < 1 ? champType : null;
+  const score = (i: number) => {
+    if (!fit) return base(i);
+    const m = moveOf(i);
+    return base(i) * championMatchup(m.move, m.types, fit);
+  };
+  const usualIdx = best;
+  if (fit) cards.forEach((_, i) => score(i) > score(best) && (best = i));
   const options: DecisionOption[] = cards.map((c, i) => ({
     id: `starter:${i}`,
     label: `#${c.speciesId}`,
-    score: pcStarterScore(c, stats[c.speciesId]),
+    score: score(i),
   }));
-  let best = -1;
-  const better = (i: number) =>
-    best < 0 ||
-    pcStarterScore(cards[i]!, stats[cards[i]!.speciesId]) > pcStarterScore(cards[best]!, stats[cards[best]!.speciesId]);
-  // preferred species: the strongest copy of it (shiny / buffed / mega) if the PC has it, else the overall best
-  if (preferred != null) cards.forEach((c, i) => c.speciesId === preferred && better(i) && (best = i));
-  const isPreferred = best >= 0;
-  if (!isPreferred) cards.forEach((_, i) => better(i) && (best = i));
   const c = cards[best]!;
   const tags = [c.shiny ? 'shiny' : '', c.aurora ? 'aurora' : '', c.mega ? 'mega' : '', c.buff ? `${c.buff} buff` : '']
     .filter(Boolean)
     .join(', ');
   const st = stats[c.speciesId];
   const into = st?.final ? ` → #${st.final.id}${st.final.name ? ' ' + st.final.name : ''}` : '';
+  let vs = '';
+  if (fit && league) {
+    const now = moveOf(best);
+    vs =
+      best === usualIdx
+        ? `; vs ${league.champion} (${fit}) its ${usual.move} hits ×${effectiveness(usual.move!, [fit])}, no better match in the PC`
+        : `; vs ${league.champion} (${fit}): ${now.move} ×${effectiveness(now.move ?? 'Normal', [fit])} instead of #${cards[usualIdx]!.speciesId}'s ${usual.move} ×${effectiveness(usual.move!, [fit])}`;
+  }
   return {
     index: best,
-    why: `${isPreferred ? 'chosen' : 'PC'} starter #${c.speciesId}${into} (carry ${Math.round(pcStarterScore(c, st))}, BST ${st?.final?.bst ?? st?.bst ?? '?'}${tags ? ', ' + tags : ''})`,
+    why: `${isPreferred ? 'chosen' : 'PC'} starter #${c.speciesId}${into} (carry ${Math.round(base(best))}, BST ${st?.final?.bst ?? st?.bst ?? '?'}${tags ? ', ' + tags : ''})${vs}`,
     options,
   };
 }

@@ -597,3 +597,17 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Nachtrag nach `chal22` (2026-11-29):
   - Mit dem Tutor-Wert gewinnen beide Gewichte 11 von 18. Gewicht 5 bringt 5,5 Level mehr (Ø 98,8 gegen 93,3), 1,3 Item-Knoten weniger pro Run und die gleiche simulierte Chance beim Betreten der Liga (65 % gegen 63 %). Jeder Run gab dem Carry seine Tutoren.
   - Entscheidung: `futureLevel` bleibt 2,5, `CARRY_TUTOR` bleibt 40. Das Level beim Betreten der Liga ist eher Folge eines starken Teams als Ursache des Sieges. Der nächste Hebel ist der Champion selbst, vor allem Troy (Hoenn, 9 von 30).
+
+**D-060 – Der Starter passt zum Champion, wenn dieser nur einen Typ hat und den üblichen Carry abwehrt** (2026-11-29, Änderung 18)
+- Anlass:
+  - Über 149 Runs (`chal14`, `chal17` bis `chal22`) gewinnt Hoenn nur 9 von 30, alle anderen Ligen 45 bis 90 %. Alle Niederlagen fallen beim Champion.
+  - Steven (Troy) setzt sechs Stahl-Pokémon ein (dreimal Metagross, Stolloss, Heatran, Jirachi, Lv 135–140). Er hat feste Typ-Boni (`specificTraits`): Stahl 4 (60 % weniger Schaden), Psycho 3, Gestein 2 (Verteidigung steigt nach jedem Angriff), Feuer 1, Boden 1. Regigigas trifft Stahl dazu nur mit ×0,5.
+  - Das Spiel lost die Liga **vor** der Starterwahl aus (`initWorldTournamentTypes`, danach `showStarterSelect`, v3.9). Der Bot kann den Starter also für den Champion wählen.
+  - Eine Probe-Simulation mit der Kampf-Engine des Spiels (gleiche Mitstreiter und Relikte, nur der Carry getauscht, Lv 110 gegen Steven auf Lv 135–140) ergab: Regigigas 0 %, Reshiram 100 %, Lavados 88 %, Giratina 50 % gewonnene Kämpfe. Gegen die anderen Champions war Reshiram schlechter als Regigigas. Die absoluten Werte sind ohne die Boni eines echten Runs zu niedrig, die Richtung ist eindeutig.
+- Entscheidung (`FLAGS.leagueStarter`, Standard an):
+  - Hat der Champion einen einzigen Typ (Steven: Stahl, Lance: Drache) und trifft die Attacke des üblichen Carrys auf Stufe 2 diesen Typ nicht voll (Multiplikator unter 1), zählt bei der Starterwahl das Typ-Duell mit: Carry-Wert × √(Multiplikator der eigenen Attacke ÷ Multiplikator des Champion-Typs gegen den Carry). Eine Immunität zählt wie ×0,25.
+  - Praktisch betrifft das nur Hoenn: Gegen Lance trifft Regigigas neutral, die anderen Champions haben gemischte Typen. Aus dem PC des Spielstands wird für Hoenn Reshiram gewählt (Feuer ×2, wehrt Stahl ab), sonst bleibt Regigigas.
+  - Ein vom Nutzer gewählter Starter bleibt immer.
+  - Die Bridge liefert dafür den Champion der Liga (`leagueChampion`) und den Attacken-Typ jeder Art auf Stufe 2 (`speciesStats.moveType`, mit Signatur-Attacken). Beides nur lesend.
+- Nebenfund: `serializeMon` rief `getBestMove` mit falscher Reihenfolge der Parameter auf (Stufe statt Art-Nummer). Jede gemeldete Attacke war deshalb Stufe 1 ohne Signatur-Attacke. Jetzt nimmt die Bridge `resolveMove` des Spiels, sonst `getBestMove` mit Art, Stufe und Item. Das wirkt auf Item-Wahl (Typ-Verstärker, Wahlband oder Wahlglas) und Stärke-Schätzungen.
+- Prüfung: `tests/unit/league-starter.test.ts`, `tests/unit/bridge-move.test.ts`. Live: `chal23a` bis `chal23d`, alle vier mit dem neuen Stand. Nur Hoenn-Runs ändern sich, verglichen wird mit den 9 von 30 bisher.

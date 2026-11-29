@@ -17,6 +17,7 @@ export type BridgeCommand =
   | 'simulatePaths'
   | 'openBagItem'
   | 'speciesStats'
+  | 'leagueChampion'
   | 'simulateRelics';
 
 export interface BridgeRequest {

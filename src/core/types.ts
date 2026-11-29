@@ -196,6 +196,8 @@ export interface GameState {
   } | null;
   /** species stats for the PC starter grid (challenge starter screen) */
   pcStats?: Record<number, { bst: number; types: string[] }> | null;
+  /** champion of the arena league, rolled before the starter screen (D-060) */
+  pcLeague?: { name: string; champion: string; type: string | null } | null;
   /** simulated value of each catch option (index -1 = skip) */
   catchSim?:
     | { index: number; current: number; next: number; league?: number | null; clear?: number | null; value: number }[]

@@ -25,6 +25,11 @@ const DEFAULT_FLAGS = {
    * league entry and 70 % from Lv 95. 2.5 makes one won fight (+2 levels) worth about one item node.
    */
   futureLevel: 2.5,
+  /**
+   * D-060 (Änderung 18): against a mono-type champion that resists the usual carry (Steven: Steel against Normal),
+   * the starter choice weighs the type matchup. Hoenn won 9 of 30 runs with Regigigas (chal14, chal17–chal22).
+   */
+  leagueStarter: true,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {

@@ -400,6 +400,7 @@ export class BotController {
       try {
         const ids = [...new Set(readPcCards(this.doc).map((c) => c.speciesId))];
         st.pcStats = await ask('speciesStats', { ids }, 5000);
+        st.pcLeague = await ask('leagueChampion', {}, 3000);
       } catch (e) {
         if (e instanceof PausedDuringSim) return;
         this.log.warn('PC stats unavailable', String(e));
