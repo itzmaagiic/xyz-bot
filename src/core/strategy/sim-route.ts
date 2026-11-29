@@ -3,7 +3,8 @@
  * engine on sampled enemies (never on the real upcoming encounter).
  */
 import { FLAGS } from '../flags';
-import type { GameMap, NodeType } from '../types';
+import type { GameMap, NodeType, RunState } from '../types';
+import { carryIndex } from './carry';
 
 export interface SimData {
   /** nodeId → level boost → win rate of the current team (sampled enemies of that node) */
@@ -62,6 +63,16 @@ export interface SimRouteContext {
   teamSize: number;
   maxTeamSize: number;
   nuzlocke: boolean;
+  /** move tier of the carry (0–2), only with the carry build – a tutor raises it by one */
+  carryTier?: number;
+}
+
+/** The route context of a run: team size and, in the carry build, the carry's move tier. */
+export function routeContext(run: Pick<RunState, 'team' | 'maxTeamSize' | 'nuzlocke'>): SimRouteContext {
+  const ctx: SimRouteContext = { teamSize: run.team.length, maxTeamSize: run.maxTeamSize, nuzlocke: run.nuzlocke };
+  const c = FLAGS.carry ? carryIndex(run.team) : -1;
+  if (c >= 0) ctx.carryTier = run.team[c]!.moveTier;
+  return ctx;
 }
 
 /** Chance that a "?" node turns into a fight (22 % wild + 20 % trainer, from resolveQuestionMark). */
@@ -75,6 +86,29 @@ const BONUS: Partial<Record<NodeType, number>> = {
   pokemart: 0, // D-042: the bot leaves the Mart without selling
   trade: 0.5,
 };
+/**
+ * A move tutor that raises the carry's tier (D-059): Normal moves go Tackle 40 → Body Slam 85 → Giga Impact 150, so
+ * one step is +76 % to +112 % damage for the member that carries the run – far more than the 5 of another node.
+ * Live chal21d (route weight 5): 5 of 8 runs never taught the carry. Sized like 16 levels at the shipped weight.
+ */
+export const CARRY_TUTOR = 40;
+/** Top move tier (the game's tutor: moveTier = min(2, tier + 1)). */
+const MAX_TIER = 2;
+
+/** Bonus of the special nodes on a path; the first tutors the carry can still learn count CARRY_TUTOR. */
+export function pathBonus(path: readonly string[], map: GameMap, ctx: SimRouteContext): number {
+  let forCarry = ctx.carryTier === undefined ? 0 : Math.max(0, MAX_TIER - ctx.carryTier);
+  let b = 0;
+  for (const id of path) {
+    const type = map.nodes[id]?.type;
+    if (!type) continue;
+    if (type === 'move_tutor' && forCarry > 0) {
+      forCarry--;
+      b += CARRY_TUTOR;
+    } else b += BONUS[type] ?? 0;
+  }
+  return b;
+}
 /** Each extra member that joins on the way roughly halves the chance that a lost exchange ends the run. */
 const BACKUP = 0.55;
 /** Levels a run typically still gains on the next map before its boss (≈ 4 won fights). */
@@ -139,8 +173,7 @@ export function evaluatePath(
   if (ps) {
     // Full sequential simulation available. Winning the run is a PRODUCT over all maps, so risk must be
     // multiplicative: value = P(survive route AND beat boss) × F(core level vs the level curve ahead).
-    let bonus = 0;
-    for (const id of path) bonus += BONUS[map.nodes[id]?.type ?? ''] ?? 0;
+    const bonus = pathBonus(path, map, ctx);
     const f = levelFactor(ps.avgLevel, sim.targetLevel ?? null);
     // the next map starts with whatever is still standing (no automatic heal after the boss)
     const standing =
@@ -169,7 +202,7 @@ export function evaluatePath(
   let survive = 1;
   let added = 0;
   let heal = false;
-  let bonus = 0;
+  const bonus = pathBonus(path, map, ctx);
   for (const id of path) {
     const node = map.nodes[id];
     if (!node) continue;
@@ -193,7 +226,6 @@ export function evaluatePath(
       default:
         break;
     }
-    bonus += BONUS[node.type] ?? 0;
   }
   const table = heal ? sim.bossHeal : sim.bossNoHeal;
   const pBoss = 1 - (1 - rateAt(table, boost)) * BACKUP ** added;

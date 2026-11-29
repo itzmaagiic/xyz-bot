@@ -10,7 +10,7 @@ import { DEFAULT_SETTINGS, normalizeSettings, SETTINGS_KEY, type BotSettings } f
 import { parsePokeCard } from './state/dom-reader';
 import { StateReader } from './state/reader';
 import { decide, newMemory, type EngineMemory } from './strategy/engine';
-import { enumeratePaths, evaluatePath } from './strategy/sim-route';
+import { enumeratePaths, evaluatePath, routeContext } from './strategy/sim-route';
 import { FLAGS } from './flags';
 import { isPokeMart, readPcCards } from './strategy/challenge';
 import type { Decision, GameState } from './types';
@@ -444,7 +444,7 @@ export class BotController {
             .filter((id) => id && run.map!.nodes[id]);
           let paths = enumeratePaths(run.map, acc);
           if (paths.length > 36) {
-            const ctxSim = { teamSize: run.team.length, maxTeamSize: run.maxTeamSize, nuzlocke: run.nuzlocke };
+            const ctxSim = routeContext(run);
             paths = paths
               .map((p) => ({ p, v: evaluatePath(p, run.map!, ctxSim, base).value }))
               .sort((a, b) => b.v - a.v)
@@ -468,7 +468,7 @@ export class BotController {
             base.pathSim = Object.fromEntries(ps.results.map((r) => [r.path.join('>'), r]));
             base.targetLevel = ps.targetLevel;
             // joint search: best routes again with alternative battle orders
-            const ctxSim = { teamSize: run.team.length, maxTeamSize: run.maxTeamSize, nuzlocke: run.nuzlocke };
+            const ctxSim = routeContext(run);
             const scoreOf = (sim: typeof base) => (p: string[]) => evaluatePath(p, run.map!, ctxSim, sim).value;
             const top = [...paths].sort((a, b) => scoreOf(base)(b) - scoreOf(base)(a)).slice(0, 6);
             const ident = run.team.map((_, i) => i);

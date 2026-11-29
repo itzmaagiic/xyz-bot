@@ -56,4 +56,32 @@ describe('ProgressTracker (R-254)', () => {
     p.observe({ ...base, screen: 'map-screen', teamSig: '1:6' }, 200_000);
     expect(p.stalledOn(370_000)).toBeNull(); // 170 s on the map
   });
+
+  // live chal21c: a league fight against enemies with ~15,000 HP each ran longer than 2 minutes while the HP kept
+  // dropping – the test judged it a hang and ended the measurement after one run
+  it('a long fight whose HP keeps changing is no stall – but no progress either', () => {
+    const p = new ProgressTracker(0);
+    const fight = { ...base, screen: 'battle-screen' };
+    p.observe({ ...fight, battleSig: '900/900|300/300' }, 0);
+    for (let t = 10_000; t <= 200_000; t += 10_000)
+      expect(p.observe({ ...fight, battleSig: `${900 - t / 1000}/900|300/300` }, t)).toBe(false);
+    expect(p.stalledOn(200_000)).toBeNull();
+    expect(p.msSinceProgress(200_000)).toBe(200_000); // the overall budget (STALL_MS) still ends an endless fight
+    expect(p.events).toBe(0);
+  });
+
+  it('a fight whose HP stands still is still a stall after 120 s', () => {
+    const p = new ProgressTracker(0);
+    const fight = { ...base, screen: 'battle-screen', battleSig: '500/900|300/300' };
+    p.observe(fight, 0);
+    p.observe(fight, 60_000);
+    expect(p.stalledOn(121_000)).toMatchObject({ screen: 'battle-screen', budget: 120_000 });
+  });
+
+  it('HP texts change nothing on other screens', () => {
+    const p = new ProgressTracker(0);
+    p.observe({ ...base, screen: 'catch-screen', battleSig: 'a' }, 0);
+    p.observe({ ...base, screen: 'catch-screen', battleSig: 'b' }, 60_000);
+    expect(p.stalledOn(91_000)).toMatchObject({ screen: 'catch-screen' });
+  });
 });

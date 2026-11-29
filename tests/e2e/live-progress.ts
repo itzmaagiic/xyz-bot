@@ -4,6 +4,9 @@
  * - Progress: a change of node, map, badges, eliteIndex or team signature – and a screen change, but only when the
  *   combination screen + progress tuple is new since the last tuple change (a ping-pong between two screens is no
  *   progress; the overall STALL_MS budget catches such a loop).
+ * - A fight whose HP texts keep changing is still running: it restarts the screen clock but is no progress, so the
+ *   overall STALL_MS budget still ends an endless fight (live chal21c: a league fight against ~15,000 HP per enemy
+ *   ran longer than 120 s).
  * - Budget per screen: how long the run may stay on one screen without progress. Derived from the P3a live run
  *   (78 fights: median 3.0 s, max 33.4 s; map simulations up to ~135 s of timeouts). The run logs (screenTimes)
  *   sharpen them later.
@@ -18,6 +21,8 @@ export interface Sample {
   badges: number;
   eliteIndex: number;
   teamSig: string;
+  /** HP texts of the battle screen (only read there) */
+  battleSig?: string;
 }
 
 export interface Stall {
@@ -31,6 +36,7 @@ export class ProgressTracker {
   private tuple: string | null = null;
   private seen = new Set<string>();
   private screen: string | null = null;
+  private battleSig: string | undefined;
   private lastProgress: number;
   /** budget clock: since the last progress or screen change */
   private screenSince: number;
@@ -49,6 +55,7 @@ export class ProgressTracker {
       this.seen = new Set([key]);
       this.screen = s.screen;
       this.screenSince = now;
+      this.battleSig = s.battleSig;
       return false;
     }
     let progress = false;
@@ -67,7 +74,10 @@ export class ProgressTracker {
       this.events++;
       this.lastProgress = now;
       this.screenSince = now;
+    } else if (s.screen === 'battle-screen' && s.battleSig && s.battleSig !== this.battleSig) {
+      this.screenSince = now; // the fight is still running – the screen budget restarts, the overall one does not
     }
+    this.battleSig = s.battleSig;
     return progress;
   }
 

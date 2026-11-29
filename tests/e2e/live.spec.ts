@@ -87,6 +87,13 @@ test('bot plays the real game without getting stuck', async () => {
         teamSig: (s?.team ?? [])
           .map((m: { speciesId?: number; id?: number; level: number }) => `${m.speciesId ?? m.id}:${m.level}`)
           .join(','),
+        // HP texts of a running fight: a change means the fight goes on (live-progress.ts)
+        battleSig:
+          (window as unknown as { _currentScreenId?: string })._currentScreenId === 'battle-screen'
+            ? Array.from(document.querySelectorAll('#battle-screen .hp-text'))
+                .map((e) => (e.textContent ?? '').trim())
+                .join('|')
+            : '',
         team: (s?.team ?? [])
           .map(
             (m: { name: string; level: number; currentHp: number; maxHp: number }) =>
@@ -156,6 +163,7 @@ test('bot plays the real game without getting stuck', async () => {
     badges: st.badges,
     eliteIndex: st.eliteIndex,
     teamSig: st.teamSig,
+    battleSig: st.battleSig,
   });
   // R-254: progress incl. eliteIndex and team, budgets per screen, and an overtime after LIVE_MINUTES so a hang in
   // the last minutes is judged as well (until the next progress or the screen budget, at most STALL_MS)

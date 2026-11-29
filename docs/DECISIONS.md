@@ -589,3 +589,8 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Das Risiko bleibt gewichtet: Der Level-Term wird mit der Siegchance der Route multipliziert. Mit 5 lohnt ein Kampf mehr nur, wenn er weniger als etwa 3 Prozentpunkte Arena-Risiko kostet (Test: 10 % mehr Risiko für 2 Level lehnt der Bot weiter ab).
   - Verlieren würden Item-, Tutor- und Fragezeichen-Knoten. Siege und Niederlagen unterschieden sich bei diesen kaum (Item 5,0 gegen 4,6, Tutor 3,2 gegen 3,4 je Run).
 - Prüfung: `tests/unit/route-level.test.ts`.
+- Nachtrag nach `chal21` (2026-11-29):
+  - Gewicht 5 brachte 4 Level mehr, ließ aber die Move-Tutoren aus: 0,9 statt 3,4 pro Run, in 5 von 8 Runs bekam der Carry keinen. Siege 4 von 8 gegen 12 von 17 mit 2,5.
+  - Ein Tutor hebt die Attackenstufe um 1 (höchstens 2). Für Normal sind das 40, 85 und 150 Stärke, also +76 % bis +112 % Schaden für den Carry. Die Route zählte ihn mit 5 Punkten und simulierte ihn nicht.
+  - Entscheidung: Tutoren, die der Carry noch lernen kann, zählen 40 Punkte (`CARRY_TUTOR`, `pathBonus`). Weitere zählen wie bisher 5. Die Route kennt dafür die Attackenstufe des Carrys (`routeContext`).
+  - Danach wird das Level-Gewicht erneut verglichen (`chal22`). Der Standard bleibt bis dahin 2,5.

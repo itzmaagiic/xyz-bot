@@ -202,6 +202,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal19b` | + Tausch-Simulation (60 min) | 5 / 10 |
 | `chal20a` | + Liga zählt mit vollem Sieg (60 min) | 3 / 8 |
 | `chal20b` | + Liga zählt mit vollem Sieg (60 min) | 5 / 9 |
+| `chal21a` | A/B: Level-Gewicht 2,5 (60 min) | **7 / 8** |
+| `chal21b` | A/B: Level-Gewicht 2,5 (60 min) | 5 / 9 |
+| `chal21c` | A/B: Level-Gewicht 5 – abgebrochen nach dem ersten Run (Kampf über 120 s, kein Hänger) | – |
+| `chal21d` | A/B: Level-Gewicht 5 (60 min) | 4 / 8 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -413,4 +417,20 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Das Gewicht ist jetzt der Schalter `futureLevel` (Standard 2,5). Gebaut wird die Variante mit `PKBOT_FLAGS='{"futureLevel":5}'`.
 - Mit 5 zählt ein gewonnener Kampf 10 statt 5 Punkte, mehr als ein Item- und ein Tutor-Knoten zusammen. Weil der Level-Term mit der Siegchance der Route multipliziert wird, wächst die Vorsicht mit: Für 2 Level nimmt der Bot höchstens etwa 3 Prozentpunkte mehr Risiko beim Arenaleiter in Kauf.
 - Messung: `chal21a/b` mit 2,5 und `chal21c/d` mit 5, alle vier parallel je 60 min. Verglichen werden die Siege, das Ø Level beim Betreten der Liga, die Kämpfe pro Run und die Niederlagen vor der Liga.
+- Ergebnis (`chal21`, alle vier parallel):
+
+| | Level-Gewicht 2,5 (`a`, `b`) | Level-Gewicht 5 (`d`) |
+|---|---|---|
+| Siege | **12 von 17 (71 %)** | 4 von 8 |
+| Niederlagen vor der Liga | 0 | 1 |
+| Ø Level beim Betreten der Liga | 96,1 | **99,9** |
+| Kämpfe pro Run | 43,4 | 48,4 |
+| Item-Knoten pro Run | 4,8 | 3,3 |
+| Move-Tutor pro Run | 3,4 | **0,9** |
+| Runs ohne Tutor für den Carry | 1 von 17 | **5 von 8** |
+| simulierte Chance beim Betreten der Liga | 69 % | 46 % |
+
+- Das höhere Gewicht brachte wie geplant 4 Level mehr. Dafür ließ es die Move-Tutoren aus, und Regigigas kämpfte in 5 von 8 Runs mit Bodyslam (Stärke 85) statt Gigastoß (150). Die Normal-Attacken haben die Stärken 40, 85 und 150, eine Stufe bringt dem Carry also +76 % bis +112 % Schaden. Ein Tutor zählte in der Route aber nur 5 Punkte und wurde gar nicht simuliert.
+- `chal21c` brach nach dem ersten Run ab: Ein Liga-Kampf gegen Gegner mit je etwa 15.000 KP lief über 120 s, die KP sanken aber laufend. Der Live-Test wertet seitdem sinkende KP auf dem Kampf-Bildschirm als laufenden Kampf, die Gesamtgrenze von 4 Minuten ohne Fortschritt bleibt (`tests/e2e/live-progress.ts`).
+- **Folge:** Ein Move-Tutor, der den Carry eine Stufe hebt, zählt jetzt 40 Punkte (`CARRY_TUTOR`, so viel wie 16 Level beim Gewicht 2,5). Weitere Tutoren zählen wie bisher 5. Danach wird das Level-Gewicht erneut verglichen: `chal22a/b` mit 2,5 und `chal22c/d` mit 5, beide mit dem Tutor-Wert.
 

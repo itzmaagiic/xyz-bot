@@ -20,7 +20,7 @@ import {
 import { hpRatio, monScore, weakestIndex } from './evaluate';
 import { effectiveness } from '../data/typechart';
 import { chooseRoute, xpNeed } from './map';
-import { chooseCatchSim, chooseRouteSim, starSwaps } from './sim-route';
+import { chooseCatchSim, chooseRouteSim, routeContext, starSwaps } from './sim-route';
 import { chooseBagUse, chooseEquipHolder, chooseUsableTarget } from './items';
 import { carryIndex, carryRelicPriority, carryTypes } from './carry';
 import {
@@ -519,7 +519,7 @@ function decideMap(state: GameState, doc: Document, s: BotSettings, mem: EngineM
   }
   if (state.sim) {
     const acc = clickable.filter((id) => run.map!.nodes[id]);
-    const ctxSim = { teamSize: run.team.length, maxTeamSize: run.maxTeamSize, nuzlocke: run.nuzlocke };
+    const ctxSim = routeContext(run);
     const r = chooseRouteSim(run.map, acc, ctxSim, state.sim);
     if (r) {
       const types = r.path.map((id) => run.map!.nodes[id]?.type).join('→');

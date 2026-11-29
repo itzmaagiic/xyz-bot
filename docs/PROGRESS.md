@@ -10,7 +10,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Offene Schwachstelle:** Fast alle Niederlagen fallen beim Champion nach gewonnenen Top 4.
   - **Änderungen 12–16 (D-053, D-055 bis D-058):** Teilschaden, Tausch nach Simulation, Carry bleibt, Liga-Sieg im Wert. Zusammen `chal17` bis `chal20`: 41 von 71 (58 %), keine messbare Verbesserung mehr. Einzelheiten unter „Erledigt“.
   - **Auswertung von 89 Runs** (STRATEGY.md „Was die Liga entscheidet“): Hoenn gewinnt nur 6 von 19. Das Team-Level beim Betreten der Liga trennt am deutlichsten: unter Lv 90 gewinnt der Bot 29 %, ab Lv 95 70 %. Das Level hängt an der Zahl der Kämpfe unterwegs.
-  - **Änderung 17 (D-059):** A/B-Test, wie viel ein Level in der Routenwahl zählt: 2,5 (bisher) gegen 5. Messung `chal21a/b` (2,5) und `chal21c/d` (5) läuft, vier Instanzen parallel.
+  - **Änderung 17 (D-059):** A/B-Test, wie viel ein Level in der Routenwahl zählt. `chal21`: Mit 2,5 12 von 17 (71 %), mit 5 4 von 8. Gewicht 5 brachte 4 Level mehr, ließ aber die Move-Tutoren aus, und der Carry kämpfte oft mit Stärke 85 statt 150. Jetzt zählt ein Tutor für den Carry 40 Punkte statt 5. Messung `chal22a/b` (2,5) und `chal22c/d` (5) läuft. Der Live-Test bricht lange Kämpfe mit sinkenden KP nicht mehr ab.
   - Spielversion jetzt 3.9, ohne Probleme (GAME_RECON §2). Neu in 3.9 ist Ranked gegen echte Spieler; der Bot spielt es nie (D-054, R-261).
   - Verlauf der Änderungen 1–11 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
 
