@@ -367,3 +367,9 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 - Den Neuling nach Legendär- und Shiny-Knoten baut die Simulation wie das Spiel nach, weil er nur in einer Closure steckt.
 - Messung: `chal19a/b`.
 
+### Änderung 16: Die Liga zählt mit der Chance auf den vollen Sieg (2026-11-29, D-058)
+- Beim Betreten der Liga sagt die Simulation das Ergebnis gut voraus (`chal17/18`: 100 % → gewonnen, 0 % → verloren). Fang, Tausch und Relikte sahen die Liga aber nur als Anteil gewonnener Kämpfe. Der Champion bewegte ihren Wert um höchstens 0,05.
+- Jetzt gilt für die Liga: 0,25 · Anteil + 0,5 · voller Sieg. Die Liga wird so oft simuliert wie die Arenen, beim Fang mit denselben Seeds für alle Optionen.
+- Neben der Siegquote misst der Bot auch die **simulierte Chance beim Betreten der Liga**. Sie ist weniger zufällig als die Siege. In `chal17/18` lag sie im Mittel bei **64 %**, bei späteren Siegen bei 87 %, bei Niederlagen bei 24 %. Tatsächlich gewann der Bot 23 von 36 (64 %), die Simulation ist an dieser Stelle also gut kalibriert. Auswertung: Skript `entry.js` (erste Boss-Vorbereitung vor der Liga, Wert nach einer Umstellung).
+- Messung: `chal20a/b` (nach `chal19`).
+

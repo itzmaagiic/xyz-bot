@@ -186,16 +186,20 @@ export interface GameState {
   /** simulated relic offers (challenge relic screen) */
   relicSim?: {
     baseline: number;
-    offers: { id: string | null; value: number; combat: boolean; league?: number | null }[];
+    offers: { id: string | null; value: number; combat: boolean; league?: number | null; clear?: number | null }[];
     replace: number[];
     /** share of the arena league won with the owned relics (D-044), null outside */
     league?: number | null;
+    /** share of full league clears with the owned relics (D-058) */
+    clear?: number | null;
     leagueName?: string | null;
   } | null;
   /** species stats for the PC starter grid (challenge starter screen) */
   pcStats?: Record<number, { bst: number; types: string[] }> | null;
   /** simulated value of each catch option (index -1 = skip) */
-  catchSim?: { index: number; current: number; next: number; league?: number | null; value: number }[] | null;
+  catchSim?:
+    | { index: number; current: number; next: number; league?: number | null; clear?: number | null; value: number }[]
+    | null;
   /** simulated swap choices with a full team: keep (-1) or replace member i (D-057) */
   swapSim?: import('./strategy/swap-sim').SwapSim | null;
 }

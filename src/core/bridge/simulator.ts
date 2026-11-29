@@ -379,18 +379,40 @@ function towardLeague(team: any[]): any[] {
   return projectTeam(team, leagueBoost(stageNow()), true);
 }
 
-/** Average share of the league won (0..1) – smooth even when a full clear is out of reach. */
-function leagueProgress(sb: number, team: any[], league: Chain, n: number, salt: number): number {
+/**
+ * The league over n seeded runs (D-044, D-058): the average share of its fights won (smooth even when a full clear
+ * is out of reach) and the share of full clears – the run is only won by the clear.
+ */
+export function leagueStats(
+  sb: number,
+  team: any[],
+  league: Chain,
+  n: number,
+  salt: number,
+): { share: number; clear: number } {
   let won = 0;
+  let clear = 0;
   for (let k = 0; k < n; k++) {
     seedRng((sb ^ Math.imul(k + salt, 0x85ebca6b)) >>> 0);
-    won += fightChainCount(clone(team), league.teams, league.metas);
+    const c = fightChainCount(clone(team), league.teams, league.metas);
+    won += c;
+    if (c === league.teams.length) clear++;
   }
-  return won / n / league.teams.length;
+  return { share: won / n / league.teams.length, clear: clear / n };
 }
 
-/** Weight of the league share next to the gym win rates: decides near-ties, never outweighs real gym risk. */
-const LEAGUE_WEIGHT = 0.25;
+/** Weight of the league share next to the gym win rates (D-044). */
+export const LEAGUE_WEIGHT = 0.25;
+/**
+ * Weight of a full league clear (D-058). The Elite Four are almost always won, so the share alone moves by 0.2 at
+ * most through the champion – far below the near-tie margin of the decisions. Early in the run the clear is 0 for
+ * every option and changes nothing; once the gyms are safe it decides.
+ */
+export const LEAGUE_CLEAR_WEIGHT = 0.5;
+
+export function leagueTerm(lg: { share: number; clear: number } | null): number {
+  return lg ? LEAGUE_WEIGHT * lg.share + LEAGUE_CLEAR_WEIGHT * lg.clear : 0;
+}
 
 function battleConfig(): any {
   const s = state;
@@ -678,8 +700,15 @@ export interface CatchSimRequest {
 }
 
 export interface CatchSimResult {
-  /** index -1 = skip; value = win(current boss) + 0.6·win(next boss) + 0.25·league share (D-044) */
-  options: { index: number; current: number; next: number; league?: number | null; value: number }[];
+  /** index -1 = skip; value = win(current boss) + 0.6·win(next boss) + league term (D-044, D-058) */
+  options: {
+    index: number;
+    current: number;
+    next: number;
+    league?: number | null;
+    clear?: number | null;
+    value: number;
+  }[];
   /** league of the arena challenge used as second target, null outside */
   leagueName?: string | null;
   restored: boolean;
@@ -726,16 +755,18 @@ export async function simulateCatch(req: CatchSimRequest): Promise<CatchSimResul
           if (lo >= 0) t[lo] = mon;
         }
       }
-      const curRate = chainRate(sb, projectTeam(t, boost, false), cur.teams, n, 11 + c, cur.metas);
-      const nextRate = next ? chainRate(sb, projectTeam(t, boost + 8, true), next.teams, n, 101 + c, next.metas) : 0;
-      const lg = league ? leagueProgress(sb, towardLeague(t), league, Math.max(6, Math.round(n / 2)), 201 + c) : null;
+      // common random numbers: the same salts for every option, so the differences come from the team (D-058)
+      const curRate = chainRate(sb, projectTeam(t, boost, false), cur.teams, n, 11, cur.metas);
+      const nextRate = next ? chainRate(sb, projectTeam(t, boost + 8, true), next.teams, n, 101, next.metas) : 0;
+      const lg = league ? leagueStats(sb, towardLeague(t), league, n, 201) : null;
       t = [];
       out.options.push({
         index: c,
         current: curRate,
         next: nextRate,
-        league: lg,
-        value: curRate + 0.6 * nextRate + LEAGUE_WEIGHT * (lg ?? 0),
+        league: lg?.share ?? null,
+        clear: lg?.clear ?? null,
+        value: curRate + 0.6 * nextRate + leagueTerm(lg),
       });
     }
     return out;
@@ -770,7 +801,14 @@ export interface SwapSimResult {
   /** species of the team in order – the engine only trusts a result for the team it sees */
   team: number[];
   /** index -1 = keep the team; value as in the catch simulation */
-  options: { index: number; current: number; next: number; league?: number | null; value: number }[];
+  options: {
+    index: number;
+    current: number;
+    next: number;
+    league?: number | null;
+    clear?: number | null;
+    value: number;
+  }[];
   /** the offered catch itself, or a newcomer built like the game builds it (legendary, shiny, gift) */
   source: 'catch' | 'built' | null;
   restored: boolean;
@@ -834,13 +872,14 @@ export async function simulateSwap(req: SwapSimRequest): Promise<SwapSimResult> 
       // common random numbers: the same salts for every option
       const curRate = chainRate(sb, projectTeam(t, boost, false), cur.teams, n, 11, cur.metas);
       const nextRate = next ? chainRate(sb, projectTeam(t, boost + 8, true), next.teams, n, 101, next.metas) : 0;
-      const lg = league ? leagueProgress(sb, towardLeague(t), league, Math.max(6, Math.round(n / 2)), 201) : null;
+      const lg = league ? leagueStats(sb, towardLeague(t), league, n, 201) : null;
       out.options.push({
         index: c,
         current: curRate,
         next: nextRate,
-        league: lg,
-        value: curRate + 0.6 * nextRate + LEAGUE_WEIGHT * (lg ?? 0),
+        league: lg?.share ?? null,
+        clear: lg?.clear ?? null,
+        value: curRate + 0.6 * nextRate + leagueTerm(lg),
       });
     }
     return out;
@@ -1254,10 +1293,12 @@ export interface RelicSimRequest {
 
 export interface RelicSimResult {
   baseline: number;
-  /** per offered card: id found in PASSIVE_ITEM_POOL and simulated value (current + 0.6·next + 0.25·league) */
-  offers: { id: string | null; value: number; combat: boolean; league?: number | null }[];
+  /** per offered card: id found in PASSIVE_ITEM_POOL and simulated value (current + 0.6·next + league term) */
+  offers: { id: string | null; value: number; combat: boolean; league?: number | null; clear?: number | null }[];
   /** league share with the owned relics (D-044), null outside the arena challenge */
   league?: number | null;
+  /** share of full league clears with the owned relics (D-058) */
+  clear?: number | null;
   leagueName?: string | null;
   /** replace mode: value when dropping owned relic i for the (single) new one */
   replace: number[];
@@ -1293,30 +1334,38 @@ export async function simulateRelics(req: RelicSimRequest): Promise<RelicSimResu
     // D-044: the league is the real test of a relic – judged with the team projected to its arrival level
     const league = await arenaLeague();
     const atLeague = league ? towardLeague(team) : null;
-    const nl = Math.max(6, Math.round(n / 2));
-    let lastLeague: number | null = null;
+    let lastLeague: { share: number; clear: number } | null = null;
     const value = (passives: any[]): number => {
       passivesOverride = passives;
       try {
         const c = chainRate(sb, projectTeam(team, 2, false), cur.teams, n, 31, cur.metas);
         const x = next ? chainRate(sb, projectTeam(team, 8, true), next.teams, n, 131, next.metas) : 0;
-        lastLeague = league && atLeague ? leagueProgress(sb, atLeague, league, nl, 231) : null;
-        return c + 0.6 * x + LEAGUE_WEIGHT * (lastLeague ?? 0);
+        lastLeague = league && atLeague ? leagueStats(sb, atLeague, league, n, 231) : null;
+        return c + 0.6 * x + leagueTerm(lastLeague);
       } finally {
         passivesOverride = null;
       }
     };
+    // set inside value(): read through a function so the type is not narrowed to its initial null
+    const lastOf = () => lastLeague as { share: number; clear: number } | null;
     out.baseline = value(own);
-    out.league = lastLeague;
+    out.league = lastOf()?.share ?? null;
+    out.clear = lastOf()?.clear ?? null;
     out.leagueName = league?.name ?? null;
     for (const icon of req.icons) {
       const r = relicByIcon(icon);
       if (!r) {
-        out.offers.push({ id: null, value: out.baseline, combat: false, league: out.league });
+        out.offers.push({ id: null, value: out.baseline, combat: false, league: out.league, clear: out.clear });
         continue;
       }
       const v = value([...own, clone(r)]);
-      out.offers.push({ id: r.id, value: v, combat: Math.abs(v - out.baseline) > 1e-9, league: lastLeague });
+      out.offers.push({
+        id: r.id,
+        value: v,
+        combat: Math.abs(v - out.baseline) > 1e-9,
+        league: lastOf()?.share ?? null,
+        clear: lastOf()?.clear ?? null,
+      });
     }
     if (req.replace && req.icons.length) {
       const r = relicByIcon(req.icons[req.icons.length - 1]!);

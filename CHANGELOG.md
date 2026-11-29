@@ -18,6 +18,7 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 - **Teilschaden als Schalter** (D-053): Die Simulation kann im verlorenen Kampf den Schaden am Gegner mitzählen (`partialDamage`). Im A/B-Test half das nicht, deshalb ist es standardmäßig aus. Auf der Liga-Karte steht in der Begründung jetzt, wie weit das Team kommt, statt „Ø Lv 0“.
 - **Der Carry bleibt** (D-056): Ein Fang ersetzt nie den Starter. Bei gleichem Level traf die alte Regel oft den Carry auf Platz 1.
 - **Tausch mit Simulation** (D-057): Ist das Team voll, simuliert der Bot auf dem Tausch-Bildschirm „Team behalten“ und das Ersetzen jedes Mitglieds, auch nach Legendär- und Shiny-Knoten. In Challenges ohne Freilassen behält er das Team, statt zu warten.
+- **Die Liga zählt mehr** (D-058): Fang, Tausch und Relikte zählen jetzt auch die Chance auf den vollen Liga-Sieg, nicht nur den Anteil gewonnener Kämpfe.
 - **Fänge mit vollem Team** (D-055): Hat die Simulation einen Fang als Gewinn bewertet, gibt der Bot beim Tausch genau das Mitglied frei, das die Simulation ersetzt hat. Bisher lehnte der Tausch solche Fänge oft ab, weil der Neuling nach reinem Rohwert schwächer war.
 - **Fair Play** (D-054): Der Bot spielt nie Ranked gegen echte Spieler. Er öffnet Ranked nicht und pausiert mit Hinweis, wenn auf der Seite ein Ranked-Run offen ist.
 - **Spielversion 3.9 geprüft:** Der Bot läuft darauf unverändert (20 Runs ohne Pause). Die Warnung zur geänderten Version erscheint erst ab der nächsten Version.

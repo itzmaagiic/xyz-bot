@@ -12,6 +12,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Änderung 13 (D-055):** Mit vollem Team verwarf der Tausch-Bildschirm Fänge, die die Simulation als Gewinn bewertet hatte (14-mal, auch auf der Liga-Karte). Jetzt folgt er ihrem Plan. `chal17a/b`: **12 von 18 (67 %)**.
   - **Änderung 14 (D-056):** Bei gleichem Level gab der Plan dreimal den Carry frei. Jetzt ersetzt ein Fang nie den Carry. `chal18a/b`: **11 von 18 (61 %)**, der Carry wurde nie mehr abgegeben. Mit `chal17` zusammen 23 von 36 (64 %).
   - **Änderung 15 (D-057):** Tausche nach Legendär- und Shiny-Knoten (12-mal in `chal18`) folgten noch der alten Regel „schwächstes Mitglied“. Jetzt simuliert der Tausch-Bildschirm jede Wahl selbst. Messung `chal19a/b` läuft.
+  - **Änderung 16 (D-058):** Fang, Tausch und Relikte zählen die Chance auf den vollen Liga-Sieg (Gewicht 0,5), nicht nur den Anteil gewonnener Kämpfe. Bisher ging der Champion mit höchstens 0,05 ein. Messung `chal20a/b` folgt nach `chal19`.
   - Spielversion jetzt 3.9, ohne Probleme (GAME_RECON §2). Neu in 3.9 ist Ranked gegen echte Spieler; der Bot spielt es nie (D-054, R-261).
   - Verlauf der Änderungen 1–11 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
 

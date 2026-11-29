@@ -559,3 +559,19 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Die Simulation zählt nur für denselben Neuling und dasselbe Team in derselben Reihenfolge.
 - [eigene Idee] Verbietet eine Challenge das Freilassen („ride or die“, `challengeNoReplace`), zeigt das Spiel bei vollem Team keine Karten zum Freilassen. Bisher hätte der Bot dort bis zum Watchdog gewartet. Jetzt klickt er „Team behalten“.
 - Prüfung: `tests/unit/swap-sim.test.ts`.
+
+**D-058 – Die Liga zählt mit der Chance auf den vollen Sieg** (2026-11-29, Auswertung `chal17`/`chal18`)
+- Befund: Beim Betreten der Liga sagt die Simulation das Ergebnis gut voraus. Lagen die Chancen bei 100 %, gewann der Bot, lagen sie bei 0 %, verlor er fast immer. Gegen Troy (Hoenn) stand 3-mal „0 %, 80 % der Kette“.
+  - Das Ergebnis steht also schon vorher fest, durch Fänge, Tausche und Relikte.
+  - Diese Entscheidungen sahen die Liga aber nur als Anteil gewonnener Kämpfe (D-044, Gewicht 0,25). Die Top 4 gewinnt das Team fast immer. Der Champion bewegt den Anteil daher um höchstens 0,2, das macht 0,05 im Wert.
+  - Hob ein Fang die Champion-Chance von 0 auf 40 %, brachte das +0,02 und lag unter der Gleichstands-Grenze von 0,03.
+- Entscheidung:
+  - `leagueStats` liefert den Anteil gewonnener Kämpfe und den Anteil voller Siege.
+  - Der Liga-Wert ist `leagueTerm` = 0,25 · Anteil + 0,5 · voller Sieg (`LEAGUE_CLEAR_WEIGHT`). Er gilt für Fang, Tausch und Relikte.
+  - Früh im Run ist der volle Sieg für jede Option 0 und ändert nichts. Sind die Arenen sicher, entscheidet er.
+- Die Liga wird jetzt so oft simuliert wie die Arenen (n statt n/2), weil sie nun den Ausschlag gibt.
+  - Die Fang-Simulation nutzt wie Tausch und Relikte für alle Optionen dieselben Seeds (gemeinsame Zufallszahlen). Bisher bekam jede Option eigene Seeds, und Unterschiede kamen teils vom Glück.
+- Abwägung: Ein Gewicht von 0,5 lässt ein kleines Arena-Risiko zu, wenn die Liga dadurch deutlich besser wird.
+  - Beispiel: Arena 100 % → 95 %, voller Sieg 20 % → 40 %. Das ergibt −0,05 + 0,10, also wählt der Bot den Fang. Auch das Produkt beider Chancen spricht dafür (0,20 gegen 0,38).
+  - Mehr als 0,5 wäre riskant, weil die Liga mit einem hochgerechneten Team simuliert wird (`towardLeague`). Spätere Fänge und Level ändern es noch.
+- Prüfung: `tests/unit/league-clear.test.ts`.

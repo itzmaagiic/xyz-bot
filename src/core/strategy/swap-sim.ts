@@ -9,7 +9,9 @@ export interface SwapSimOption {
   current: number;
   next: number;
   league?: number | null;
-  /** current + 0.6·next + 0.25·league share, like the catch simulation */
+  /** share of full league clears (D-058) */
+  clear?: number | null;
+  /** current + 0.6·next + league term, like the catch simulation */
   value: number;
 }
 

@@ -422,7 +422,10 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
           why:
             `sim: relic ${rs.offers[best]!.id ?? '?'} → boss odds ${rs.baseline.toFixed(2)} → ${rs.offers[best]!.value.toFixed(2)}` +
             (rs.offers[best]!.league != null
-              ? ` (${rs.leagueName ?? 'league'}: ${pct(rs.league ?? 0)} → ${pct(rs.offers[best]!.league!)} of the fights)`
+              ? ` (${rs.leagueName ?? 'league'}: ${pct(rs.league ?? 0)} → ${pct(rs.offers[best]!.league!)} of the fights` +
+                (rs.offers[best]!.clear != null
+                  ? `, clear ${pct(rs.clear ?? 0)} → ${pct(rs.offers[best]!.clear!)})`
+                  : ')')
               : ''),
           trace: trace(options, `relic:${best}`, rs.offers[best]!.value),
         };
@@ -601,7 +604,7 @@ function decideCatch(state: GameState, doc: Document, mem: EngineMemory): Decisi
       id: id(o.index),
       label: o.index < 0 ? 'skip' : (offer[o.index]?.name ?? '?'),
       score: o.value,
-      factors: { current: o.current, next: o.next },
+      factors: { current: o.current, next: o.next, league: o.league ?? 0, clear: o.clear ?? 0 },
     }));
     const t = trace(options, id(pick.index), sim.find((o) => o.index === pick.index)?.current ?? null);
     if (pick.index < 0) return { kind: 'click', selector: '#btn-skip-catch', why: pick.why, trace: t };
@@ -700,7 +703,7 @@ function decideSwap(state: GameState, doc: Document, mem: EngineMemory): Decisio
           id: id(o.index),
           label: label(o.index),
           score: o.value,
-          factors: { current: o.current, next: o.next, league: o.league ?? 0 },
+          factors: { current: o.current, next: o.next, league: o.league ?? 0, clear: o.clear ?? 0 },
         })),
       id(r.index),
       sim!.options.find((o) => o.index === r.index)?.current ?? null,
