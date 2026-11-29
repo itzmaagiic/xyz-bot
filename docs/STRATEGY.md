@@ -196,6 +196,8 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal16b` | A/B: Teilschaden an | 6 / 10 |
 | `chal17a` | Teilschaden aus, + Tausch folgt Fang-Simulation (60 min) | 5 / 9 |
 | `chal17b` | Teilschaden aus, + Tausch folgt Fang-Simulation (60 min) | **7 / 9** |
+| `chal18a` | + Fang ersetzt nie den Carry (60 min) | **7 / 9** |
+| `chal18b` | + Fang ersetzt nie den Carry (60 min) | 4 / 9 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -354,5 +356,8 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 
 ### Änderung 14: Ein Fang ersetzt nie den Carry (2026-11-28, D-056)
 - Bei gleichem Level traf „das erste Mitglied mit dem niedrigsten Level“ den Carry auf Platz 1, in der Simulation wie beim Tausch. Jetzt gilt überall dieselbe Regel `releaseIndex`: nie der Carry, sonst das niedrigste Level, dann die schwächere Art, dann das hinterste Mitglied.
-- Messung: `chal18a/b`.
+- Messung `chal18a/b` (parallel je 60 min): **11 von 18 neuen Runs (61 %)**, alle 7 Niederlagen in der Liga. Den Carry gab der Bot kein einziges Mal mehr frei (vorher 3-mal). Der Plan griff 5-mal, 12-mal galt noch die alte Regel „schwächstes Mitglied“.
+- Mit `chal17` zusammen sind das 23 von 36 (64 %). Der Unterschied zwischen beiden Messungen ist Zufall.
+- Die Niederlagen kamen mit niedrigerem Level in die Liga: Team im Schnitt Lv 92,6 gegen 99,9 bei den Siegen. Die Simulation beim Betreten der Liga sagte bei den Niederlagen im Schnitt 6 % voraus, bei den Siegen 17 %. Troy (Hoenn, nur Stahl) gewann 2 von 2.
+- Die 12 Tausche nach alter Regel kamen alle von **Legendär- und Shiny-Knoten**, nicht vom Fang-Bildschirm. Dort gibt es noch keinen Plan, siehe Änderung 15.
 

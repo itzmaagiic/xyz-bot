@@ -1,6 +1,6 @@
 # Fortschritt
 
-**Stand:** 2026-11-28
+**Stand:** 2026-11-29
 **Aktuelle Phase:** P3
 _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt Phase 3: Kern, Zustand, Bildschirme, Aktionen, Logs und Baseline-Run, siehe `docs/PLAN.md`.)_
 
@@ -10,7 +10,8 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Offene Schwachstelle:** Fast alle Niederlagen fallen beim Champion nach gewonnenen Top 4.
   - **Änderung 12 (D-053):** Teilschaden im verlorenen Kampf. Im A/B-Test (`chal15`, `chal16`) nicht besser: an 13 von 30, aus 15 von 27. Standard wieder aus, als Schalter erhalten.
   - **Änderung 13 (D-055):** Mit vollem Team verwarf der Tausch-Bildschirm Fänge, die die Simulation als Gewinn bewertet hatte (14-mal, auch auf der Liga-Karte). Jetzt folgt er ihrem Plan. `chal17a/b`: **12 von 18 (67 %)**.
-  - **Änderung 14 (D-056):** Bei gleichem Level gab der Plan dreimal den Carry frei. Jetzt ersetzt ein Fang nie den Carry. Messung `chal18a/b` läuft.
+  - **Änderung 14 (D-056):** Bei gleichem Level gab der Plan dreimal den Carry frei. Jetzt ersetzt ein Fang nie den Carry. `chal18a/b`: **11 von 18 (61 %)**, der Carry wurde nie mehr abgegeben. Mit `chal17` zusammen 23 von 36 (64 %).
+  - **Als Nächstes (Änderung 15):** Tausche nach Legendär- und Shiny-Knoten (12-mal in `chal18`) folgen noch der alten Regel „schwächstes Mitglied“. Der Tausch-Bildschirm soll jede Wahl selbst simulieren.
   - Spielversion jetzt 3.9, ohne Probleme (GAME_RECON §2). Neu in 3.9 ist Ranked gegen echte Spieler; der Bot spielt es nie (D-054, R-261).
   - Verlauf der Änderungen 1–11 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
 
