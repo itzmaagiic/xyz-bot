@@ -214,6 +214,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal23b` | + Starter passend zum Champion, Attacken-Fix (60 min) | 5 / 9 |
 | `chal23c` | + Starter passend zum Champion, Attacken-Fix (60 min) | 7 / 9 |
 | `chal23d` | + Starter passend zum Champion, Attacken-Fix (60 min) | 5 / 10 |
+| `chal24a` | A/B: mit Reichweite bei Fang-Gleichstand (60 min) | 5 / 9 |
+| `chal24b` | A/B: mit Reichweite bei Fang-Gleichstand (60 min) | **8 / 9** |
+| `chal24c` | A/B: ohne Reichweite (60 min) | 6 / 9 |
+| `chal24d` | A/B: ohne Reichweite (60 min) | 5 / 10 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -513,4 +517,19 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Diantha (Kalos) hat Fee und Gestein doppelt (unser Angriff sinkt zu Kampfbeginn, ihre Verteidigung steigt nach jedem Angriff), Volltreffer gleichen das aus. In Kanto zeigt sich Unlicht nicht, die Zahlen sind dort klein und gemischt.
 - Früh im Run zeigen alle Fang-Optionen „Boss 100 %, Liga 0 %“, dann entschieden der Carry-Typ und die Basiswerte. Neu: Die Liga-Simulation misst auch die **Reichweite** (gewonnene Liga-Kämpfe plus der KP-Anteil im verlorenen Kampf). Bei Gleichstand wählt der Bot die Option, die mindestens 0,1 Kämpfe weiter kommt. Die Simulation nutzt die echte Kampf-Engine, die Typ-Boni stecken also darin.
 - Messung: A/B, `chal24a/b` mit, `chal24c/d` ohne, parallel je 60 min.
+- Ergebnis `chal24`: mit Reichweite **13 von 18**, ohne 11 von 19. Simulierte Chance beim Betreten der Liga 73 % gegen 57 %.
+- Den Unterschied erklärt die Änderung aber **nicht**: Die Reichweite entschied nur 2 von 63 Gleichständen anders als die alte Reihenfolge. In 13 von 79 Fang-Entscheidungen hatten alle Optionen dieselbe Reichweite, der Median-Unterschied in Gleichständen lag bei 0,03 Kämpfen. Früh verliert das hochgerechnete Team schon den ersten Kampf der Top 4, egal welcher Fang dazukommt.
+- Entscheidung: `leagueReach` bleibt an (schadet nicht, wirkt selten). Für Kalos braucht es einen anderen Weg, falls der Unlicht-Befund hält.
+- Ligen seit dem Starter passend zum Champion (`chal23` und `chal24`, 74 Runs, **49 Siege = 66 %**):
+
+| Liga | Siege | simulierte Chance beim Betreten |
+|---|---|---|
+| Sinnoh | 11 von 12 | 95 % |
+| Kalos | 9 von 12 | 75 % |
+| Hoenn | 11 von 16 | 73 % |
+| Kanto | 9 von 14 | 61 % |
+| Johto | 4 von 8 | 52 % |
+| Unova | 3 von 8 | 36 % |
+
+- Kanto und Kalos stehen damit besser da als vorher (20 von 36 und 16 von 34), Johto und Unova schlechter (vorher 13 von 21 und 18 von 24). Bei 8 bis 16 Runs je Liga schwanken diese Zahlen stark. Belastbar ist vor allem die Gesamtquote.
 

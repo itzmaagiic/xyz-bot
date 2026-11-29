@@ -627,3 +627,6 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Der Wert selbst bleibt unverändert. Teilschaden im Wert (D-053) war im A/B-Test nicht besser, hier entscheidet die Reichweite nur Gleichstände.
 - Abwägung: Die Reichweite früher Fänge wird mit einem hochgerechneten Team simuliert (`towardLeague`). Sie misst damit vor allem die Stärke der Top 4 und den Anfang des Champion-Kampfs. Die Typ-Boni stecken darin, weil die Simulation die echte Kampf-Engine mit den Typ-Boni nutzt.
 - Prüfung: `tests/unit/league-reach.test.ts`. Live als A/B-Test: `chal24a/b` mit, `chal24c/d` ohne (`PKBOT_FLAGS='{"leagueReach":false}'`).
+- Nachtrag nach `chal24` (2026-11-29):
+  - Mit Reichweite 13 von 18, ohne 11 von 19. Die Reichweite entschied aber nur 2 von 63 Gleichständen anders, der Unterschied ist also Zufall. Früh verliert das hochgerechnete Team schon den ersten Kampf der Top 4, die Reichweite ist dann für alle Optionen fast gleich.
+  - Entscheidung: `leagueReach` bleibt an, weil es nicht schadet. Seit D-060 zusammen (`chal23`, `chal24`): 49 von 74 (66 %).
