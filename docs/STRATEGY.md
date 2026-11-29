@@ -198,6 +198,8 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal17b` | Teilschaden aus, + Tausch folgt Fang-Simulation (60 min) | **7 / 9** |
 | `chal18a` | + Fang ersetzt nie den Carry (60 min) | **7 / 9** |
 | `chal18b` | + Fang ersetzt nie den Carry (60 min) | 4 / 9 |
+| `chal19a` | + Tausch-Simulation (60 min) | 5 / 9 |
+| `chal19b` | + Tausch-Simulation (60 min) | 5 / 10 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -365,7 +367,9 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 - Bei vollem Team simuliert die Brücke „Team behalten“ und das Ersetzen jedes Mitglieds außer dem Carry. Bewertet wird wie beim Fang (aktueller Boss, nächster Boss, Liga), alle Optionen mit denselben Seeds.
 - Die Engine wechselt von der bisherigen Wahl (Fang-Plan oder alte Regel) nur bei mindestens 0,03 Vorsprung.
 - Den Neuling nach Legendär- und Shiny-Knoten baut die Simulation wie das Spiel nach, weil er nur in einer Closure steckt.
-- Messung: `chal19a/b`.
+- Messung `chal19a/b` (parallel je 60 min): **10 von 19 neuen Runs (53 %)**, alle 9 Niederlagen in der Liga, davon 3 gegen Troy (Hoenn). Die simulierte Chance beim Betreten der Liga lag im Mittel bei 55 % (vorher 64 %).
+- Die Tausch-Simulation lief bei allen 44 Tauschen mit vollem Team, in etwa 0,1 s und ohne Fehler. Sie wich aber nur 3-mal von der alten Wahl ab, etwa „release Dragonite for Aegislash (0,35 → 0,71)“. Sonst lagen alle Optionen gleichauf, meist bei 1,80: Arena 100 %, nächster Boss 100 %, 80 % der Liga, Champion 0 %.
+- Den Rückgang kann sie daher kaum verursacht haben. 10 von 19 gegen 23 von 36 liegt im Rahmen des Zufalls. Dass alle Optionen gleichauf lagen, zeigt die Lücke, die Änderung 16 schließt: Der Champion ging in den Wert nicht ein.
 
 ### Änderung 16: Die Liga zählt mit der Chance auf den vollen Sieg (2026-11-29, D-058)
 - Beim Betreten der Liga sagt die Simulation das Ergebnis gut voraus (`chal17/18`: 100 % → gewonnen, 0 % → verloren). Fang, Tausch und Relikte sahen die Liga aber nur als Anteil gewonnener Kämpfe. Der Champion bewegte ihren Wert um höchstens 0,05.
