@@ -663,3 +663,8 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Die Pfad-Simulation der Bridge würfelt den Ausgang damit (Shiny zählt als Fang). Die Routenwahl ohne Pfad-Simulation rechnet in Challenges mit etwa 0,75 statt 0,42 Kampf-Wahrscheinlichkeit. In der Karten-Heuristik ist ein „?“ mit angeschlagenem Team kein Bonus mehr.
   - Der Bonus eines „?“ in der Route (2 Punkte) bleibt. Er steht für die Chance auf ein Shiny oder einen Fang.
 - Prüfung: `tests/unit/question.test.ts`. Live: frühe Niederlagen mit schwachem Carry (Mega-Ziel), vorher 14 von 30.
+
+**D-065 – Startanzeige des Userscripts** (2026-11-29)
+- Anlass: Auf dem iPhone des Nutzers war „Pokelike Bot“ in der App „Userscripts“ aktiv, auf der Seite erschien aber nichts. Auf dem Handy gibt es keine Konsole, ein Fehler beim Start bleibt dort unsichtbar.
+- Entscheidung: Das Userscript zeigt sofort beim Laden oben ein kleines Schild „Pokelike Bot startet …“. Sobald das Overlay steht, verschwindet es. Scheitert der Start, steht dort der Grund. Hängt er länger als 12 s, steht dort „startet noch … (hängt? Seite neu laden)“. Fehlt das Schild ganz, läuft das Skript nicht, und die Ursache liegt in der App oder den Safari-Einstellungen.
+- Umsetzung: `src/platform/userscript/boot.ts`, nur im Userscript (die Chrome-Erweiterung hat eine Konsole und das Popup).

@@ -11,6 +11,7 @@ import { copyViaDom } from '../clipboard';
 import { bindPageShortcuts, type Platform } from '../types';
 import { copyWithFallback } from './copy';
 import { gmOrNote, makeStorage, type StorageEnv } from './storage';
+import { bootBadge, clearBootBadge } from './boot';
 
 declare const __BRIDGE_CODE__: string;
 declare const GM: {
@@ -18,6 +19,10 @@ declare const GM: {
   setValue?: (key: string, value: string) => Promise<void>;
   setClipboard?: (data: string, type?: string) => Promise<unknown>;
 };
+
+// D-065: visible at once on the phone (no console there); replaced by the overlay, or by the reason when the start
+// fails or hangs
+bootBadge(document, 'Pokelike Bot startet …');
 
 const hasGM = typeof GM !== 'undefined';
 
@@ -66,4 +71,20 @@ const platform: Platform = {
   },
 };
 
-startApp(platform).catch((e: unknown) => reportStartFailure(e));
+const slow = setTimeout(
+  () => bootBadge(document, 'Pokelike Bot startet noch … (hängt? Seite neu laden)', true),
+  12_000,
+);
+startApp(platform)
+  .then(
+    () => {
+      clearTimeout(slow);
+      clearBootBadge(document);
+    },
+    (e: unknown) => {
+      clearTimeout(slow);
+      bootBadge(document, `Pokelike Bot: Start fehlgeschlagen – ${e instanceof Error ? e.message : String(e)}`, true);
+      throw e;
+    },
+  )
+  .catch((e: unknown) => reportStartFailure(e));

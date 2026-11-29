@@ -10,6 +10,7 @@ test.describe('Userscript (GM shim)', () => {
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await injectUserscript(page, browserName);
     await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await expect(page.locator('#pkbot-boot')).toHaveCount(0); // D-065: the start badge is gone once the overlay is up
     await page.locator('#pkbot-root summary', { hasText: 'Einstellungen' }).click();
     const sel = page.locator('#pk-megagoal');
     await expect(sel).toBeVisible();
