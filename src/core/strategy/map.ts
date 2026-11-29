@@ -11,6 +11,8 @@ export interface RouteContext {
   weakness: number;
   /** 0..2: how far the team's top levels lag behind the next boss – raises the value of fights */
   xpNeed?: number;
+  /** challenge (endless mode): a "?" is a fight about 3 times in 4 (D-064) */
+  endless?: boolean;
 }
 
 /** Rough boss level curve (hint, see docs/STRATEGY.md): gym n ≈ 12 + 6·n. */
@@ -53,7 +55,8 @@ export function nodeValue(
     case 'move_tutor':
       return 4.5;
     case 'question':
-      return 3.5;
+      // D-064: in a challenge a "?" is mostly a fight – with a battered team it is no free bonus
+      return ctx.endless && lowHp ? (ctx.nuzlocke ? -4 : 0.5) : 3.5;
     case 'pokecenter':
       return projectedHp < 0.6 ? 9 : projectedHp < 0.85 ? 3 : 0.5;
     case 'battle':

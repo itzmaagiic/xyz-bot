@@ -654,3 +654,12 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Abwägung: Die Siegquote sinkt voraussichtlich, weil Regigigas der stärkste Carry ist. Für das Ziel des Nutzers zählen aber nur Siege mit der richtigen Linie als MVP.
 - Prüfung: `tests/unit/mega-goal.test.ts`. Live: MVP-Zähler des Spiels im Wegwerf-Profil vor und nach der Messung. Testläufe in der Cloud zählen nie für das Konto des Nutzers (Wegwerf-Profil, Sync gesperrt).
 - Nachtrag nach `chal26` (2026-11-29): Der Bot wählte Kaumalat für Knakrackit. 22 von 48 Siegen (46 %, vorher 81 %), aber 11 MVP-Gutschriften für die Ziel-Linie in vier Instanz-Stunden. In einem Profil war der Stein nach 4 Siegen frei, danach ging es automatisch mit Larvitar (Despotarit) weiter. Die Regel bleibt.
+
+**D-064 – Fragezeichen-Knoten in Challenges sind meist Kämpfe** (2026-11-29, Änderung 21)
+- Anlass: In `chal26` endeten 14 von 30 Runs mit Kaumalat als Carry vor der Liga, 4 davon auf einem „?“-Knoten, meist mit angeschlagenem Team.
+- Befund (Spielcode v3.9, `resolveQuestionMark`): Im Endlos-Modus, also in jeder Challenge, ist ein „?“ zuerst mit 7 % ein Shiny (+7 % je Shiny-Charm, Relikt `shiny_rate`, Doppel-Shiny-Challenge). Vom Rest sind 22/52 wilde Kämpfe, 20/52 Trainer und 10/52 Fänge (in Nuzlocke Kämpfe). Ein „?“ ist also zu etwa 75 % ein Kampf. Die Simulation des Bots nutzte die Story-Tabelle: 22 % wild, 20 % Trainer, 10 % Fang, 48 % harmlos.
+- Entscheidung:
+  - Eine gemeinsame, reine Tabelle `src/core/data/question.ts` (`questionOutcome`, `questionFightChance`) bildet beide Zweige ab.
+  - Die Pfad-Simulation der Bridge würfelt den Ausgang damit (Shiny zählt als Fang). Die Routenwahl ohne Pfad-Simulation rechnet in Challenges mit etwa 0,75 statt 0,42 Kampf-Wahrscheinlichkeit. In der Karten-Heuristik ist ein „?“ mit angeschlagenem Team kein Bonus mehr.
+  - Der Bonus eines „?“ in der Route (2 Punkte) bleibt. Er steht für die Chance auf ein Shiny oder einen Fang.
+- Prüfung: `tests/unit/question.test.ts`. Live: frühe Niederlagen mit schwachem Carry (Mega-Ziel), vorher 14 von 30.

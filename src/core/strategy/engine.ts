@@ -555,6 +555,7 @@ function decideMap(state: GameState, doc: Document, s: BotSettings, mem: EngineM
     maxTeamSize: run.maxTeamSize,
     hp: hpRatio(run.team),
     nuzlocke: run.nuzlocke,
+    endless: run.mode === 'challenge', // D-064: a "?" is mostly a fight in challenges
     weakness: teamWeakness(run.team, run.maxTeamSize),
     xpNeed: xpNeed(
       run.team.map((m) => m.level),

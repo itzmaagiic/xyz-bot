@@ -15,6 +15,7 @@ import { FLAGS } from '../flags';
 import { simBase } from './sim-seed';
 import { noteError } from '../log/note';
 import { arenaLeagueSpecs, leagueBoost } from './league';
+import { questionOutcome } from '../data/question';
 import { releaseIndex } from './release';
 declare const state: any;
 declare function runBattle(p: any[], e: any[], items: any[], eItems: any[], log: any, cfg: any, passives: any[]): any;
@@ -665,7 +666,7 @@ export async function simulateNodes(req: NodeSimRequest): Promise<NodeSimResult>
         let done = 0;
         for (let k = 0; k < n; k++) {
           seedRng((sb ^ Math.imul(k + 7, 0x85ebca6b) ^ (boost * 0x27d4eb2d)) >>> 0);
-          // a "?" is 22 % wild / 20 % trainer / otherwise no fight – sample only the fights here
+          // a "?" splits its fights 22 : 20 into wild and trainer (both modes) – sample only the fights here (D-064)
           const asTrainer = kind === 'trainer' || (kind === 'question' && k % 2 === 1);
           const enemy = asTrainer ? await trainerEnemies(node) : await wildEnemy(node);
           if (!enemy?.length) continue;
@@ -901,6 +902,20 @@ export async function simulateSwap(req: SwapSimRequest): Promise<SwapSimResult> 
     }
     out.restored = getRngSeed() === seed0 && (uid0 === null || _pokeUidCounter === uid0);
   }
+}
+
+declare function hasShinyCharm(): boolean;
+/** extra shiny chance of a "?" (resolveQuestionMark): Shiny Charm, shiny_rate relic, double-shiny challenge */
+function questionShinyBonus(s: any): number {
+  let b = 0;
+  try {
+    if (typeof hasShinyCharm === 'function' && hasShinyCharm()) b += 0.07;
+  } catch (e) {
+    noteError('simulator:shiny-charm', e);
+  }
+  if ((s?.passives ?? []).some((p: any) => p?.id === 'shiny_rate' && p.enabled !== false)) b += 0.07;
+  if (s?.challengeDoubleShiny) b += 0.07;
+  return b;
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -1209,9 +1224,13 @@ export async function simulatePaths(req: PathSimRequest): Promise<PathSimResult>
           if (!node) continue;
           let kind: string = node.type;
           if (kind === 'question') {
-            const r = rng();
-            kind =
-              r < 0.22 ? 'battle' : r < 0.42 ? 'trainer' : r < 0.52 ? (s.nuzlockeMode ? 'battle' : 'catch') : 'none';
+            // D-064: like resolveQuestionMark – in a challenge (endless mode) mostly a fight
+            const q = questionOutcome(rng(), {
+              endless: !!s.isEndlessMode,
+              shinyBonus: questionShinyBonus(s),
+              nuzlocke: !!s.nuzlockeMode,
+            });
+            kind = q === 'shiny' ? 'catch' : q === 'battle' || q === 'trainer' || q === 'catch' ? q : 'none';
           }
           if (kind === 'battle' || kind === 'trainer') {
             const enemy = kind === 'trainer' ? await trainerEnemies(node) : await wildEnemy(node);

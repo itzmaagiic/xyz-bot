@@ -554,3 +554,9 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
   - Pro Instanz und Stunde sind das knapp 3 MVP-Siege für die Ziel-Linie. Ein Stein der Stufe 10 braucht so von 0 aus etwa 3,5 Stunden, einer der Stufe 5 knapp 2.
 - Nächster Hebel: die frühen Niederlagen mit schwachen Carrys wie Kaumalat. Jede vermiedene frühe Niederlage spart einen ganzen Neustart.
 
+### Änderung 21: Fragezeichen-Knoten sind in Challenges meist Kämpfe (2026-11-29, D-064)
+- Die 14 frühen Niederlagen mit Kaumalat in `chal26`: 4 auf „?“-Knoten, 6 bei Trainern oder wilden Pokémon mit angeschlagenem Team (mehrere Mitglieder besiegt, Pokécenter erst danach), 4 bei Arenaleitern (davon 2 trotz 95 bis 98 % Simulation).
+- Im Spielcode (`resolveQuestionMark`) ist ein „?“ in Challenges zu etwa 75 % ein Kampf: Shiny 7 % (mit Relikt `shiny_rate` 14 %), vom Rest 22/52 wild, 20/52 Trainer, 10/52 Fang. Die Simulation des Bots rechnete mit der Story-Tabelle, in der fast die Hälfte harmlos ist. Damit hielt sie „?“-Knoten für viel sicherer, als sie sind.
+- Behoben in Pfad-Simulation, Routenwahl und Karten-Heuristik (`src/core/data/question.ts`).
+- Kalibrierung der Arenaleiter-Simulation zum Vergleich (`chal22` bis `chal26`): Bei 99 bis 100 % simulierter Chance gingen 0 Bosskämpfe verloren, bei 90 bis 98 % 2 von 12.
+

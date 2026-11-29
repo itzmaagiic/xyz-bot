@@ -5,6 +5,7 @@
 import { FLAGS } from '../flags';
 import type { GameMap, NodeType, RunState } from '../types';
 import { carryIndex } from './carry';
+import { questionFightChance } from '../data/question';
 
 export interface SimData {
   /** nodeId → level boost → win rate of the current team (sampled enemies of that node) */
@@ -63,19 +64,24 @@ export interface SimRouteContext {
   teamSize: number;
   maxTeamSize: number;
   nuzlocke: boolean;
+  /** challenge (endless mode): a "?" is a fight about 3 times in 4 (D-064) */
+  endless?: boolean;
   /** move tier of the carry (0–2), only with the carry build – a tutor raises it by one */
   carryTier?: number;
 }
 
 /** The route context of a run: team size and, in the carry build, the carry's move tier. */
-export function routeContext(run: Pick<RunState, 'team' | 'maxTeamSize' | 'nuzlocke'>): SimRouteContext {
+export function routeContext(
+  run: Pick<RunState, 'team' | 'maxTeamSize' | 'nuzlocke'> & { mode?: RunState['mode'] },
+): SimRouteContext {
   const ctx: SimRouteContext = { teamSize: run.team.length, maxTeamSize: run.maxTeamSize, nuzlocke: run.nuzlocke };
+  if (run.mode === 'challenge') ctx.endless = true;
   const c = FLAGS.carry ? carryIndex(run.team) : -1;
   if (c >= 0) ctx.carryTier = run.team[c]!.moveTier;
   return ctx;
 }
 
-/** Chance that a "?" node turns into a fight (22 % wild + 20 % trainer, from resolveQuestionMark). */
+/** Chance that a "?" node turns into a fight in the story (22 % wild + 20 % trainer, from resolveQuestionMark). */
 export const QUESTION_FIGHT = 0.42;
 const BONUS: Partial<Record<NodeType, number>> = {
   item: 4,
@@ -210,7 +216,10 @@ export function evaluatePath(
       case 'battle':
       case 'trainer':
       case 'question': {
-        const fightChance = node.type === 'question' ? QUESTION_FIGHT : 1;
+        const fightChance =
+          node.type === 'question'
+            ? questionFightChance({ endless: !!ctx.endless, shinyBonus: 0, nuzlocke: ctx.nuzlocke })
+            : 1;
         const p = rateAt(sim.nodeRates[id], boost);
         const fail = (1 - p) * fightChance * BACKUP ** added;
         survive *= 1 - Math.min(1, fail);

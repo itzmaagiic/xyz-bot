@@ -9,6 +9,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Arena Stufe 3, Carry-Bauweise. `chal23` bis `chal25`: **78 von 110 (71 %)**, `chal25` allein 29 von 36. Alle Niederlagen fallen beim Champion. Änderungen 12–18 mit Messungen unter „Erledigt“.
   - **Änderung 19 (D-061), gemessen:** Jedes Mitglied gibt dem ganzen Team seinen Typ-Bonus (Kalos mit Unlicht-Mitglied: 10 von 10). Bei Fang-Gleichstand entscheidet jetzt die Reichweite in der Liga. `chal24`: mit 13 von 18, ohne 11 von 19, aber die Regel griff nur 2-mal, also Zufall. Seit D-060 zusammen 49 von 74 (66 %); Kanto 9 von 14, Kalos 9 von 12.
   - **Änderung 20 (D-063, R-262), Vorgabe des Nutzers:** Mega-Steine. Ein Stein kommt über MVP-Siege seiner Linie, der Carry ist der MVP. Einstellung „Mega-Ziel“ (Standard automatisch). `chal26`: Kaumalat für Knakrackit, 22 von 48 Siegen, 11 MVP-Gutschriften in vier Instanz-Stunden, danach automatisch das nächste Ziel. Offen: Fortschritt im Overlay, frühe Niederlagen schwacher Carrys.
+  - **Änderung 21 (D-064):** „?“-Knoten sind in Challenges zu etwa 75 % Kämpfe, die Simulation rechnete mit 42 % (Story-Tabelle). Behoben. Messung `chal27` mit Mega-Ziel läuft (frühe Niederlagen vorher 14 von 30).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054). Verlauf aller Änderungen: „Erledigt“ und STRATEGY.md.
 
 ## Nächster Schritt
