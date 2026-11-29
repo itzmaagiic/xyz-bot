@@ -210,6 +210,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal22b` | A/B: Level-Gewicht 2,5, + Tutor für den Carry 40 (60 min) | 6 / 9 |
 | `chal22c` | A/B: Level-Gewicht 5, + Tutor für den Carry 40 (60 min) | 4 / 9 |
 | `chal22d` | A/B: Level-Gewicht 5, + Tutor für den Carry 40 (60 min) | **7 / 9** |
+| `chal23a` | + Starter passend zum Champion, Attacken-Fix (60 min) | **8 / 9** |
+| `chal23b` | + Starter passend zum Champion, Attacken-Fix (60 min) | 5 / 9 |
+| `chal23c` | + Starter passend zum Champion, Attacken-Fix (60 min) | 7 / 9 |
+| `chal23d` | + Starter passend zum Champion, Attacken-Fix (60 min) | 5 / 10 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -472,4 +476,18 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Neu: Hat der Champion nur einen Typ und trifft die Attacke des üblichen Carrys diesen Typ nicht voll, zählt bei der Starterwahl das Typ-Duell mit (Carry-Wert × √(eigener Multiplikator ÷ Multiplikator des Champions gegen den Carry)). Das betrifft nur Hoenn, dort wählt der Bot Reshiram. Gegen Lance (Drache) trifft Regigigas neutral, die übrigen Champions haben gemischte Typen.
 - Nebenfund: Die Bridge meldete jede Attacke auf Stufe 1 ohne Signatur-Attacke (falsche Parameter für `getBestMove`). Behoben, die Item-Wahl sieht jetzt die echte Attacke.
 - Messung: `chal23a` bis `chal23d` (parallel je 60 min, alle mit dem neuen Stand). Weil sich nur Hoenn-Runs ändern, wird Hoenn mit den 9 von 30 bisher verglichen und die Quote der anderen Ligen mit `chal17` bis `chal22`.
+- Ergebnis `chal23` (parallel je 60 min, ohne den fortgesetzten Story-Run):
+
+| | vorher (`chal14`, `chal17` bis `chal22`) | `chal23` |
+|---|---|---|
+| alle Runs | 60 % (`chal17` bis `chal22`) | **25 von 37 (68 %)** |
+| Hoenn | 9 von 30 (30 %), Carry Regigigas | **6 von 11 (55 %)**, Carry Reshiram |
+| simulierte Chance beim Betreten der Hoenn-Liga | 21 % | **65 %** |
+| andere Ligen | 79 von 119 (66 %) | 19 von 26 (73 %) |
+| Niederlagen vor der Liga | 0 | 1 (Reshiram, wilder Kampf auf Etappe 2) |
+
+- Jeder Hoenn-Run wählte Reshiram, jeder andere Regigigas. Die Begründung im Log: „vs Champion Steven (Steel): Fire ×2 instead of #486's Normal ×0.5“.
+- Von 10 Hoenn-Ligen mit Reshiram betrat der Bot 6 mit 90 bis 100 % simulierter Chance, davon gewann er 5. Die 4 Niederlagen beim Champion kamen mit 0 bis 18 % (3) und einmal mit 100 % (Würfelpech).
+- Der Unterschied bei Hoenn (55 % gegen 30 %) ist bei 11 Runs noch nicht sicher (grob p ≈ 0,15), die simulierte Chance beim Betreten der Liga (65 % gegen 21 %) aber deutlich. Die anderen Ligen gewinnen nicht schlechter, eher besser, vermutlich auch durch den Attacken-Fix.
+- Kleiner Fund: Vor dem Wahlglas bekam Reshiram einmal das Wahlband („+1.0 over nothing“). Das Wahlband nützt einem Spezial-Angreifer nichts. Später ersetzte der Bot es durch Großlinse und Wahlglas.
 

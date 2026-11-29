@@ -611,3 +611,6 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Die Bridge liefert dafür den Champion der Liga (`leagueChampion`) und den Attacken-Typ jeder Art auf Stufe 2 (`speciesStats.moveType`, mit Signatur-Attacken). Beides nur lesend.
 - Nebenfund: `serializeMon` rief `getBestMove` mit falscher Reihenfolge der Parameter auf (Stufe statt Art-Nummer). Jede gemeldete Attacke war deshalb Stufe 1 ohne Signatur-Attacke. Jetzt nimmt die Bridge `resolveMove` des Spiels, sonst `getBestMove` mit Art, Stufe und Item. Das wirkt auf Item-Wahl (Typ-Verstärker, Wahlband oder Wahlglas) und Stärke-Schätzungen.
 - Prüfung: `tests/unit/league-starter.test.ts`, `tests/unit/bridge-move.test.ts`. Live: `chal23a` bis `chal23d`, alle vier mit dem neuen Stand. Nur Hoenn-Runs ändern sich, verglichen wird mit den 9 von 30 bisher.
+- Nachtrag nach `chal23` (2026-11-29):
+  - 25 von 37 neuen Runs gewonnen (68 %), Hoenn 6 von 11 mit Reshiram (vorher 9 von 30), simulierte Chance beim Betreten der Hoenn-Liga im Mittel 65 % (vorher 21 %). Andere Ligen 19 von 26 (vorher 79 von 119). Eine frühe Niederlage mit Reshiram (wilder Kampf, Etappe 2).
+  - Entscheidung: `leagueStarter` bleibt an.
