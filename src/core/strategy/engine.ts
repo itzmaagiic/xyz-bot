@@ -6,7 +6,7 @@ import { bossTypesFor } from '../data/bosses';
 import type { BotSettings } from '../settings';
 import { isActionable, isShown } from '../screens/detector';
 import { itemIdFromCard, parsePokeCard, readCards, readClickableMapNodes, typeFromClasses } from '../state/dom-reader';
-import type { Decision, DecisionOption, GameState, Mon, RunState } from '../types';
+import type { Decision, DecisionOption, DecisionTrace, GameState, Mon, RunState } from '../types';
 import {
   chooseCatch,
   chooseHolder,
@@ -35,6 +35,7 @@ import {
 import { normalizeItemId } from './choices';
 import { FLAGS } from '../flags';
 import { releaseIndex } from '../bridge/release';
+import { chooseSwapSim } from './swap-sim';
 
 export interface EngineMemory {
   /** signature on which a team reorder was already attempted (avoid loops) */
@@ -643,26 +644,80 @@ function decideSwap(state: GameState, doc: Document, mem: EngineMemory): Decisio
       selector: '#swap-incoming .poke-card',
       why: `team has room: add ${incoming?.name ?? 'the new Pokémon'}`,
     };
+  // ride or die (challengeNoReplace): the game renders the screen in one go and lists no member to release when
+  // the challenge forbids it – only "keep team" is left (D-057)
+  const full = !!state.run && state.run.team.length >= 6;
+  if (!domTeam.length && incomingEl && full && shown(doc, '#btn-cancel-swap'))
+    return {
+      kind: 'click',
+      selector: '#btn-cancel-swap',
+      why: `no member can be released in this challenge – keep team, ${incoming?.name ?? 'the newcomer'} stays out`,
+    };
   if (!domTeam.length) return { kind: 'wait', ms: 500, why: 'swap screen loading' };
   const team = state.run && sameSpecies(state.run.team, domTeam) ? state.run.team : domTeam;
+  const carry = team.findIndex((m) => m.isStarter);
+  const name = (i: number) => team[i]?.name ?? domTeam[i]?.name ?? '?';
+  // the default: the plan of the catch simulation (D-055), else the old rule – never the carry (D-056)
+  let def: { index: number; why: string } | null = null;
   const plan = mem.plannedRelease;
   // the plan stays until the next catch: a retried click on this screen must decide the same way
   if (plan && incoming && incoming.speciesId === plan.incoming) {
     const idx = domTeam.findIndex((m) => m.speciesId === plan.release);
-    if (idx >= 0)
-      return {
-        kind: 'click',
-        selector: '#swap-choices .poke-card',
+    if (idx >= 0 && idx !== carry)
+      def = {
         index: idx,
-        why: `release ${team[idx]?.name ?? domTeam[idx]!.name} for ${incoming.name}, as simulated at the catch (${plan.why})`,
+        why: `release ${name(idx)} for ${incoming.name}, as simulated at the catch (${plan.why})`,
       };
   }
-  const c = chooseRelease(incoming, team);
-  if (c.index < 0) {
-    if (shown(doc, '#btn-cancel-swap')) return { kind: 'click', selector: '#btn-cancel-swap', why: c.why };
-    return { kind: 'pause', why: `${c.why}, but no keep button`, cause: 'inconsistent' };
+  if (!def) {
+    def = chooseRelease(incoming, team);
+    if (carry >= 0 && def.index === carry) {
+      const lo = releaseIndex(
+        team,
+        (m) => !!m.isStarter,
+        () => null,
+      );
+      def = { index: lo, why: `release ${name(lo)} (lowest level), never the carry ${name(carry)}` };
+    }
   }
-  return { kind: 'click', selector: '#swap-choices .poke-card', index: c.index, why: c.why };
+  let pick = def;
+  let t: DecisionTrace | undefined;
+  const sim = state.swapSim;
+  const fresh =
+    !!sim &&
+    !!incoming &&
+    sim.incoming === incoming.speciesId &&
+    sim.team.join(',') === domTeam.map((m) => m.speciesId).join(',');
+  const r = fresh ? chooseSwapSim(sim!, def.index, carry) : null;
+  if (r) {
+    const value = (i: number) => sim!.options.find((o) => o.index === i)?.value ?? 0;
+    const label = (i: number) => (i < 0 ? 'keep team' : `release ${name(i)}`);
+    const id = (i: number) => (i < 0 ? 'swap:keep' : `swap:${i}`);
+    t = trace(
+      sim!.options
+        .filter((o) => carry < 0 || o.index !== carry)
+        .map((o) => ({
+          id: id(o.index),
+          label: label(o.index),
+          score: o.value,
+          factors: { current: o.current, next: o.next, league: o.league ?? 0 },
+        })),
+      id(r.index),
+      sim!.options.find((o) => o.index === r.index)?.current ?? null,
+    );
+    pick =
+      r.index !== def.index
+        ? {
+            index: r.index,
+            why: `swap sim: ${label(r.index)} for ${incoming!.name} (${value(def.index).toFixed(2)} → ${value(r.index).toFixed(2)}), not: ${def.why}`,
+          }
+        : { index: def.index, why: `${def.why} · swap sim ${value(def.index).toFixed(2)}, nothing clearly better` };
+  }
+  if (pick.index < 0) {
+    if (shown(doc, '#btn-cancel-swap')) return { kind: 'click', selector: '#btn-cancel-swap', why: pick.why, trace: t };
+    return { kind: 'pause', why: `${pick.why}, but no keep button`, cause: 'inconsistent' };
+  }
+  return { kind: 'click', selector: '#swap-choices .poke-card', index: pick.index, why: pick.why, trace: t };
 }
 
 function decideEquip(doc: Document, run: RunState | null, kind: 'move-tutor' | 'item-equip'): Decision {

@@ -545,3 +545,17 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - sonst das niedrigste Level, bei Gleichstand die schwächere Art (Summe der Basiswerte), bei vollem Gleichstand das hinterste Mitglied
 - Prüfung: `tests/unit/release.test.ts`, `tests/unit/catch-swap.test.ts` („never the carry, even when every member has the same level“). Ohne die Änderung schlägt der zweite Test fehl.
 
+
+**D-057 – Der Tausch-Bildschirm simuliert jede Wahl selbst** (2026-11-29, Messung `chal18`)
+- Befund: In `chal18` lief der Tausch bei vollem Team 17-mal ohne jede Simulation, 12-mal mit „release weakest“ und 5-mal mit „keep team“. Alle Fälle kamen von Legendär- und Shiny-Knoten. Dort gibt es keinen Plan aus der Fang-Simulation (D-055), also entschied der Rohwert.
+  - Legendäre treten fast auf jeder Karte bei. Ihr Tausch formt das Team für die Liga mit, in der fast alle Niederlagen fallen.
+- Entscheidung: Bei vollem Team simuliert die Brücke (`simulateSwap`) „Team behalten“ und das Ersetzen jedes Mitglieds außer dem Carry.
+  - Bewertet wird wie beim Fang: aktueller Boss, nächster Boss und Anteil der Liga.
+  - Alle Optionen laufen mit denselben Seeds (gemeinsame Zufallszahlen). Unterschiede kommen so vom Team, nicht vom Glück.
+  - Den Neuling nimmt sie nach einem Fang aus `state.savedCatch`. Nach Legendär- und Shiny-Knoten steckt er nur in einer Closure von `showSwapScreen`. Dann baut sie ihn wie das Spiel nach: gleiche Art, gleiches Level, Shiny laut Karte, Attackenstufe 2 für Legendäre (`createInstance`).
+  - Dauerhafte Vitamin-Boni lässt sie weg, denn `loadBuffsIntoPokemon` ruft die Integritätsprüfung des Spiels auf, und die ruft der Bot nie auf.
+- Die Engine (`chooseSwapSim`) behält die bisherige Wahl, also den Fang-Plan oder sonst die alte Regel. Sie wechselt nur, wenn eine andere Option mindestens `SWAP_MARGIN` = 0,03 besser ist. Grund: 20 Kämpfe je Boss rauschen.
+  - Der Carry ist nie eine Option. Wählte die alte Regel ihn, nimmt die Engine stattdessen `releaseIndex` (D-056).
+  - Die Simulation zählt nur für denselben Neuling und dasselbe Team in derselben Reihenfolge.
+- [eigene Idee] Verbietet eine Challenge das Freilassen („ride or die“, `challengeNoReplace`), zeigt das Spiel bei vollem Team keine Karten zum Freilassen. Bisher hätte der Bot dort bis zum Watchdog gewartet. Jetzt klickt er „Team behalten“.
+- Prüfung: `tests/unit/swap-sim.test.ts`.

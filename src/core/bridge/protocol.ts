@@ -13,6 +13,7 @@ export type BridgeCommand =
   | 'simulateBoss'
   | 'simulateNodes'
   | 'simulateCatch'
+  | 'simulateSwap'
   | 'simulatePaths'
   | 'openBagItem'
   | 'speciesStats'

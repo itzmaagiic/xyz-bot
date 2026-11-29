@@ -7,6 +7,7 @@ import type { BridgeCommand, WritableSetting } from './bridge/protocol';
 import { Logger } from './log/logger';
 import { detectScreen } from './screens/detector';
 import { DEFAULT_SETTINGS, normalizeSettings, SETTINGS_KEY, type BotSettings } from './settings';
+import { parsePokeCard } from './state/dom-reader';
 import { StateReader } from './state/reader';
 import { decide, newMemory, type EngineMemory } from './strategy/engine';
 import { enumeratePaths, evaluatePath } from './strategy/sim-route';
@@ -382,6 +383,8 @@ export class BotController {
   private orderCache: GameState['orderSim'] = null;
   private catchKey: string | null = null;
   private catchCache: GameState['catchSim'] = null;
+  private swapKey: string | null = null;
+  private swapCache: GameState['swapSim'] = null;
 
   /** Adds simulation data (game's own battle engine, sampled enemies) for map and boss-prep decisions. */
   private async attachSim(st: GameState, live: () => boolean = () => true): Promise<void> {
@@ -519,6 +522,26 @@ export class BotController {
           this.catchKey = key;
         }
         st.catchSim = this.catchCache;
+      }
+      if (st.screen.kind === 'swap' && run.team.length >= 6) {
+        // D-057: with a full team the swap screen simulates keeping the team and every replacement itself
+        const card = this.doc.querySelector('#swap-incoming .poke-card');
+        const inc = card && this.doc.querySelector('#swap-choices .poke-card') ? parsePokeCard(card) : null;
+        if (inc) {
+          const key = `swap|${run.currentMap}|${run.currentNodeId}|${teamSig}|${inc.speciesId}:${inc.level}`;
+          if (key !== this.swapKey) {
+            const t0 = Date.now();
+            const r = await ask<NonNullable<GameState['swapSim']> & { source: string | null }>(
+              'simulateSwap',
+              { speciesId: inc.speciesId, level: inc.level, shiny: inc.isShiny, boost: 4, n: 20 },
+              30000,
+            );
+            this.swapCache = r.incoming != null && r.options.length ? r : null;
+            this.swapKey = key;
+            this.log.debug(`swap simulation: ${r.options.length} options (${r.source}) in ${Date.now() - t0} ms`);
+          }
+          st.swapSim = this.swapCache;
+        }
       }
       if (st.screen.kind === 'elite-prep' && run.team.length > 1) {
         const key = `${run.currentMap}|${run.eliteIndex}|${teamSig}`;

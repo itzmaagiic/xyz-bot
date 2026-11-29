@@ -196,6 +196,8 @@ export interface GameState {
   pcStats?: Record<number, { bst: number; types: string[] }> | null;
   /** simulated value of each catch option (index -1 = skip) */
   catchSim?: { index: number; current: number; next: number; league?: number | null; value: number }[] | null;
+  /** simulated swap choices with a full team: keep (-1) or replace member i (D-057) */
+  swapSim?: import('./strategy/swap-sim').SwapSim | null;
 }
 
 /** One alternative the strategy weighed (run logs, D-005/R-006). */

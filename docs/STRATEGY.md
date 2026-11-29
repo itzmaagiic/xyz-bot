@@ -361,3 +361,9 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 - Die Niederlagen kamen mit niedrigerem Level in die Liga: Team im Schnitt Lv 92,6 gegen 99,9 bei den Siegen. Die Simulation beim Betreten der Liga sagte bei den Niederlagen im Schnitt 6 % voraus, bei den Siegen 17 %. Troy (Hoenn, nur Stahl) gewann 2 von 2.
 - Die 12 Tausche nach alter Regel kamen alle von **Legendär- und Shiny-Knoten**, nicht vom Fang-Bildschirm. Dort gibt es noch keinen Plan, siehe Änderung 15.
 
+### Änderung 15: Der Tausch-Bildschirm simuliert jede Wahl selbst (2026-11-29, D-057)
+- Bei vollem Team simuliert die Brücke „Team behalten“ und das Ersetzen jedes Mitglieds außer dem Carry. Bewertet wird wie beim Fang (aktueller Boss, nächster Boss, Liga), alle Optionen mit denselben Seeds.
+- Die Engine wechselt von der bisherigen Wahl (Fang-Plan oder alte Regel) nur bei mindestens 0,03 Vorsprung.
+- Den Neuling nach Legendär- und Shiny-Knoten baut die Simulation wie das Spiel nach, weil er nur in einer Closure steckt.
+- Messung: `chal19a/b`.
+

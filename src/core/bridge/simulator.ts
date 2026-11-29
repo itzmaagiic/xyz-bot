@@ -753,6 +753,111 @@ export async function simulateCatch(req: CatchSimRequest): Promise<CatchSimResul
 }
 
 // ---------------------------------------------------------------------------------------------------------------
+// Swap evaluation (D-057): with a full team, keep it or let the newcomer replace member i. Every option is fought
+// with the same seeds, so the differences come from the team and not from luck. The carry is never an option.
+// ---------------------------------------------------------------------------------------------------------------
+export interface SwapSimRequest {
+  /** the newcomer as the swap card shows it */
+  speciesId: number;
+  level: number;
+  shiny?: boolean;
+  boost?: number;
+  n?: number;
+}
+
+export interface SwapSimResult {
+  incoming: number | null;
+  /** species of the team in order – the engine only trusts a result for the team it sees */
+  team: number[];
+  /** index -1 = keep the team; value as in the catch simulation */
+  options: { index: number; current: number; next: number; league?: number | null; value: number }[];
+  /** the offered catch itself, or a newcomer built like the game builds it (legendary, shiny, gift) */
+  source: 'catch' | 'built' | null;
+  restored: boolean;
+}
+
+declare const LEGENDARY_ID_SET: Set<number> | undefined;
+
+/**
+ * The newcomer of the swap screen. After a catch it is one of state.savedCatch.instances; legendary and shiny
+ * nodes keep it in a closure, so it is built the way doLegendaryNode / doShinyNode build it (same species, level,
+ * shiny, move tier 2 for legendaries). Persistent vitamin buffs are left out: loadBuffsIntoPokemon also runs the
+ * game's own integrity check, which the bot never calls.
+ */
+async function swapIncoming(req: SwapSimRequest): Promise<{ mon: any; source: 'catch' | 'built' } | null> {
+  const offered = (state.savedCatch?.instances ?? []).find(
+    (m: any) => m && m.speciesId === req.speciesId && m.level === req.level,
+  );
+  if (offered) return { mon: clone(offered), source: 'catch' };
+  const sp = await fetchPokemonById(req.speciesId);
+  if (!sp) return null;
+  const legendary =
+    typeof LEGENDARY_ID_SET !== 'undefined' && LEGENDARY_ID_SET
+      ? LEGENDARY_ID_SET.has(req.speciesId)
+      : (LEGENDARY_IDS ?? []).includes(req.speciesId);
+  const tier = legendary ? 2 : moveTierForMap(state.currentMap);
+  return { mon: createInstance(sp, req.level, !!req.shiny, tier), source: 'built' };
+}
+
+export async function simulateSwap(req: SwapSimRequest): Promise<SwapSimResult> {
+  const seed0 = getRngSeed();
+  const sb = simBase(typeof state !== 'undefined' ? state : null);
+  let uid0: number | null = null;
+  try {
+    uid0 = _pokeUidCounter;
+  } catch (e) {
+    noteError('simulator:uid-read', e);
+    uid0 = null;
+  }
+  const team: any[] = state?.team ?? [];
+  const out: SwapSimResult = {
+    incoming: null,
+    team: team.map((m: any) => m?.speciesId),
+    options: [],
+    source: null,
+    restored: false,
+  };
+  try {
+    const inc = await swapIncoming(req);
+    const cur = await bossChain(0);
+    if (!inc || !cur || !team.length) return out;
+    out.incoming = req.speciesId;
+    out.source = inc.source;
+    const next = await bossChain(1);
+    const league = await arenaLeague(); // D-044
+    const boost = req.boost ?? 4;
+    const n = Math.max(4, Math.min(60, req.n ?? 20));
+    for (let c = -1; c < team.length; c++) {
+      if (c >= 0 && team[c]?._isStarter) continue; // never the carry (D-056)
+      const t = clone(team);
+      if (c >= 0) t[c] = clone(inc.mon);
+      // common random numbers: the same salts for every option
+      const curRate = chainRate(sb, projectTeam(t, boost, false), cur.teams, n, 11, cur.metas);
+      const nextRate = next ? chainRate(sb, projectTeam(t, boost + 8, true), next.teams, n, 101, next.metas) : 0;
+      const lg = league ? leagueProgress(sb, towardLeague(t), league, Math.max(6, Math.round(n / 2)), 201) : null;
+      out.options.push({
+        index: c,
+        current: curRate,
+        next: nextRate,
+        league: lg,
+        value: curRate + 0.6 * nextRate + LEAGUE_WEIGHT * (lg ?? 0),
+      });
+    }
+    return out;
+  } finally {
+    seedRng(seed0);
+    if (uid0 !== null) {
+      try {
+        _pokeUidCounter = uid0;
+      } catch (e) {
+        noteError('simulator:uid-restore', e); // ids only grow, harmless
+      }
+    }
+    out.restored = getRngSeed() === seed0 && (uid0 === null || _pokeUidCounter === uid0);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
 // Whole-path simulation: carries HP, faints, level-ups (+2 for the living after each win), catches and heals from
 // node to node, then fights the boss. Answers "P(survive the route AND beat the boss)".
 // ---------------------------------------------------------------------------------------------------------------
