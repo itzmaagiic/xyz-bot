@@ -60,6 +60,6 @@ describe('leagueStats: share of fights and full clears over seeded runs', () => 
   });
   it('lost at the champion every time: share 0.8, clear 0', () => {
     script = [true, true, true, true, false, true, true, true, true, false];
-    expect(leagueStats(1, team(), league(), 2, 7)).toEqual({ share: 0.8, clear: 0 });
+    expect(leagueStats(1, team(), league(), 2, 7)).toEqual({ share: 0.8, clear: 0, reach: 4 });
   });
 });

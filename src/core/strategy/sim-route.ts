@@ -303,6 +303,12 @@ export function baseStatTotal(m: { baseStats?: object } | undefined): number {
 /** with a full team, a catch must be clearly stronger than the weakest member to be worth the swap */
 const UPGRADE = 1.15;
 
+/**
+ * Reach difference (league fights) a near-tie needs before it decides (D-061): 0.1 = a tenth of one fight's HP.
+ * 20 seeded runs with the same seeds for every option leave less noise than that.
+ */
+export const REACH_MARGIN = 0.1;
+
 export function chooseCatchSim(
   options: readonly {
     index: number;
@@ -310,6 +316,7 @@ export function chooseCatchSim(
     next: number;
     league?: number | null;
     clear?: number | null;
+    reach?: number | null;
     value: number;
   }[],
   offer: readonly Offer[],
@@ -343,10 +350,22 @@ export function chooseCatchSim(
       (offer[b.index]?.level ?? 0) - (offer[a.index]?.level ?? 0)
     );
   });
-  const o = near[0]!;
+  // D-061: a near-tie goes to the option that gets clearly further in the league (fights won + HP share removed in
+  // the lost one). It sees the type bonuses every member adds for the whole team (Dark crit, Fire attack stage …).
+  let o = near[0]!;
+  let byReach = '';
+  if (FLAGS.leagueReach && o.reach != null) {
+    const top = near.reduce((a, b) => ((b.reach ?? -1) > (a.reach ?? -1) ? b : a), o);
+    if (top !== o && (top.reach ?? 0) - o.reach >= REACH_MARGIN) {
+      const name = (x: typeof o) => (x.index < 0 ? 'skip' : (offer[x.index]?.name ?? '?'));
+      byReach = `; league reach ${top.reach!.toFixed(2)} instead of ${o.reach.toFixed(2)} with ${name(o)}`;
+      o = top;
+    }
+  }
   const f = (x: number) => `${Math.round(x * 100)} %`;
   const lg =
-    o.league != null ? `, league ${f(o.league)} of the fights${o.clear != null ? `, clear ${f(o.clear)}` : ''}` : '';
+    (o.league != null ? `, league ${f(o.league)} of the fights${o.clear != null ? `, clear ${f(o.clear)}` : ''}` : '') +
+    byReach;
   if (o.index < 0)
     return { index: -1, why: `sim: no option improves the boss odds (${f(o.current)} / next ${f(o.next)}${lg})` };
   return { index: o.index, why: `sim: ${offer[o.index]?.name} → boss ${f(o.current)}, next boss ${f(o.next)}${lg}` };

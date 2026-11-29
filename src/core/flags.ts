@@ -30,6 +30,11 @@ const DEFAULT_FLAGS = {
    * the starter choice weighs the type matchup. Hoenn won 9 of 30 runs with Regigigas (chal14, chal17–chal22).
    */
   leagueStarter: true,
+  /**
+   * D-061 (Änderung 19): a near-tie between catch options goes to the one that gets clearly further in the league
+   * (fights won + HP share removed in the lost one). Kalos: 10 of 10 won with a Dark member (+25 % crit for all).
+   */
+  leagueReach: true,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {

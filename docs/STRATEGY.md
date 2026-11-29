@@ -491,3 +491,26 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Der Unterschied bei Hoenn (55 % gegen 30 %) ist bei 11 Runs noch nicht sicher (grob p ≈ 0,15), die simulierte Chance beim Betreten der Liga (65 % gegen 21 %) aber deutlich. Die anderen Ligen gewinnen nicht schlechter, eher besser, vermutlich auch durch den Attacken-Fix.
 - Kleiner Fund: Vor dem Wahlglas bekam Reshiram einmal das Wahlband („+1.0 over nothing“). Das Wahlband nützt einem Spezial-Angreifer nichts. Später ersetzte der Bot es durch Großlinse und Wahlglas.
 
+### Änderung 19: Bei Fang-Gleichstand zählt die Reichweite in der Liga (2026-11-29, D-061)
+- Nach Hoenn sind Kanto (20 von 36) und Kalos (16 von 34) die schwächsten Ligen (`chal14` bis `chal23`).
+- Jedes Teammitglied schaltet den Typ-Bonus seines Typs für das ganze Team frei. Auf Stufe 1, also mit einem Mitglied:
+
+| Typ | Bonus für das ganze Team |
+|---|---|
+| Unlicht | +25 % Volltrefferchance (Volltreffer ×2) |
+| Feuer | +1 Angriff und Spezial-Angriff zu Kampfbeginn |
+| Fee | Gegner −1 Angriff und Spezial-Angriff zu Kampfbeginn |
+| Stahl | 15 % weniger Schaden |
+| Normal | +25 % KP |
+
+- Siege nach Teammitglied (ohne Carry) beim Betreten der Liga, `chal14` bis `chal23`:
+
+| Liga | mit Unlicht | ohne Unlicht | mit Feuer | ohne Feuer |
+|---|---|---|---|---|
+| Kalos | **10 von 10** | 6 von 24 | 5 von 12 | 11 von 22 |
+| Kanto | 3 von 8 | 17 von 28 | 11 von 16 | 9 von 20 |
+
+- Diantha (Kalos) hat Fee und Gestein doppelt (unser Angriff sinkt zu Kampfbeginn, ihre Verteidigung steigt nach jedem Angriff), Volltreffer gleichen das aus. In Kanto zeigt sich Unlicht nicht, die Zahlen sind dort klein und gemischt.
+- Früh im Run zeigen alle Fang-Optionen „Boss 100 %, Liga 0 %“, dann entschieden der Carry-Typ und die Basiswerte. Neu: Die Liga-Simulation misst auch die **Reichweite** (gewonnene Liga-Kämpfe plus der KP-Anteil im verlorenen Kampf). Bei Gleichstand wählt der Bot die Option, die mindestens 0,1 Kämpfe weiter kommt. Die Simulation nutzt die echte Kampf-Engine, die Typ-Boni stecken also darin.
+- Messung: A/B, `chal24a/b` mit, `chal24c/d` ohne, parallel je 60 min.
+

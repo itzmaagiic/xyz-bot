@@ -389,16 +389,20 @@ export function leagueStats(
   league: Chain,
   n: number,
   salt: number,
-): { share: number; clear: number } {
+): { share: number; clear: number; reach: number } {
   let won = 0;
   let clear = 0;
+  let reach = 0;
   for (let k = 0; k < n; k++) {
     seedRng((sb ^ Math.imul(k + salt, 0x85ebca6b)) >>> 0);
-    const c = fightChainCount(clone(team), league.teams, league.metas);
+    const r = fightChainReach(clone(team), league.teams, league.metas);
+    const c = FLAGS.partialDamage ? r : Math.floor(r);
     won += c;
+    reach += r;
     if (c === league.teams.length) clear++;
   }
-  return { share: won / n / league.teams.length, clear: clear / n };
+  // reach (D-061): fights won plus the HP share removed in the lost one – smooth where share and clear stand still
+  return { share: won / n / league.teams.length, clear: clear / n, reach: reach / n };
 }
 
 /** Weight of the league share next to the gym win rates (D-044). */
@@ -707,6 +711,8 @@ export interface CatchSimResult {
     next: number;
     league?: number | null;
     clear?: number | null;
+    /** league fights won + HP share removed in the lost one, averaged (D-061) */
+    reach?: number | null;
     value: number;
   }[];
   /** league of the arena challenge used as second target, null outside */
@@ -766,6 +772,7 @@ export async function simulateCatch(req: CatchSimRequest): Promise<CatchSimResul
         next: nextRate,
         league: lg?.share ?? null,
         clear: lg?.clear ?? null,
+        reach: lg?.reach ?? null,
         value: curRate + 0.6 * nextRate + leagueTerm(lg),
       });
     }
@@ -1037,13 +1044,32 @@ function simReleaseIndex(team: any[]): number {
  * exactly teams.length, so `=== teams.length` stays the win check.
  */
 export function fightChainCount(team: any[], teams: any[][], metas?: FightMeta[]): number {
+  const reach = fightChainReach(team, teams, metas);
+  return FLAGS.partialDamage ? reach : Math.floor(reach);
+}
+
+/**
+ * Fights won plus the share of HP removed in the first lost one (D-053, D-061) – the outcomes in chain order. A
+ * full clear is exactly the chain length, a lost fight adds at most 0.999.
+ */
+export function leagueReachOf(outcomes: readonly { won: boolean; dealt: number }[], length: number): number {
   let won = 0;
-  for (let i = 0; i < teams.length; i++) {
-    const r = fightOutcome(team, teams[i]!, metas?.[i] ?? { kind: 'boss' });
-    if (!r.won) return FLAGS.partialDamage ? won + Math.min(0.999, r.dealt) : won;
+  for (const r of outcomes) {
+    if (!r.won) return won + Math.min(0.999, Math.max(0, r.dealt));
     won++;
   }
-  return won;
+  return Math.min(won, length);
+}
+
+/** Fights a chain like fightChainCount and returns its reach (leagueReachOf), always with the partial damage. */
+function fightChainReach(team: any[], teams: any[][], metas?: FightMeta[]): number {
+  const outcomes: { won: boolean; dealt: number }[] = [];
+  for (let i = 0; i < teams.length; i++) {
+    const r = fightOutcome(team, teams[i]!, metas?.[i] ?? { kind: 'boss' });
+    outcomes.push(r);
+    if (!r.won) break;
+  }
+  return leagueReachOf(outcomes, teams.length);
 }
 
 async function sampleCatch(node: any): Promise<any | null> {

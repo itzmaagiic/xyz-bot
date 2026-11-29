@@ -614,3 +614,16 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Nachtrag nach `chal23` (2026-11-29):
   - 25 von 37 neuen Runs gewonnen (68 %), Hoenn 6 von 11 mit Reshiram (vorher 9 von 30), simulierte Chance beim Betreten der Hoenn-Liga im Mittel 65 % (vorher 21 %). Andere Ligen 19 von 26 (vorher 79 von 119). Eine frühe Niederlage mit Reshiram (wilder Kampf, Etappe 2).
   - Entscheidung: `leagueStarter` bleibt an.
+
+**D-061 – Bei Fang-Gleichstand entscheidet, wie weit das Team in der Liga kommt** (2026-11-29, Änderung 19)
+- Anlass:
+  - Nach Hoenn sind Kanto (20 von 36) und Kalos (16 von 34) die schwächsten Ligen (`chal14` bis `chal23`). Alle Niederlagen fallen beim Champion.
+  - Jedes Teammitglied schaltet den Typ-Bonus seines Typs für das **ganze Team** frei (Spielcode v3.9, `computeTraitTiers`): Unlicht +25 % Volltrefferchance (Volltreffer ×2), Feuer +1 Angriffsstufe zu Kampfbeginn, Fee −1 Angriff beim Gegner, Stahl −15 % Schaden. Bei Stufe 1 reicht ein Mitglied.
+  - Kalos: Mit Unlicht-Mitglied gewann der Bot **10 von 10**, ohne 6 von 24. Diantha hat Fee und Gestein doppelt im Team (Typ-Bonus: unser Angriff sinkt, ihre Verteidigung steigt), Volltreffer gleichen das aus.
+  - Früh im Run lauten alle Fang-Optionen „Boss 100 %, Liga 0 %, voller Sieg 0 %“. Dann entschied bisher der Carry-Typ (D-049) und danach die Basiswert-Summe. Die Typ-Boni zeigen sich aber erst in den langen Liga-Kämpfen.
+- Entscheidung (`FLAGS.leagueReach`, Standard an):
+  - Die Liga-Simulation liefert zusätzlich die **Reichweite**: gewonnene Liga-Kämpfe plus der Anteil der KP, den das Team im verlorenen Kampf abnimmt (Mittel über die Seeds). Sie ändert sich auch dann, wenn Anteil und voller Sieg stillstehen.
+  - Bei einem Gleichstand der Fang-Optionen (Wert innerhalb 0,03) wählt der Bot die Option mit der klar größten Reichweite (mindestens 0,1 Kämpfe mehr, `REACH_MARGIN`). Sonst gilt die alte Reihenfolge.
+  - Der Wert selbst bleibt unverändert. Teilschaden im Wert (D-053) war im A/B-Test nicht besser, hier entscheidet die Reichweite nur Gleichstände.
+- Abwägung: Die Reichweite früher Fänge wird mit einem hochgerechneten Team simuliert (`towardLeague`). Sie misst damit vor allem die Stärke der Top 4 und den Anfang des Champion-Kampfs. Die Typ-Boni stecken darin, weil die Simulation die echte Kampf-Engine mit den Typ-Boni nutzt.
+- Prüfung: `tests/unit/league-reach.test.ts`. Live als A/B-Test: `chal24a/b` mit, `chal24c/d` ohne (`PKBOT_FLAGS='{"leagueReach":false}'`).

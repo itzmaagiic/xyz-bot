@@ -200,7 +200,16 @@ export interface GameState {
   pcLeague?: { name: string; champion: string; type: string | null } | null;
   /** simulated value of each catch option (index -1 = skip) */
   catchSim?:
-    | { index: number; current: number; next: number; league?: number | null; clear?: number | null; value: number }[]
+    | {
+        index: number;
+        current: number;
+        next: number;
+        league?: number | null;
+        clear?: number | null;
+        /** league fights won + HP share removed in the lost one (D-061) */
+        reach?: number | null;
+        value: number;
+      }[]
     | null;
   /** simulated swap choices with a full team: keep (-1) or replace member i (D-057) */
   swapSim?: import('./strategy/swap-sim').SwapSim | null;

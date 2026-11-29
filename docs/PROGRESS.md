@@ -6,12 +6,8 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 
 ## In Arbeit
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
-  - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Carry-Bauweise mit automatischer Starterwahl (D-049 bis D-052). Gewählt wird Regigigas. Arena Stufe 3: 10 von 18 (56 %) in `chal14a/b`, **12 von 18 (67 %)** in `chal17a/b`. Zuvor etwa 9 %.
-  - **Offene Schwachstelle:** Fast alle Niederlagen fallen beim Champion nach gewonnenen Top 4.
-  - **Änderungen 12–16 (D-053, D-055 bis D-058):** Teilschaden, Tausch nach Simulation, Carry bleibt, Liga-Sieg im Wert. Zusammen `chal17` bis `chal20`: 41 von 71 (58 %), keine messbare Verbesserung mehr. Einzelheiten unter „Erledigt“.
-  - **Auswertung von 89 Runs** (STRATEGY.md „Was die Liga entscheidet“): Hoenn gewinnt nur 6 von 19. Das Team-Level beim Betreten der Liga trennt am deutlichsten: unter Lv 90 gewinnt der Bot 29 %, ab Lv 95 70 %. Das Level hängt an der Zahl der Kämpfe unterwegs.
-  - **Änderung 17 (D-059), abgeschlossen:** A/B-Test, wie viel ein Level in der Routenwahl zählt. `chal21`: Gewicht 5 ließ die Move-Tutoren aus (Carry mit Stärke 85 statt 150). Seitdem zählt ein Tutor für den Carry 40 Punkte statt 5. `chal22`: Mit 2,5 und mit 5 je 11 von 18. Gewicht 5 bringt 5,5 Level mehr, aber keine Siege. Das Gewicht bleibt 2,5. Der Live-Test bricht lange Kämpfe mit sinkenden KP nicht mehr ab.
-  - **Änderung 18 (D-060), gemessen:** Hoenn gewann nur 9 von 30, weil Steven sechs Stahl-Pokémon mit 60 % Schadensminderung hat und Regigigas Stahl nur mit ×0,5 trifft. Das Spiel lost die Liga vor der Starterwahl aus, gegen Hoenn wählt der Bot jetzt Reshiram. Dazu ist ein Bridge-Fehler behoben (Attacken wurden auf Stufe 1 gemeldet). `chal23`: **25 von 37 (68 %)**, Hoenn 6 von 11, simulierte Chance beim Betreten der Hoenn-Liga 65 % statt 21 %.
+  - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Arena Stufe 3, Carry-Bauweise. `chal23`: **25 von 37 (68 %)**. Alle Niederlagen fallen beim Champion. Änderungen 12–18 mit Messungen unter „Erledigt“.
+  - **Änderung 19 (D-061), in Messung:** Kanto (20 von 36) und Kalos (16 von 34) sind die nächsten Schwachstellen. Jedes Mitglied gibt dem ganzen Team seinen Typ-Bonus (Unlicht: +25 % Volltreffer). Kalos mit Unlicht-Mitglied: 10 von 10. Bei Fang-Gleichstand entscheidet jetzt die Reichweite in der Liga. A/B `chal24a/b` (mit) gegen `chal24c/d` (ohne) läuft.
   - Spielversion jetzt 3.9, ohne Probleme (GAME_RECON §2). Neu in 3.9 ist Ranked gegen echte Spieler; der Bot spielt es nie (D-054, R-261).
   - Verlauf der Änderungen 1–11 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
 
@@ -131,6 +127,11 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-11-29 · Spielstärke Challenge, Änderungen 17 und 18 (D-059, D-060), Messungen `chal21`–`chal23`:
+  - **Auswertung von 89 Runs** (STRATEGY.md „Was die Liga entscheidet“): Hoenn gewinnt nur 6 von 19. Das Team-Level beim Betreten der Liga trennt am deutlichsten: unter Lv 90 gewinnt der Bot 29 %, ab Lv 95 70 %. Das Level hängt an der Zahl der Kämpfe unterwegs.
+  - **Änderung 17 (D-059), abgeschlossen:** A/B-Test, wie viel ein Level in der Routenwahl zählt. `chal21`: Gewicht 5 ließ die Move-Tutoren aus (Carry mit Stärke 85 statt 150). Seitdem zählt ein Tutor für den Carry 40 Punkte statt 5. `chal22`: Mit 2,5 und mit 5 je 11 von 18. Gewicht 5 bringt 5,5 Level mehr, aber keine Siege. Das Gewicht bleibt 2,5. Der Live-Test bricht lange Kämpfe mit sinkenden KP nicht mehr ab.
+  - **Änderung 18 (D-060), gemessen:** Hoenn gewann nur 9 von 30, weil Steven sechs Stahl-Pokémon mit 60 % Schadensminderung hat und Regigigas Stahl nur mit ×0,5 trifft. Das Spiel lost die Liga vor der Starterwahl aus, gegen Hoenn wählt der Bot jetzt Reshiram. Dazu ist ein Bridge-Fehler behoben (Attacken wurden auf Stufe 1 gemeldet). `chal23`: **25 von 37 (68 %)**, Hoenn 6 von 11, simulierte Chance beim Betreten der Hoenn-Liga 65 % statt 21 %.
+  - Davor: Stand der Spielstärke (STRATEGY.md „Challenge-Modus“): Carry-Bauweise mit automatischer Starterwahl (D-049 bis D-052). Gewählt wird Regigigas. Arena Stufe 3: 10 von 18 (56 %) in `chal14a/b`, **12 von 18 (67 %)** in `chal17a/b`. Zuvor etwa 9 %. **Offene Schwachstelle:** Fast alle Niederlagen fallen beim Champion nach gewonnenen Top 4.
 - 2026-11-28/29 · Spielstärke Challenge, Änderungen 12–16 (D-053, D-055 bis D-058), Messungen `chal15`–`chal20`:
   - **Änderung 12 (D-053):** Teilschaden im verlorenen Kampf. Im A/B-Test (`chal15`, `chal16`) nicht besser: an 13 von 30, aus 15 von 27. Standard wieder aus, als Schalter erhalten.
   - **Änderung 13 (D-055):** Mit vollem Team verwarf der Tausch-Bildschirm Fänge, die die Simulation als Gewinn bewertet hatte (14-mal, auch auf der Liga-Karte). Jetzt folgt er ihrem Plan. `chal17a/b`: **12 von 18 (67 %)**.

@@ -604,7 +604,7 @@ function decideCatch(state: GameState, doc: Document, mem: EngineMemory): Decisi
       id: id(o.index),
       label: o.index < 0 ? 'skip' : (offer[o.index]?.name ?? '?'),
       score: o.value,
-      factors: { current: o.current, next: o.next, league: o.league ?? 0, clear: o.clear ?? 0 },
+      factors: { current: o.current, next: o.next, league: o.league ?? 0, clear: o.clear ?? 0, reach: o.reach ?? 0 },
     }));
     const t = trace(options, id(pick.index), sim.find((o) => o.index === pick.index)?.current ?? null);
     if (pick.index < 0) return { kind: 'click', selector: '#btn-skip-catch', why: pick.why, trace: t };
@@ -703,7 +703,12 @@ function decideSwap(state: GameState, doc: Document, mem: EngineMemory): Decisio
           id: id(o.index),
           label: label(o.index),
           score: o.value,
-          factors: { current: o.current, next: o.next, league: o.league ?? 0, clear: o.clear ?? 0 },
+          factors: {
+            current: o.current,
+            next: o.next,
+            league: o.league ?? 0,
+            clear: o.clear ?? 0,
+          },
         })),
       id(r.index),
       sim!.options.find((o) => o.index === r.index)?.current ?? null,
