@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import {
   MATCHES,
   NO_GRANT_NEEDED,
+  VARIANTS,
   buildMeta,
   checkUserscript,
   compatWarnings,
@@ -225,19 +226,24 @@ async function buildUserscript() {
   const grants = usedGmApis(code)
     .gm.filter((a) => !NO_GRANT_NEEDED.includes(a))
     .map((a) => 'GM.' + a);
-  const meta = buildMeta({ version: pkg.version, description: pkg.description, grants });
-  const userJs = meta + '\n' + code;
-  // check first, write after: a bundle that violates the rules never lands in dist/ (committed in P7, R-203)
-  const errs = checkUserscript({ userJs, metaJs: meta, version: pkg.version });
-  if (errs.length) {
-    console.error('userscript check FAILED (R-192/R-193):\n  - ' + errs.join('\n  - '));
-    process.exit(1);
+  // two variants from the same bundle (D-066): content world with GM storage (R-103), page world without GM
+  for (const variant of ['content', 'page']) {
+    const meta = buildMeta({ version: pkg.version, description: pkg.description, grants, variant });
+    const userJs = meta + '\n' + code;
+    // check first, write after: a bundle that violates the rules never lands in dist/ (committed in P7, R-203)
+    const errs = checkUserscript({ userJs, metaJs: meta, version: pkg.version, variant });
+    if (errs.length) {
+      console.error(`userscript check FAILED (${variant}, R-192/R-193):\n  - ` + errs.join('\n  - '));
+      process.exit(1);
+    }
+    if (variant === 'content')
+      for (const w of compatWarnings(userJs)) console.warn(`userscript compat warning (Safari 15.0, R-107): ${w}`);
+    const file = VARIANTS[variant].file;
+    writeFileSync(join(dist, `${file}.meta.js`), meta);
+    writeFileSync(join(dist, `${file}.user.js`), userJs);
   }
-  for (const w of compatWarnings(userJs)) console.warn(`userscript compat warning (Safari 15.0, R-107): ${w}`);
-  writeFileSync(join(dist, 'pokelike-bot.meta.js'), meta);
-  writeFileSync(join(dist, 'pokelike-bot.user.js'), userJs);
   console.log(
-    `userscript → ${relative(root, dist) || '.'}/pokelike-bot.user.js + .meta.js (check OK, grants: ${grants.join(', ') || 'none'})`,
+    `userscript → ${relative(root, dist) || '.'}/pokelike-bot.user.js + .page.user.js (check OK, grants: ${grants.join(', ') || 'none'})`,
   );
 }
 

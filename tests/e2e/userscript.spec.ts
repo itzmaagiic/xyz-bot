@@ -1,9 +1,21 @@
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { serveFixture } from './game-stub';
 import { evaluateInUserscriptWorld, injectUserscript } from './userscript-host';
 
 test.describe('Userscript (GM shim)', () => {
+  // D-066: the page variant runs in the page itself without GM (like scripts that the user's iPhone runs)
+  test('page variant: starts without GM in the page world, overlay and bridge come up', async ({ page }) => {
+    await serveFixture(page, 'title');
+    await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
+    const code = readFileSync(join(import.meta.dirname, '..', '..', 'dist', 'pokelike-bot.page.user.js'), 'utf8');
+    await page.addScriptTag({ content: code });
+    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await expect(page.locator('#pk-toggle')).toHaveText('Start');
+    await expect(page.locator('#pkbot-boot')).toHaveCount(0);
+  });
+
   // D-063/R-262: the mega goal select fits the settings panel on every viewport (no horizontal overflow)
   test('mega goal setting is reachable and fits the screen', async ({ page, browserName }, info) => {
     await serveFixture(page, 'title');

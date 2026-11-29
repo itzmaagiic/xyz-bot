@@ -160,21 +160,32 @@ export function toTemplateLiteral(s) {
 
 const pad = (key) => ('// @' + key + ' ').padEnd(17, ' '); // values in column 17, as before
 
-export function buildMeta({ version, description, grants }) {
-  const g = grants.length ? grants : ['none'];
+/**
+ * The two userscript variants (D-066): `content` is the default of R-103 (GM storage in the content world); `page`
+ * runs in the page itself without any GM grant, like scripts that the user's iPhone runs (live finding 2026-11-29:
+ * the content variant did not start there, a page script did). Storage then falls back to localStorage `pkbot.*`.
+ */
+export const VARIANTS = Object.freeze({
+  content: { file: 'pokelike-bot', name: 'Pokelike Bot', runAt: 'document-idle', inject: 'content' },
+  page: { file: 'pokelike-bot.page', name: 'Pokelike Bot (iPhone)', runAt: 'document-end', inject: 'page' },
+});
+
+export function buildMeta({ version, description, grants, variant = 'content' }) {
+  const v = VARIANTS[variant];
+  const g = variant === 'page' || !grants.length ? ['none'] : grants;
   return [
     '// ==UserScript==',
-    pad('name') + 'Pokelike Bot',
+    pad('name') + v.name,
     pad('namespace') + NAMESPACE,
     pad('version') + version,
     pad('description') + description,
     ...MATCHES.map((m) => pad('match') + m),
-    pad('run-at') + 'document-idle',
-    pad('inject-into') + 'content',
+    pad('run-at') + v.runAt,
+    pad('inject-into') + v.inject,
     '// @noframes',
     ...g.map((x) => pad('grant') + x),
-    pad('updateURL') + RAW_BASE + 'pokelike-bot.meta.js',
-    pad('downloadURL') + RAW_BASE + 'pokelike-bot.user.js',
+    pad('updateURL') + RAW_BASE + v.file + '.meta.js',
+    pad('downloadURL') + RAW_BASE + v.file + '.user.js',
     '// ==/UserScript==',
     '',
   ].join('\n');
@@ -193,7 +204,8 @@ function parseMeta(metaJs) {
 }
 
 /** Returns the list of problems; an empty list means the userscript satisfies R-099 and R-103–R-107. */
-export function checkUserscript({ userJs, metaJs, version }) {
+export function checkUserscript({ userJs, metaJs, version, variant = 'content' }) {
+  const v = VARIANTS[variant];
   const errs = [];
   const meta = parseMeta(metaJs);
   const one = (k) => (meta.get(k) ?? [])[0];
@@ -209,11 +221,11 @@ export function checkUserscript({ userJs, metaJs, version }) {
   if (!SEMVER.test(one('version') ?? '')) errs.push('@version is not SemVer');
   if (!one('description')) errs.push('@description missing');
   for (const m of MATCHES) if (!(meta.get('match') ?? []).includes(m)) errs.push(`@match ${m} missing`);
-  expect1('run-at', 'document-idle');
-  expect1('inject-into', 'content');
+  expect1('run-at', v.runAt);
+  expect1('inject-into', v.inject);
   if (!meta.has('noframes')) errs.push('@noframes missing');
-  expect1('updateURL', RAW_BASE + 'pokelike-bot.meta.js');
-  expect1('downloadURL', RAW_BASE + 'pokelike-bot.user.js');
+  expect1('updateURL', RAW_BASE + v.file + '.meta.js');
+  expect1('downloadURL', RAW_BASE + v.file + '.user.js');
   if (meta.has('require')) errs.push('@require is not allowed: everything is bundled (R-107)');
   // whitelist (R-193): nothing beyond R-103–R-105 – no @include/@connect/@resource …, no extra @match, no duplicates
   for (const k of meta.keys())
@@ -235,7 +247,10 @@ export function checkUserscript({ userJs, metaJs, version }) {
   for (const a of used.gm)
     if (!ALLOWED_GM.includes(a)) errs.push(`GM.${a} is outside the allowed intersection (R-099/R-192)`);
   if (used.aliased) errs.push(`GM is aliased ${used.aliased}× – use GM.<name> literally so grants can be derived`);
-  const needed = used.gm.filter((a) => !NO_GRANT_NEEDED.includes(a)).map((a) => 'GM.' + a);
+  // the page variant has no GM at all (D-066): the code feature-detects GM and falls back to localStorage pkbot.*
+  const needed = variant === 'page' ? [] : used.gm.filter((a) => !NO_GRANT_NEEDED.includes(a)).map((a) => 'GM.' + a);
+  if (variant === 'page' && (meta.get('grant') ?? []).some((g) => g !== 'none'))
+    errs.push('the page variant must not grant GM APIs (@grant none)');
   const grants = (meta.get('grant') ?? []).filter((g) => g !== 'none');
   for (const n of needed) if (!grants.includes(n)) errs.push(`missing @grant ${n}`);
   for (const g of grants) if (!needed.includes(g)) errs.push(`superfluous @grant ${g}`);

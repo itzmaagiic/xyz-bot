@@ -668,3 +668,12 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Anlass: Auf dem iPhone des Nutzers war „Pokelike Bot“ in der App „Userscripts“ aktiv, auf der Seite erschien aber nichts. Auf dem Handy gibt es keine Konsole, ein Fehler beim Start bleibt dort unsichtbar.
 - Entscheidung: Das Userscript zeigt sofort beim Laden oben ein kleines Schild „Pokelike Bot startet …“. Sobald das Overlay steht, verschwindet es. Scheitert der Start, steht dort der Grund. Hängt er länger als 12 s, steht dort „startet noch … (hängt? Seite neu laden)“. Fehlt das Schild ganz, läuft das Skript nicht, und die Ursache liegt in der App oder den Safari-Einstellungen.
 - Umsetzung: `src/platform/userscript/boot.ts`, nur im Userscript (die Chrome-Erweiterung hat eine Konsole und das Popup).
+
+**D-066 – Zweite Userscript-Variante, die direkt in der Seite läuft** (2026-11-29)
+- Anlass: Auf dem iPhone des Nutzers (App „Userscripts“, Safari, iOS mit schwebender Tab-Leiste) startete `pokelike-bot.user.js` nicht. Es war aktiv und passte zur Seite, aber auch die Startanzeige (D-065) erschien nicht, das Skript lief also gar nicht. Das alte Strategist-Skript des Nutzers läuft dort. Es nutzt `@inject-into page`, `@grant none` und `@run-at document-end`. Unseres nutzte `@inject-into content`, GM-Rechte und `document-idle` (R-103).
+- Entscheidung:
+  - Der Build erzeugt aus demselben Bundle zwei Dateien. `pokelike-bot.user.js` bleibt wie in R-103 (Content-Welt, GM-Speicher). Neu ist `pokelike-bot.page.user.js` „Pokelike Bot (iPhone)“ mit `@inject-into page`, `@grant none`, `@run-at document-end`.
+  - In der Seite gibt es kein GM. Der Code erkennt das und speichert in localStorage unter `pkbot.*` (R-102, D-031). Die Spielschlüssel bleiben unberührt. Die Zwischenablage nutzt den DOM-Weg.
+  - `npm run check:userscript` prüft beide Varianten. Die Seiten-Variante darf keine GM-Rechte haben.
+- Offen: Bestätigung durch den Nutzer auf dem echten iPhone. Läuft die Seiten-Variante dort, wird sie die empfohlene Datei fürs iPhone. R-103 bleibt dann für Tampermonkey und Violentmonkey stehen, mit Nachtrag.
+- Prüfung: `tests/e2e/userscript.spec.ts` „page variant“ (Desktop und drei iPhone-Viewports, ohne GM in der Hauptwelt).
