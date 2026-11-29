@@ -8,11 +8,9 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Carry-Bauweise mit automatischer Starterwahl (D-049 bis D-052). Gewählt wird Regigigas. Arena Stufe 3: 10 von 18 (56 %) in `chal14a/b`, **12 von 18 (67 %)** in `chal17a/b`. Zuvor etwa 9 %.
   - **Offene Schwachstelle:** Fast alle Niederlagen fallen beim Champion nach gewonnenen Top 4.
-  - **Änderung 12 (D-053):** Teilschaden im verlorenen Kampf. Im A/B-Test (`chal15`, `chal16`) nicht besser: an 13 von 30, aus 15 von 27. Standard wieder aus, als Schalter erhalten.
-  - **Änderung 13 (D-055):** Mit vollem Team verwarf der Tausch-Bildschirm Fänge, die die Simulation als Gewinn bewertet hatte (14-mal, auch auf der Liga-Karte). Jetzt folgt er ihrem Plan. `chal17a/b`: **12 von 18 (67 %)**.
-  - **Änderung 14 (D-056):** Bei gleichem Level gab der Plan dreimal den Carry frei. Jetzt ersetzt ein Fang nie den Carry. `chal18a/b`: **11 von 18 (61 %)**, der Carry wurde nie mehr abgegeben. Mit `chal17` zusammen 23 von 36 (64 %).
-  - **Änderung 15 (D-057):** Tausche nach Legendär- und Shiny-Knoten (12-mal in `chal18`) folgten noch der alten Regel „schwächstes Mitglied“. Jetzt simuliert der Tausch-Bildschirm jede Wahl selbst. `chal19a/b`: 10 von 19 (53 %, Zufall im Rahmen). Die Simulation wich nur 3-mal ab, weil alle Optionen ohne Champion-Anteil gleichauf lagen.
-  - **Änderung 16 (D-058):** Fang, Tausch und Relikte zählen die Chance auf den vollen Liga-Sieg (Gewicht 0,5), nicht nur den Anteil gewonnener Kämpfe. Bisher ging der Champion mit höchstens 0,05 ein. Messung `chal20a/b` läuft.
+  - **Änderungen 12–16 (D-053, D-055 bis D-058):** Teilschaden, Tausch nach Simulation, Carry bleibt, Liga-Sieg im Wert. Zusammen `chal17` bis `chal20`: 41 von 71 (58 %), keine messbare Verbesserung mehr. Einzelheiten unter „Erledigt“.
+  - **Auswertung von 89 Runs** (STRATEGY.md „Was die Liga entscheidet“): Hoenn gewinnt nur 6 von 19. Das Team-Level beim Betreten der Liga trennt am deutlichsten: unter Lv 90 gewinnt der Bot 29 %, ab Lv 95 70 %. Das Level hängt an der Zahl der Kämpfe unterwegs.
+  - **Änderung 17 (D-059):** A/B-Test, wie viel ein Level in der Routenwahl zählt: 2,5 (bisher) gegen 5. Messung `chal21a/b` (2,5) und `chal21c/d` (5) läuft, vier Instanzen parallel.
   - Spielversion jetzt 3.9, ohne Probleme (GAME_RECON §2). Neu in 3.9 ist Ranked gegen echte Spieler; der Bot spielt es nie (D-054, R-261).
   - Verlauf der Änderungen 1–11 mit Messungen: siehe „Erledigt“ und STRATEGY.md.
 
@@ -132,6 +130,12 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-11-28/29 · Spielstärke Challenge, Änderungen 12–16 (D-053, D-055 bis D-058), Messungen `chal15`–`chal20`:
+  - **Änderung 12 (D-053):** Teilschaden im verlorenen Kampf. Im A/B-Test (`chal15`, `chal16`) nicht besser: an 13 von 30, aus 15 von 27. Standard wieder aus, als Schalter erhalten.
+  - **Änderung 13 (D-055):** Mit vollem Team verwarf der Tausch-Bildschirm Fänge, die die Simulation als Gewinn bewertet hatte (14-mal, auch auf der Liga-Karte). Jetzt folgt er ihrem Plan. `chal17a/b`: **12 von 18 (67 %)**.
+  - **Änderung 14 (D-056):** Bei gleichem Level gab der Plan dreimal den Carry frei. Jetzt ersetzt ein Fang nie den Carry. `chal18a/b`: **11 von 18 (61 %)**, der Carry wurde nie mehr abgegeben. Mit `chal17` zusammen 23 von 36 (64 %).
+  - **Änderung 15 (D-057):** Tausche nach Legendär- und Shiny-Knoten (12-mal in `chal18`) folgten noch der alten Regel „schwächstes Mitglied“. Jetzt simuliert der Tausch-Bildschirm jede Wahl selbst. `chal19a/b`: 10 von 19 (53 %, Zufall im Rahmen). Die Simulation wich nur 3-mal ab, weil alle Optionen ohne Champion-Anteil gleichauf lagen.
+  - **Änderung 16 (D-058):** Fang, Tausch und Relikte zählen die Chance auf den vollen Liga-Sieg (Gewicht 0,5), nicht nur den Anteil gewonnener Kämpfe. Bisher ging der Champion mit höchstens 0,05 ein. `chal20a/b`: 8 von 17 (47 %), 4 der 9 Niederlagen gegen Troy (Hoenn). Die Änderung änderte nur 4 Entscheidungen, den Rückgang erklärt sie nicht. `chal17` bis `chal20`: 41 von 71 (58 %).
 - 2026-11-27/28 · Spielstärke Challenge, Änderungen 2–11 (D-043 bis D-052), Messungen `chal4`–`chal14`:
   - D-043 Liga-Kette ab dem aktuellen Gegner, erster Sieg. D-044 Liga als Bewertungsziel. D-045 Mega-Steine schützen. D-046/D-047 Teamaufbau auf der Route (korrigiert). D-048 Liga-Projektion gemessen (ohne Nutzen).
   - Recherche der Meta (STRATEGY.md): Carry plus Typ-Stapel, Level als wichtigste Ressource.

@@ -575,3 +575,17 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Beispiel: Arena 100 % → 95 %, voller Sieg 20 % → 40 %. Das ergibt −0,05 + 0,10, also wählt der Bot den Fang. Auch das Produkt beider Chancen spricht dafür (0,20 gegen 0,38).
   - Mehr als 0,5 wäre riskant, weil die Liga mit einem hochgerechneten Team simuliert wird (`towardLeague`). Spätere Fänge und Level ändern es noch.
 - Prüfung: `tests/unit/league-clear.test.ts`.
+
+**D-059 – Das Gewicht eines Levels in der Routenwahl wird per A/B-Test bestimmt** (2026-11-29, Auswertung von 89 Runs aus `chal14`, `chal17` bis `chal20`)
+- Anlass:
+  - Alle Niederlagen fielen in der Liga. Das Team-Level beim Betreten trennt Siege und Niederlagen am deutlichsten: unter Ø Lv 90 gewann der Bot 29 %, ab Lv 95 70 % (STRATEGY.md „Was die Liga entscheidet“).
+  - Das Level hängt an der Zahl der Kämpfe unterwegs: bis 40 Kämpfe Ø Lv 86, ab 46 Kämpfen Ø Lv 100.
+  - Die Routenwahl zählt ein Level mit 2,5 Punkten. Ein gewonnener Kampf (+2 Level) wiegt damit so viel wie ein Move-Tutor (5) und kaum mehr als ein Item-Knoten (4).
+- Entscheidung:
+  - Das Gewicht wird zum Schalter `FLAGS.futureLevel` (Standard 2,5, unverändert).
+  - Ein paralleler A/B-Test vergleicht 2,5 mit 5 (`chal21a`/`chal21b` mit 2,5, `chal21c`/`chal21d` mit 5, je 60 min).
+  - Gemessen werden die Siege, das Ø Level beim Betreten der Liga, die Zahl der Kämpfe und die Niederlagen vor der Liga. Das Level ist weniger zufällig als die Siege und zeigt früher, ob die Änderung wirkt.
+- Abwägung:
+  - Das Risiko bleibt gewichtet: Der Level-Term wird mit der Siegchance der Route multipliziert. Mit 5 lohnt ein Kampf mehr nur, wenn er weniger als etwa 3 Prozentpunkte Arena-Risiko kostet (Test: 10 % mehr Risiko für 2 Level lehnt der Bot weiter ab).
+  - Verlieren würden Item-, Tutor- und Fragezeichen-Knoten. Siege und Niederlagen unterschieden sich bei diesen kaum (Item 5,0 gegen 4,6, Tutor 3,2 gegen 3,4 je Run).
+- Prüfung: `tests/unit/route-level.test.ts`.

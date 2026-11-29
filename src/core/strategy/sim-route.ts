@@ -77,8 +77,6 @@ const BONUS: Partial<Record<NodeType, number>> = {
 };
 /** Each extra member that joins on the way roughly halves the chance that a lost exchange ends the run. */
 const BACKUP = 0.55;
-/** Small tie-breaker per level gained. */
-const FUTURE_LEVEL = 2.5;
 /** Levels a run typically still gains on the next map before its boss (≈ 4 won fights). */
 export const NEXT_MAP_GAIN = 8;
 /** Weight of beating the next boss relative to the current one. */
@@ -90,7 +88,7 @@ const PROGRESS_WEIGHT = 40;
 /**
  * Value of a new member while the team is not full (live finding chal6, D-046): with a lead that wins every gym
  * alone, catch nodes had no value and the team reached the league with 2–3 members. Sized like one won fight
- * (+2 levels × FUTURE_LEVEL = 5) early and less later (D-047): at 20/12 (chal7) the bot skipped so many fights
+ * (+2 levels × FLAGS.futureLevel = 5) early and less later (D-047): at 20/12 (chal7) the bot skipped so many fights
  * that the team reached the league ~25 levels lower. The route's level term counts only the members it starts
  * with, so a fresh catch no longer drags the average down.
  */
@@ -154,7 +152,7 @@ export function evaluatePath(
         NEXT_WEIGHT * ps.success * ps.next +
         bonus * ps.success +
         teamBuildValue(path, map, ctx) * ps.success +
-        FUTURE_LEVEL * ps.avgLevel * ps.success +
+        FLAGS.futureLevel * ps.avgLevel * ps.success +
         // when a full clear is unlikely (e.g. the Elite Four chain), get as far as possible instead of choosing blindly
         PROGRESS_WEIGHT * (ps.progress ?? ps.success);
     return {
@@ -201,7 +199,7 @@ export function evaluatePath(
   const pBoss = 1 - (1 - rateAt(table, boost)) * BACKUP ** added;
   const catchValue = added * (ctx.teamSize + added <= 3 ? 6 : 3);
   const pNext = sim.nextBoss ? 1 - (1 - rateAt(sim.nextBoss, boost + NEXT_MAP_GAIN)) * BACKUP ** added : 0;
-  const value = survive * (100 * pBoss + NEXT_WEIGHT * pBoss * pNext + FUTURE_LEVEL * boost + bonus + catchValue);
+  const value = survive * (100 * pBoss + NEXT_WEIGHT * pBoss * pNext + FLAGS.futureLevel * boost + bonus + catchValue);
   return { value, path: [...path], survive, boss: pBoss, boost, next: pNext };
 }
 

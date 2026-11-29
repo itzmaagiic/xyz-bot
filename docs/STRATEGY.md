@@ -200,6 +200,8 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal18b` | + Fang ersetzt nie den Carry (60 min) | 4 / 9 |
 | `chal19a` | + Tausch-Simulation (60 min) | 5 / 9 |
 | `chal19b` | + Tausch-Simulation (60 min) | 5 / 10 |
+| `chal20a` | + Liga zählt mit vollem Sieg (60 min) | 3 / 8 |
+| `chal20b` | + Liga zählt mit vollem Sieg (60 min) | 5 / 9 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -375,5 +377,40 @@ Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/tr
 - Beim Betreten der Liga sagt die Simulation das Ergebnis gut voraus (`chal17/18`: 100 % → gewonnen, 0 % → verloren). Fang, Tausch und Relikte sahen die Liga aber nur als Anteil gewonnener Kämpfe. Der Champion bewegte ihren Wert um höchstens 0,05.
 - Jetzt gilt für die Liga: 0,25 · Anteil + 0,5 · voller Sieg. Die Liga wird so oft simuliert wie die Arenen, beim Fang mit denselben Seeds für alle Optionen.
 - Neben der Siegquote misst der Bot auch die **simulierte Chance beim Betreten der Liga**. Sie ist weniger zufällig als die Siege. In `chal17/18` lag sie im Mittel bei **64 %**, bei späteren Siegen bei 87 %, bei Niederlagen bei 24 %. Tatsächlich gewann der Bot 23 von 36 (64 %), die Simulation ist an dieser Stelle also gut kalibriert. Auswertung: `node scripts/league-entry.mjs artifacts/chal17a …` (erste Boss-Vorbereitung vor der Liga, Wert nach einer Umstellung).
-- Messung: `chal20a/b` (nach `chal19`).
+- Messung `chal20a/b` (parallel je 60 min): **8 von 17 neuen Runs (47 %)**, alle 9 Niederlagen in der Liga, davon 4 gegen Troy (Hoenn, 0 von 4). Die simulierte Chance beim Betreten der Liga lag im Mittel bei 48 % (Siege 98 %, Niederlagen 3 %).
+- Die Änderung selbst wirkte selten: Der volle Sieg unterschied sich nur in 14 von 114 simulierten Fang-, Tausch- und Relikt-Entscheidungen zwischen den Optionen, und nur 4-mal kam dadurch eine andere Wahl heraus. Vor der Liga-Karte ist er für jede Option 0. Den Rückgang erklärt sie also nicht. `chal17` bis `chal20` zusammen: 41 von 71 (58 %).
+
+### Was die Liga entscheidet (2026-11-29, 89 Runs aus `chal14`, `chal17` bis `chal20`)
+Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-Vorbereitung vor der Liga (Skripte: `scripts/league-entry.mjs`, dazu Auswertungen nach Liga, Level und Route).
+
+| Liga | Siege | simulierte Chance beim Betreten |
+|---|---|---|
+| Sinnoh | 13 von 15 | 87 % |
+| Unova | 9 von 13 | 72 % |
+| Kanto | 9 von 15 | 62 % |
+| Johto | 6 von 11 | 75 % |
+| Kalos | 7 von 16 | 49 % |
+| Hoenn | **6 von 19** | 21 % |
+
+| Ø Team-Level beim Betreten | Siege | ohne Hoenn |
+|---|---|---|
+| unter 90 | 7 von 24 (29 %) | 6 von 20 |
+| 90 bis 94 | 13 von 22 (59 %) | 11 von 17 |
+| 95 bis 99 | 17 von 25 (68 %) | 15 von 18 |
+| ab 100 | 13 von 18 (72 %) | 12 von 15 |
+
+| Kämpfe auf dem Weg (Trainer und wilde Pokémon) | Siege | Ø Level beim Betreten |
+|---|---|---|
+| bis 40 | 5 von 13 (38 %) | 86 |
+| 41 bis 45 | 23 von 44 (52 %) | 93 |
+| ab 46 | 22 von 32 (69 %) | 100 |
+
+- **Troy (Hoenn)** setzt dreimal Metagross, Stolloss, Heatran und Jirachi ein, alle mit Typ Stahl, auf Lv 135 bis 140 (`WT_GAUNTLETS`, Spielcode v3.9). Regigigas trifft Stahl nur mit ×0,5. Die 4 verlorenen Hoenn-Ligen in `chal20` hatten Simulationswerte von 0 bis 15 %, auch mit Kampf- und Boden-Pokémon im Team.
+- **Das Level** trennt Siege und Niederlagen am deutlichsten: Siege kamen mit Ø Lv 96,6 in die Liga, Niederlagen mit 92,1. Das Level hängt vor allem an der Zahl der Kämpfe unterwegs (je Sieg +2 Level für alle, die stehen oder gekämpft haben).
+- Die Routenwahl gewichtet ein Level bisher mit 2,5 Punkten (`FUTURE_LEVEL`, jetzt `FLAGS.futureLevel`). Ein Kampf zählt damit 5, ein Item-Knoten 4, ein Move-Tutor 5 und ein Legendär-Knoten 6. Nach den Tabellen ist ein Level am Ende etwa 3 Prozentpunkte Liga-Sieg wert. Dagegen kostet 1 Prozentpunkt Risiko beim Arenaleiter weniger als 1 Prozentpunkt Run-Sieg, weil ohnehin nur rund 56 % der Runs die Liga gewinnen. Siehe Änderung 17.
+
+### Änderung 17: A/B-Test, wie viel ein Level in der Routenwahl zählt (2026-11-29, D-059)
+- Das Gewicht ist jetzt der Schalter `futureLevel` (Standard 2,5). Gebaut wird die Variante mit `PKBOT_FLAGS='{"futureLevel":5}'`.
+- Mit 5 zählt ein gewonnener Kampf 10 statt 5 Punkte, mehr als ein Item- und ein Tutor-Knoten zusammen. Weil der Level-Term mit der Siegchance der Route multipliziert wird, wächst die Vorsicht mit: Für 2 Level nimmt der Bot höchstens etwa 3 Prozentpunkte mehr Risiko beim Arenaleiter in Kauf.
+- Messung: `chal21a/b` mit 2,5 und `chal21c/d` mit 5, alle vier parallel je 60 min. Verglichen werden die Siege, das Ø Level beim Betreten der Liga, die Kämpfe pro Run und die Niederlagen vor der Liga.
 

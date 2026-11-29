@@ -20,6 +20,11 @@ const DEFAULT_FLAGS = {
   carry: true,
   /** a lost fight counts the share of enemy HP removed (D-053) – not better live (chal15/16: 13/30 on, 15/27 off) */
   partialDamage: false,
+  /**
+   * route value per level the team gains on the way (D-059, Änderung 17): 89 runs won 29 % below Ø Lv 90 at the
+   * league entry and 70 % from Lv 95. 2.5 makes one won fight (+2 levels) worth about one item node.
+   */
+  futureLevel: 2.5,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {
