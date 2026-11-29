@@ -630,3 +630,12 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Nachtrag nach `chal24` (2026-11-29):
   - Mit Reichweite 13 von 18, ohne 11 von 19. Die Reichweite entschied aber nur 2 von 63 Gleichständen anders, der Unterschied ist also Zufall. Früh verliert das hochgerechnete Team schon den ersten Kampf der Top 4, die Reichweite ist dann für alle Optionen fast gleich.
   - Entscheidung: `leagueReach` bleibt an, weil es nicht schadet. Seit D-060 zusammen (`chal23`, `chal24`): 49 von 74 (66 %).
+
+**D-062 – Liga-Labor: Was-wäre-wenn auf echten Spielständen beim Liga-Eintritt** (2026-11-29)
+- Anlass: Pro Liga kommen in einer Messstunde nur 5 bis 7 Runs zusammen. Wie gut eine Strategie gegen eine bestimmte Liga ist, lässt sich so kaum messen (`chal24`: Johto und Unova je 8 Runs, Quoten schwanken stark).
+- Entscheidung:
+  - Mit `LIVE_DUMP_LEAGUE=1` kopiert der Live-Test einmal pro Run `state` und `endlessState`, wenn der Liga-Boss-Bildschirm vor dem ersten Liga-Kampf erscheint. Nur lesend, nach `PKBOT_OUT/league-states/`.
+  - `scripts/league-lab.mjs` lädt das echte Spiel in einer Wegwerf-Seite ohne Spielstand und Konto, spielt eine Kopie ein und rechnet mit der Simulation des Bots (`simulateBoss`, aus `scripts/lab/entry.ts` gebündelt), was ein anderer Fang (ein Mitglied ersetzt), ein anderes Item für den Carry oder ein weiteres Relikt an der Liga-Chance ändert.
+  - Damit lassen sich Hebel pro Liga an echten Teams bewerten, bevor eine Regel in den Bot kommt und live gemessen wird.
+- Datenschutz: Die Kopien stammen aus dem privaten Spielstand. Sie bleiben in `artifacts/` (gitignored) und werden nie committet (R-148, R-240). Die Wegwerf-Seite blockiert wie der Live-Test alle Speicher- und Konto-Endpunkte.
+- Grenzen: Die Kopie ist der Stand vor der Liga. Wie das Team ohne einen früheren Fang aussähe (andere Kämpfe, andere Level), zeigt das Labor nicht, nur den direkten Tausch.

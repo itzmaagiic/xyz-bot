@@ -6,6 +6,8 @@
  * LIVE_SAVE_RUNS=1 they also go to runs/ after the secret scan (R-007, R-148, R-210).
  * PKBOT_SAVE (optional) is a localStorage export WITHOUT cloud tokens; it is only loaded into this throwaway
  * browser profile. Never commit it.
+ * LIVE_DUMP_LEAGUE=1 copies the game state at each league entry to PKBOT_OUT/league-states/ for the league lab
+ * (scripts/league-lab.mjs, D-062). Read only; the copies are private (artifacts/ is gitignored), never commit them.
  */
 import { chromium, expect, test } from '@playwright/test';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -153,6 +155,7 @@ test('bot plays the real game without getting stuck', async () => {
     });
     setInterval(() => snap('tick'), 1000);
   });
+  if (process.env.LIVE_DUMP_LEAGUE === '1') await watchLeagueEntry(page);
   await page.locator('#pk-toggle').click();
 
   let last = first;
@@ -194,6 +197,7 @@ test('bot plays the real game without getting stuck', async () => {
       .catch(() => '');
     const runsTxt = statsRow.match(/Runs\|([^|]+)/)?.[1];
     if (runsTxt) console.log(`[live]    stats: ${runsTxt}`);
+    if (process.env.LIVE_DUMP_LEAGUE === '1') await saveLeagueDumps(page);
     const status = await page.locator('#pk-toggle').textContent();
     if (status === 'Start') break; // paused → stop observing
     if (tracker.stalledOn(now) || tracker.msSinceProgress(now) > STALL_MS) break; // judged by liveVerdict below
@@ -264,3 +268,67 @@ test('bot plays the real game without getting stuck', async () => {
   // R-082/R-190: no progress, an error pause or a hang while running are failures (D-027: 0 hangs)
   expect(verdict, verdict.join(' | ')).toEqual([]);
 });
+
+/**
+ * League lab (D-062): copies `state` and `endlessState` once per run when the league boss screen opens before its
+ * first fight. Read only – the page keeps the copies until the test fetches them.
+ */
+async function watchLeagueEntry(page: import('@playwright/test').Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as { __pkLeagueDumps?: string[]; __pkLeagueSeen?: Set<string> };
+    w.__pkLeagueDumps = [];
+    w.__pkLeagueSeen = new Set();
+    const ser = (v: unknown) => {
+      const seen = new WeakSet<object>();
+      return JSON.stringify(v, (_k, x: unknown) => {
+        if (typeof x === 'function') return undefined;
+        if (x instanceof Set) return { __set: [...x] };
+        if (x instanceof Map) return { __map: [...x] };
+        if (x && typeof x === 'object') {
+          if (seen.has(x)) return undefined;
+          seen.add(x);
+        }
+        return x;
+      });
+    };
+    setInterval(() => {
+      try {
+        const g = (0, eval)(
+          '({ s: typeof state !== "undefined" ? state : null, e: typeof endlessState !== "undefined" ? endlessState : null, w: typeof WT_GAUNTLETS !== "undefined" ? WT_GAUNTLETS : null })',
+        ) as { s: Record<string, any> | null; e: Record<string, any> | null; w: { name?: string }[] | null }; // eslint-disable-line @typescript-eslint/no-explicit-any
+        const s = g.s;
+        const e = g.e;
+        const active = document.querySelector('div.screen.active')?.id;
+        if (!s?.isEndlessMode || !e || active !== 'elite-prep-screen') return;
+        if (Number(e.regionNumber) !== 3 || Number(e.mapIndexInRegion) !== 2) return;
+        if ((s._erGauntlet?.idx ?? 0) !== 0) return;
+        const key = String(s.runSeed);
+        if (w.__pkLeagueSeen!.has(key)) return;
+        w.__pkLeagueSeen!.add(key);
+        const league = g.w?.[Number(e.wtGauntletPick)]?.name ?? 'League';
+        w.__pkLeagueDumps!.push(ser({ league, at: new Date().toISOString(), state: s, endlessState: e }));
+      } catch {
+        // observation only – a failed copy is skipped
+      }
+    }, 300);
+  });
+}
+
+let leagueDumpNo = 0;
+async function saveLeagueDumps(page: import('@playwright/test').Page): Promise<void> {
+  const dumps = await page
+    .evaluate(() => {
+      const w = window as unknown as { __pkLeagueDumps?: string[] };
+      const out = w.__pkLeagueDumps ?? [];
+      w.__pkLeagueDumps = [];
+      return out;
+    })
+    .catch(() => [] as string[]);
+  if (!dumps.length) return;
+  const dir = join(OUT, 'league-states');
+  mkdirSync(dir, { recursive: true });
+  for (const d of dumps) {
+    const league = String((JSON.parse(d) as { league?: string }).league ?? 'League').replace(/\W+/g, '-');
+    writeFileSync(join(dir, `${String(++leagueDumpNo).padStart(2, '0')}-${league}.json`), d);
+  }
+}
