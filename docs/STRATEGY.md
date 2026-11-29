@@ -226,6 +226,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal26b` | Mega-Ziel automatisch, Knakrack (60 min) | 5 / 11 |
 | `chal26c` | Mega-Ziel automatisch, Knakrack (60 min) | 5 / 13 |
 | `chal26d` | Mega-Ziel automatisch, Knakrack (60 min) | 7 / 13 |
+| `chal27a` | + Fragezeichen-Knoten richtig simuliert (60 min) | 6 / 10 |
+| `chal27b` | + Fragezeichen-Knoten richtig simuliert (60 min) | 5 / 10 |
+| `chal27c` | + Fragezeichen-Knoten richtig simuliert (60 min) | 6 / 11 |
+| `chal27d` | + Fragezeichen-Knoten richtig simuliert (60 min) | 5 / 12 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -559,4 +563,5 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Im Spielcode (`resolveQuestionMark`) ist ein „?“ in Challenges zu etwa 75 % ein Kampf: Shiny 7 % (mit Relikt `shiny_rate` 14 %), vom Rest 22/52 wild, 20/52 Trainer, 10/52 Fang. Die Simulation des Bots rechnete mit der Story-Tabelle, in der fast die Hälfte harmlos ist. Damit hielt sie „?“-Knoten für viel sicherer, als sie sind.
 - Behoben in Pfad-Simulation, Routenwahl und Karten-Heuristik (`src/core/data/question.ts`).
 - Kalibrierung der Arenaleiter-Simulation zum Vergleich (`chal22` bis `chal26`): Bei 99 bis 100 % simulierter Chance gingen 0 Bosskämpfe verloren, bei 90 bis 98 % 2 von 12.
+- Messung `chal27` (Mega-Ziel, sonst wie `chal26`): **22 von 43 (51 %)**, vorher 46 %. Frühe Niederlagen mit Kaumalat: **8 von 22 (36 %)**, vorher 14 von 30 (47 %). Davon 2 auf „?“-Knoten, vorher 4. MVP-Gutschriften für die Kaumalat-Linie: 9 in vier Instanz-Stunden, vorher 11. Die Richtung stimmt, bei dieser Stichprobe ist sie aber noch nicht sicher.
 
