@@ -258,6 +258,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal34b` | MVP-Lenkung an (D-074, D-075), Leiter aus (120 min) | 2 / 32 |
 | `chal34c` | MVP-Lenkung aus, Leiter aus (120 min) | 3 / 27 |
 | `chal34d` | MVP-Lenkung aus, Leiter aus (120 min) | 2 / 33 |
+| `chal35a` | Generalprobe: alle Standards, Spielstand vom 25.11. (120 min) | 9 / 27 |
+| `chal35b` | Generalprobe: alle Standards, Spielstand vom 25.11. (120 min) | 10 / 25 |
+| `chal35c` | Generalprobe: alle Standards, Spielstand vom 25.11. (120 min) | 9 / 22 |
+| `chal35d` | Generalprobe: alle Standards, Spielstand vom 25.11. (120 min) | 11 / 18 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -688,3 +692,13 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
   - Beim Liga-Eintritt (`league-states`) lag die Ziel-Linie mit Lenkung in 19 von 21 Fällen im Schaden vorn, ohne in 9 von 18. Mittlerer Anteil am Run-Schaden: Karpador/Garados 91 % gegen 52 %, Larvitar 51 % gegen 40 %. Die Führung auf der Karte (D-075) schließt also die Lücke, die vorher ein Letarking oder Legendäres aufriss.
   - Live in den Begründungen: „boss sim: 18 % → 43 % with order …, mega MVP 18 % → 43 % (D-074)“ und „mega lead: Larvitar leads for the MVP (91 % of the strongest, D-075)“.
   - Die Zahlen sind klein, die Richtung ist aber eindeutig, und beide Schalter bleiben an.
+
+### Generalprobe `chal35`: alle Standards mit dem Spielstand des Nutzers (2026-11-30)
+- Aufbau: vier Instanzen je 120 min mit dem bereinigten Spielstand vom 25.11. In ihm sind Orden 1 und 2 verdient, 1 Mega-Token ist frei, Knakrackit steht bei 6/10. Alle Schalter stehen auf Standard (Leiter, Steine pro Stunde, MVP-Lenkung, Führung der Linie). So läuft der Bot beim Nutzer.
+- Ergebnis: 39 Siege in 92 Runs (42 %). In jeder der vier Instanzen passierte dasselbe:
+  - **Leiter:** Stufen 3 bis 7 mit Regigigas (einmal Reshiram, Virizion), fertig nach 42, 58, 63 bzw. 72 Minuten. Stufe 7 fiel im 1., 1., 4. bzw. 2. Versuch (`pkbot.badgeLadder`).
+  - **Token direkt gelesen:** vorher 1, nachher 3 (`getMegaTokens`, `mvp.json`), Orden vorher 1–2, nachher 1–7.
+  - **Knakrackit fertig:** danach 4 MVP-Siege mit Kaumalat/Knarksel/Knakrack in 26 bis 42 Minuten, fertig nach 83 bis 114 Minuten. Im Lernspeicher stehen 4 MVP-Siege in 5 bis 11 Runs.
+  - Danach Despotar und Garados: kein MVP-Sieg für Despotar (0 in 2 bis 8 Runs), einer für Garados (`chal35d`).
+- Der Token-Tipp erschien live, sobald Despotar 8 eigene Runs hatte: „Despotar … etwa 7 h für 5 MVP-Siege“ (`chal35a`, alte Formulierung vor dem UI-Review). Mit den 3 Token kann der Nutzer Despotarit (5) und Garados (8 fehlen, 2 Token) selbst fertig machen.
+- Was der Nutzer erwarten kann: in etwa zwei Stunden 2 Mega-Token und einen fertigen Knakrackit. Danach kommen die schwachen Linien langsam voran, dafür sind die Token gedacht.

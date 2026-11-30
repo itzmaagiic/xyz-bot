@@ -9,9 +9,9 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf der Änderungen 12–24 unter „Erledigt“ und in STRATEGY.md.
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-070, R-262 bis R-264):** Carry aus einer Linie, deren Stein fehlt. „Automatisch“ spielt dafür Stufe 1 (D-067), auch gegen Steven und Lance (D-068). Stufe 1 mit Mega-Ziel: 36 von 69 Siegen, je Instanz-Stunde etwa 2 bis 4 MVP für die Ziel-Linie.
   - **Orden-Leiter (D-073, R-266 ✅):** Der stärkste Hebel für die Steine: In `chal33` holten beide Leiter-Instanzen Stufe 7 und damit 2 Mega-Token (10 MVP-Siege) in 35 bzw. 54 Minuten. Stufe 1 bringt nur etwa 0,8 MVP-Siege pro Instanz-Stunde.
-  - **Generalprobe `chal35` (läuft bis etwa 20:30 UTC):** vier Instanzen mit dem Spielstand vom 25.11. und allen Standards, so wie beim Nutzer: Leiter, dann Stufe 1 mit Mega-Ziel, MVP-Lenkung. Gemessen werden Token (jetzt direkt ausgelesen), MVP-Siege pro Stunde, der Token-Tipp und die Leiter-Zeile live.
-  - **Orden-Leiter im Overlay (D-077, R-269):** Zeile „Stufe 5, Ziel 7 (2 Mega-Token) / Versuch 2/12, Mega-Linie wartet“, damit klar ist, warum während der Leiter nicht die Mega-Linie spielt. UI-Review gemacht, Funde behoben (kürzere Texte, 14 px auf dem iPhone, Farbfehler), E2E auf 4 Viewports bestanden.
-  - **Token-Tipp (D-076, R-268):** Bei freien Token nennt das Overlay den Stein, bei dem ein Token dem Bot die meiste Farm-Zeit spart („Tipp: auf Despotar, spart etwa 4 h Farmen“). UI-Review und E2E erledigt, Live-Beleg in `chal35`.
+  - **Generalprobe `chal35` (erledigt):** vier Instanzen mit dem Spielstand vom 25.11. und allen Standards. In jeder Instanz war die Leiter nach 42 bis 72 Minuten fertig (Token 1 → 3, direkt gelesen), danach Knakrackit nach 83 bis 114 Minuten. 39 Siege in 92 Runs.
+  - **Orden-Leiter im Overlay (D-077, R-269):** Zeile „Stufe 5, Ziel 7 (2 Mega-Token) / Versuch 2/12, Mega-Linie wartet“, damit klar ist, warum während der Leiter nicht die Mega-Linie spielt. UI-Review gemacht, Funde behoben (kürzere Texte, 14 px auf dem iPhone, Farbfehler), E2E auf 4 Viewports bestanden, R-269 ✅.
+  - **Token-Tipp (D-076, R-268):** Bei freien Token nennt das Overlay den Stein, bei dem ein Token dem Bot die meiste Farm-Zeit spart („Tipp: auf Despotar, spart etwa 4 h Farmen“). UI-Review, E2E und Live-Beleg (`chal35a`: „Despotar … etwa 7 h“) erledigt, R-268 ✅.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 
@@ -19,6 +19,10 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 1. **Phase 3 (Kern und Baseline-Run), weitere Inkremente in dieser Reihenfolge:**
    - ~~Hänger bei langen Bosskämpfen (P3a)~~, ~~Run-Logs, Live-Urteil, MAIN-Welt-Fehler (P3b)~~ und ~~Not-Aus, unerwartete Fehler, Speicherprobleme (P3c)~~ sind erledigt (D-037, D-038, D-039).
    - **Jetzt (D-040): Challenge-Modus.** Baseline in der Arena-Challenge messen, dann Todesursachen aus den Run-Logs auswerten und die Spielstärke gezielt verbessern, mit Messung vorher und nachher.
+   - **Mega-Ziel, Stand nach `chal35`:** Leiter, Lernen pro Stunde, MVP-Lenkung, Token-Tipp und Leiter-Zeile sind live belegt. Offene Hebel, nach Nutzen sortiert:
+     - Die schwachen Linien (Larvitar etwa 1 MVP-Sieg in 36 Runs) farmen kaum. Die Token des Nutzers decken Despotarit und Garados ab. Weitere Arbeit lohnt erst bei neuen Zielen.
+     - Eine ruhende Leiter (12 Niederlagen auf einer Stufe) startet nie neu. Ein Neustart-Knopf oder ein seltener neuer Versuch ist zurückgestellt (D-077).
+     - Das aufgeklappte Panel verdeckt auf dem Desktop Teile der Startseite (R-002, P5). Ein Überdeckungstest je Spielbildschirm fehlt.
    - _Ruht (D-040):_ P3d, also Neuladen (R-109), doppelte Ausführung und Tab-Sperre (R-108, R-229), Eingriff des Nutzers (R-213), fremder Run (R-214).
    - Aufklärung der Restbildschirme (D-029, R-224).
    - In der ersten **frisch gebauten** Session R-015 und R-016 bestätigen (D-034).
