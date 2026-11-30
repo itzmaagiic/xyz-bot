@@ -8,6 +8,7 @@ import {
   rateAt,
   starSwaps,
   type SimData,
+  WIN_LEVELS,
 } from '../../src/core/strategy/sim-route';
 import type { GameMap } from '../../src/core/types';
 
@@ -86,11 +87,18 @@ describe('simulation route', () => {
     expect(r.nodeId).toBe('w1');
   });
   it('two safe wild fights before the boss beat one fight + catch when the boss needs the levels', () => {
-    const fights = evaluatePath(['w1', 'w2', 'b'], map, ctx, sim);
-    const withCatch = evaluatePath(['w1', 'c2', 'b'], map, ctx, sim);
-    expect(fights.boost).toBe(4);
+    // a wild win gives +1 level (applyLevelGain, D-069)
+    const tight: SimData = { ...sim, bossNoHeal: { 0: 0, 1: 0.5, 2: 0.9, 3: 1 } };
+    const fights = evaluatePath(['w1', 'w2', 'b'], map, ctx, tight);
+    const withCatch = evaluatePath(['w1', 'c2', 'b'], map, ctx, tight);
+    expect(fights.boost).toBe(2);
     expect(fights.boss).toBeCloseTo(0.9, 5);
     expect(fights.value).toBeGreaterThan(withCatch.value);
+  });
+  it('a trainer gives twice the levels of a wild fight, a "?" in between (D-069)', () => {
+    expect(evaluatePath(['t1', 'w2', 'b'], map, ctx, sim).boost).toBe(3);
+    expect(WIN_LEVELS.question).toBeGreaterThan(1);
+    expect(WIN_LEVELS.question).toBeLessThan(2);
   });
   it('when the boss is already safe, catching wins (future value)', () => {
     const easy: SimData = { ...sim, bossNoHeal: { 0: 1 }, bossHeal: { 0: 1 } };

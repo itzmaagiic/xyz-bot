@@ -41,6 +41,11 @@ const DEFAULT_FLAGS = {
    * mega goal nothing, so Reshiram's sure Hoenn win is worth less than Gible's chance there.
    */
   megaAnyLeague: true,
+  /**
+   * D-069 (Änderung 24): level gain after a won fight like applyLevelGain – wild +1, trainer and boss +2, plus the
+   * Lucky Egg / relic bonuses. Off: +2 for every win as before (the simulation overrated battle-heavy routes).
+   */
+  winLevels: true,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {

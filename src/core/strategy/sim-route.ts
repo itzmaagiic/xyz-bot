@@ -117,6 +117,12 @@ export function pathBonus(path: readonly string[], map: GameMap, ctx: SimRouteCo
 }
 /** Each extra member that joins on the way roughly halves the chance that a lost exchange ends the run. */
 const BACKUP = 0.55;
+/**
+ * Levels of one won fight like applyLevelGain (D-069): wild +1, trainer +2. A "?" that turns into a fight is wild in
+ * 22 and a trainer in 20 of 42 cases (resolveQuestionMark, both modes).
+ */
+export const WIN_LEVELS: Readonly<Record<string, number>> = { battle: 1, trainer: 2, question: (22 + 2 * 20) / 42 };
+
 /** Levels a run typically still gains on the next map before its boss (≈ 4 won fights). */
 export const NEXT_MAP_GAIN = 8;
 /** Weight of beating the next boss relative to the current one. */
@@ -223,7 +229,7 @@ export function evaluatePath(
         const p = rateAt(sim.nodeRates[id], boost);
         const fail = (1 - p) * fightChance * BACKUP ** added;
         survive *= 1 - Math.min(1, fail);
-        boost += 2 * fightChance;
+        boost += (FLAGS.winLevels ? WIN_LEVELS[node.type]! : 2) * fightChance;
         break;
       }
       case 'catch':

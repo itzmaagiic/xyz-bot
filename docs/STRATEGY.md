@@ -588,3 +588,16 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Neu: Die Mindeststärke gilt für die reine Carry-Stärke. Das Typ-Duell ordnet nur noch die Mega-Linien untereinander (Schalter `megaAnyLeague`).
 - A/B `chal29` auf Stufe 1 (über „Automatisch“, also zugleich der Live-Beleg für Änderung 22): a und b mit dem Schalter, c und d ohne.
 
+### Änderung 24: Level nach einem Sieg wie im Spiel (2026-11-30, D-069)
+- Fund aus `chal28a`: Larvitar ging allein zur ersten Arena. Vorhergesagt waren Lv 21 und 96 % gegen Erika, tatsächlich kam Larvitar mit Lv 14 an und verlor. Den einzigen Fang-Knoten hatte die Route ausgelassen.
+- Ursache: Die Simulation gab nach jedem Sieg +2 Level. Im Spiel (`applyLevelGain`) bringt ein wilder Kampf +1, nur Trainer und Bosse +2. Die Run-Logs zeigen dasselbe:
+
+  | Knoten | Schritte | Level im Schnitt |
+  |---|---|---|
+  | wilder Kampf | 921 | +0,9 bis +1,1 |
+  | Trainer | 967 | +1,8 bis +2,0 |
+  | „?“ | 330 | +0,9 bis +1,3 (Mischung aus Kampf, Fang und Shiny) |
+
+- Folge: Routen mit vielen wilden Kämpfen sahen zu gut aus, Fang-Knoten zu schlecht. Das trifft vor allem schwache Carrys am Anfang, also genau das Mega-Ziel.
+- Neu: `winLevels` bildet `applyLevelGain` samt Boni nach (Glücks-Ei, Relikte `post_combat_lvl`, `exp_share`, `bug_relevel`, Metamorphose, Challenge-eigener Level-Gewinn). Schalter `winLevels`. A/B `chal30` folgt nach `chal29`.
+

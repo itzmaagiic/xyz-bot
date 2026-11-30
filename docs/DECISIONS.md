@@ -699,3 +699,11 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Entscheidung: Die Mindeststärke gilt für die reine Carry-Stärke ohne Typ-Duell. Das Typ-Duell ordnet nur noch die Mega-Linien untereinander. Der Grund nennt das Duell, etwa „vs Champion Steven (Steel): Dragon ×0.5“. Schalter `FLAGS.megaAnyLeague`, Standard an.
 - Abwägung: Die Siegquote in Hoenn und Johto sinkt, solange ein Stein fehlt. Der Nutzer nimmt das ausdrücklich hin („Hauptsache er gewinnt ab und zu“).
 - Prüfung: `tests/unit/mega-goal.test.ts` (Hoenn: Kaumalat statt Reshiram; Schalter aus: wie vorher; zu schwache Linien bleiben draußen). Live: A/B `chal29` auf Stufe 1, Schalter an gegen aus.
+
+**D-069 – Level nach einem Sieg wie im Spiel** (2026-11-30, Änderung 24)
+- Anlass: Larvitar ging in `chal28a` allein zur ersten Arena. Die Simulation sagte vor dem ersten Knoten Lv 21 und 96 % gegen Erika voraus, tatsächlich kam Larvitar mit Lv 14 an und verlor. Den einzigen Fang-Knoten hatte die Route ausgelassen.
+- Befund: Im Spiel (`applyLevelGain`, aufgerufen aus `runBattleScreen`, v3.9) gibt ein wilder Kampf +1 Level, ein Trainer oder Boss +2. Dazu kommen Boni: Glücks-Ei 30 % +1, Relikt `post_combat_lvl` 15 % +1, Relikt `exp_share` +1 für das schwächste Mitglied, Metamorphose 20 % +1, Relikt `bug_relevel` Zusatzlevel für Käfer. Challenges mit eigenem Level-Gewinn (`challengeLevelGainFor`) geben ihn dem ganzen Team. Die Simulation des Bots gab nach jedem Sieg +2. Die Run-Logs bestätigen das Spiel: Über 1.800 Knoten aus `chal27` und `chal28` brachten wilde Kämpfe im Schnitt +0,9 bis +1,1, Trainer +1,8 bis +2,0.
+- Folge des Fehlers: Routen mit vielen wilden Kämpfen sahen besser aus, als sie sind. Ein Fang-Knoten verlor gegen einen wilden Kampf, auch mit nur einem Mitglied im Team.
+- Entscheidung: `winLevels` im Simulator bildet `applyLevelGain` nach, mit dem Zufall der Simulation (eigene Seeds, R-239). Die Routenwahl ohne Pfad-Simulation rechnet mit +1 für wild, +2 für Trainer und dem Mittel für „?“. Schalter `FLAGS.winLevels`, Standard an.
+- Prüfung: `tests/unit/sim-levels.test.ts`, `tests/unit/sim-route.test.ts`. Live: A/B `chal30` nach dem Ende von `chal29`.
+

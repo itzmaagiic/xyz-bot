@@ -919,7 +919,7 @@ function questionShinyBonus(s: any): number {
 }
 
 // ---------------------------------------------------------------------------------------------------------------
-// Whole-path simulation: carries HP, faints, level-ups (+2 for the living after each win), catches and heals from
+// Whole-path simulation: carries HP, faints, level-ups (winLevels: wild +1, trainer/boss +2), catches and heals from
 // node to node, then fights the boss. Answers "P(survive the route AND beat the boss)".
 // ---------------------------------------------------------------------------------------------------------------
 export interface PathSimRequest {
@@ -936,6 +936,54 @@ export interface PathSimResult {
   /** level the core should reach on this map: max wild level of the next map (champion level on the last map) */
   targetLevel: number | null;
   restored: boolean;
+}
+
+declare function challengeLevelGainFor(trainer: boolean): { gain: number; wholeTeam: boolean } | null;
+
+const hasRelic = (id: string): boolean => curPassives().some((p: any) => p?.id === id && p.enabled !== false);
+
+/**
+ * Levels after a won fight like the game's applyLevelGain (v3.9, called from runBattleScreen) – D-069.
+ * Base +1 for a wild fight, +2 for a trainer or boss; a challenge with its own gain (challengeLevelGainFor) gives
+ * that to the whole team. Bonuses: held Lucky Egg 30 % +1, relic post_combat_lvl 15 % +1, relic exp_share +1 for
+ * the lowest eligible member, metamorphosis 20 % +1, relic bug_relevel extra levels for Bug types.
+ * Only the living and those who were sent out gain (unless the challenge says whole team).
+ */
+export function winLevels(team: any[], sent: Set<number> | null, kind: FightMeta['kind']): void {
+  if (!FLAGS.winLevels) {
+    team.forEach((m, i) => levelUp(m, 2, !!sent?.has(i))); // before D-069: +2 for every win
+    return;
+  }
+  let base = kind === 'wild' ? 1 : 2;
+  let whole = false;
+  try {
+    const cg = typeof challengeLevelGainFor === 'function' ? challengeLevelGainFor(kind !== 'wild') : null;
+    if (cg && cg.gain > 0) {
+      base = cg.gain;
+      whole = !!cg.wholeTeam;
+    }
+  } catch (e) {
+    noteError('simulator:challenge-gain', e);
+  }
+  const eligible = (m: any, i: number) => whole || m.currentHp > 0 || !!sent?.has(i);
+  const postCombat = hasRelic('post_combat_lvl');
+  const bugRelevel = hasRelic('bug_relevel');
+  let lowest = -1;
+  if (hasRelic('exp_share'))
+    team.forEach((m, i) => eligible(m, i) && (lowest < 0 || m.level < team[lowest].level) && (lowest = i));
+  team.forEach((m, i) => {
+    if (!eligible(m, i)) return;
+    let by = base + (m.heldItem?.id === 'lucky_egg' && rng() < 0.3 ? 1 : 0);
+    if (postCombat && rng() < 0.15) by++;
+    if (i === lowest) by++;
+    if (m._megaAbility === 'metamorphosis' && rng() < 0.2) by++;
+    if (bugRelevel && (m.types ?? []).includes('Bug') && by > 0) {
+      let extra = 0;
+      for (let k = 20; k-- > 0 && rng() < 0.3;) extra++;
+      by += extra;
+    }
+    levelUp(m, by, true);
+  });
 }
 
 function levelUp(m: any, by: number, participated = false): void {
@@ -980,7 +1028,7 @@ function fightOutcome(team: any[], enemy: any[], meta?: FightMeta): { won: boole
   });
   if (!r?.playerWon) return { won: false, dealt: dealtShare(r?.eTeam) };
   const sent: Set<number> | null = r?.playerParticipants instanceof Set ? r.playerParticipants : null;
-  team.forEach((m, i) => levelUp(m, 2, !!sent?.has(i)));
+  winLevels(team, sent, meta?.kind ?? 'trainer');
   return { won: true, dealt: 1 };
 }
 

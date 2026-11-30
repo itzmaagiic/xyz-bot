@@ -12,6 +12,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Änderung 21 (D-064):** „?“-Knoten sind in Challenges zu etwa 75 % Kämpfe, die Simulation rechnete mit 42 %. Behoben. `chal27`: 22 von 43, frühe Niederlagen mit Kaumalat 8 von 22 statt 14 von 30.
   - **Änderung 22 (D-067, R-263):** Ein MVP zählt auf jeder Orden-Stufe. `chal28`: Stufe 1 gewann 15 von 25 mit 7 MVP für die Ziel-Linie, Stufe 3 9 von 29 mit 2. „Automatisch“ spielt deshalb Stufe 1, solange ein Stein fehlt.
   - **Änderung 23 (D-068), in Messung:** Die Mega-Linie spielt auch gegen Steven und Lance. A/B `chal29` auf Stufe 1 läuft.
+  - **Änderung 24 (D-069):** Im Spiel bringt ein wilder Kampf +1 Level, die Simulation rechnete mit +2. Behoben, A/B `chal30` folgt.
   - **iPhone (D-065, D-066):** Die Content-Variante startete beim Nutzer nicht. Die Seiten-Variante `pokelike-bot.page.user.js` läuft dort, vom Nutzer bestätigt am 2026-11-30, README angepasst. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054). Verlauf aller Änderungen: „Erledigt“ und STRATEGY.md.
 
