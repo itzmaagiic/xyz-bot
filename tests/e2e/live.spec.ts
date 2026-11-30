@@ -156,6 +156,7 @@ test('bot plays the real game without getting stuck', async () => {
     setInterval(() => snap('tick'), 1000);
   });
   const mvpBefore = await mvpCounts(page);
+  const chalBefore = await chalProgress(page);
   if (process.env.LIVE_DUMP_LEAGUE === '1') await watchLeagueEntry(page);
   await page.locator('#pk-toggle').click();
 
@@ -266,7 +267,9 @@ test('bot plays the real game without getting stuck', async () => {
       .map(([k, v]) => [k, v - (mvpBefore[k] ?? 0)] as const)
       .filter(([, d]) => d > 0),
   );
-  writeFileSync(join(OUT, 'mvp.json'), JSON.stringify({ gained }, null, 1));
+  // D-073: badge levels earned (data-level) and unused mega tokens before and after – the ladder's result
+  const chalAfter = await chalProgress(page);
+  writeFileSync(join(OUT, 'mvp.json'), JSON.stringify({ gained, chalBefore, chalAfter }, null, 1));
   console.log(`[live] run logs: ${bundle.runs.length} runs → ${join(OUT, 'runs-export.json')}`);
   if (process.env.LIVE_SAVE_RUNS === '1') {
     for (const d of writeRunDirs(bundle, join(import.meta.dirname, '..', '..', 'runs')))
@@ -340,6 +343,24 @@ async function saveLeagueDumps(page: import('@playwright/test').Page): Promise<v
     const league = String((JSON.parse(d) as { league?: string }).league ?? 'League').replace(/\W+/g, '-');
     writeFileSync(join(dir, `${String(++leagueDumpNo).padStart(2, '0')}-${league}.json`), d);
   }
+}
+
+/** Badge levels earned in the arena challenge and unused mega tokens (D-073) – read only, null when unavailable. */
+async function chalProgress(
+  page: import('@playwright/test').Page,
+): Promise<{ earned: number[]; tokens: number | null } | null> {
+  return page
+    .evaluate(() => {
+      const earned = (0, eval)('typeof chalBadgeEarned === "function" ? chalBadgeEarned : null') as
+        ((l: number) => boolean) | null;
+      const tokens = (0, eval)('typeof getMegaTokens === "function" ? getMegaTokens : null') as (() => number) | null;
+      if (!earned) return null;
+      return {
+        earned: [0, 1, 2, 3, 4, 5, 6, 7].filter((l) => earned(l)),
+        tokens: tokens ? Number(tokens()) : null,
+      };
+    })
+    .catch(() => null);
 }
 
 /** MVP count per species from the game's challenge stats (D-063) – read only, {} when unavailable. */
