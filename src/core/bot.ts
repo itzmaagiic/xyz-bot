@@ -57,6 +57,8 @@ export interface BotView {
   speedSuggestions: WritableSetting[];
   /** mega stone the current carry works toward (R-262, D-063), null without a goal */
   mega: { name: string; mvp: number; tier: number } | null;
+  /** D-073: unused mega tokens in the save (the player sets them), null while unknown */
+  megaTokens: number | null;
 }
 
 const STATS_KEY = 'pkbot.stats';
@@ -108,6 +110,7 @@ export class BotController {
     run: null,
     speedSuggestions: [],
     mega: null,
+    megaTokens: null,
   };
 
   constructor(
@@ -434,6 +437,7 @@ export class BotController {
         this.log.warn('mega progress unavailable', String(e));
       }
       st.badgeLadder = this.ladder;
+      if (st.pcMega) this.view.megaTokens = st.pcMega.tokens ?? null;
     }
     if (this.bridge && st.screen.kind === 'starter' && this.doc.querySelector('#starter-choices .dex-card')) {
       try {
@@ -441,6 +445,7 @@ export class BotController {
         st.pcStats = await ask('speciesStats', { ids }, 5000);
         st.pcLeague = await ask('leagueChampion', {}, 3000);
         if (this.view.settings.megaGoal !== 'off') st.pcMega = await ask('megaProgress', {}, 3000);
+        if (st.pcMega) this.view.megaTokens = st.pcMega.tokens ?? null;
       } catch (e) {
         if (e instanceof PausedDuringSim) return;
         this.log.warn('PC stats unavailable', String(e));

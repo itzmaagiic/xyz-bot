@@ -144,4 +144,14 @@ describe('overlay: mega goal progress (R-262, D-063)', () => {
     emit();
     expect(root.getElementById('pk-mega')).toBeNull();
   });
+  // D-073: unused mega tokens (5 MVP wins each) wait in the save; the player sets them, the bot never does
+  it('unused mega tokens: a hint row, none without tokens', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.megaTokens = 1;
+    emit();
+    expect(root.getElementById('pk-megatokens')?.textContent).toBe('1 frei, im Spiel einlösen (je 5 MVP-Siege)');
+    bot.view.megaTokens = 0;
+    emit();
+    expect(root.getElementById('pk-megatokens')).toBeNull();
+  });
 });

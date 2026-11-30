@@ -268,6 +268,12 @@ export class Overlay {
         this.h('span', {}, 'Mega-Ziel'),
         this.h('span', { id: 'pk-mega' }, `${v.mega.name} ${v.mega.mvp}/${v.mega.tier}`),
       );
+    // D-073: unused mega tokens wait in the save – the player sets them, the bot never does
+    if (v.megaTokens)
+      kv.append(
+        this.h('span', {}, 'Mega-Token'),
+        this.h('span', { id: 'pk-megatokens' }, `${v.megaTokens} frei, im Spiel einlösen (je 5 MVP-Siege)`),
+      );
     body.appendChild(kv);
 
     // keep the settings block (and anything typed into it) unless the settings themselves changed

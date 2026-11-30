@@ -120,6 +120,8 @@ export interface MegaProgress {
   oras: boolean;
   /** mega weekend: every MVP of a mega line counts twice */
   weekend: boolean;
+  /** D-073: unused mega tokens (5 MVP each), set by the player in the game */
+  tokens?: number;
   stones: { id: string; tier: number; mvp: number; owned: boolean; oras: boolean; line: number[] }[];
 }
 

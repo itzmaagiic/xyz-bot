@@ -200,6 +200,7 @@ describe('mega goal setting and progress (D-063)', () => {
         'isMegaBraceletUnlocked',
         'orasMegasUnlocked',
         'megaWeekendActive',
+        'getMegaTokens',
       ].map((k) => [k, G[k]]),
     );
     try {
@@ -214,10 +215,12 @@ describe('mega goal setting and progress (D-063)', () => {
       G.isMegaBraceletUnlocked = () => true;
       G.orasMegasUnlocked = () => false;
       G.megaWeekendActive = () => false;
+      G.getMegaTokens = () => 1;
       expect(megaProgress()).toEqual({
         bracelet: true,
         oras: false,
         weekend: false,
+        tokens: 1,
         stones: [
           { id: 'garchompite', tier: 10, mvp: 11, owned: false, oras: false, line: [443, 444, 445] },
           { id: 'meteorite', tier: 50, mvp: 50, owned: true, oras: true, line: [384] },

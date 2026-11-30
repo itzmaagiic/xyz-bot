@@ -56,6 +56,8 @@ declare const MEGA_STONES: any[];
 declare function isMegaBraceletUnlocked(): boolean;
 declare function orasMegasUnlocked(): boolean;
 declare function megaWeekendActive(): boolean;
+/** D-073: unused mega tokens (poke_mega_tokens), read only – the player sets them */
+declare function getMegaTokens(): number;
 declare function ownsMegaStone(s: any): boolean;
 declare function megaLineMvpCount(s: any): number;
 declare function megaTokenMvp(s: any): number;
@@ -340,6 +342,7 @@ export function megaProgress(): {
   bracelet: boolean;
   oras: boolean;
   weekend: boolean;
+  tokens: number;
   stones: { id: string; tier: number; mvp: number; owned: boolean; oras: boolean; line: number[] }[];
 } | null {
   if (typeof MEGA_STONES === 'undefined' || typeof ownsMegaStone !== 'function') return null;
@@ -374,6 +377,7 @@ export function megaProgress(): {
     bracelet: call(() => typeof isMegaBraceletUnlocked === 'function' && !!isMegaBraceletUnlocked(), false),
     oras: call(() => typeof orasMegasUnlocked === 'function' && !!orasMegasUnlocked(), false),
     weekend: call(() => typeof megaWeekendActive === 'function' && !!megaWeekendActive(), false),
+    tokens: call(() => (typeof getMegaTokens === 'function' ? Math.max(0, Number(getMegaTokens()) || 0) : 0), 0),
     stones,
   };
 }

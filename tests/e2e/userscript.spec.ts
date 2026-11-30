@@ -16,6 +16,31 @@ test.describe('Userscript (GM shim)', () => {
     await expect(page.locator('#pkbot-boot')).toHaveCount(0);
   });
 
+  // D-073: the mega goal row and the unused-token hint fit the overlay on every viewport
+  test('mega goal and token rows fit the screen', async ({ page }, info) => {
+    await serveFixture(page, 'title');
+    await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
+    const code = readFileSync(join(import.meta.dirname, '..', '..', 'dist', 'pokelike-bot.page.user.js'), 'utf8');
+    await page.addScriptTag({ content: code });
+    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await page.evaluate(async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const app = await (window as any).__pkbotApp;
+      app.bot.view.mega = { name: 'Despotar', mvp: 2, tier: 5 };
+      app.bot.view.megaTokens = 1;
+      app.bot.emit();
+    });
+    const row = page.locator('#pk-megatokens');
+    await expect(row).toHaveText('1 frei, im Spiel einlösen (je 5 MVP-Siege)');
+    await expect(page.locator('#pk-mega')).toHaveText('Despotar 2/5');
+    await row.scrollIntoViewIfNeeded();
+    const box = (await row.boundingBox())!;
+    const vw = page.viewportSize()!.width;
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(vw);
+    await page.screenshot({ path: `artifacts/screenshots/overlay/mega-tokens--${info.project.name}.png` });
+  });
+
   // D-063/R-262: the mega goal select fits the settings panel on every viewport (no horizontal overflow)
   test('mega goal setting is reachable and fits the screen', async ({ page, browserName }, info) => {
     await serveFixture(page, 'title');
