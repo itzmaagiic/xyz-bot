@@ -2,7 +2,7 @@
 import { TYPES, effectiveness } from '../data/typechart';
 import { FLAGS } from '../flags';
 import { MEGA_STONE_NAME } from '../data/mega';
-import { MEGA_MIN_RATE, megaRate, type MegaLearnLine } from './mega-learn';
+import { MEGA_MIN_PER_HOUR, MEGA_MIN_RATE, megaMinutes, megaPerHour, megaRate, type MegaLearnLine } from './mega-learn';
 import type { DecisionOption, Mon, RunState } from '../types';
 import { noteError } from '../log/note';
 
@@ -175,10 +175,14 @@ function megaTarget(
   let bestStone: MegaProgress['stones'][0] | null = null;
   const dropped: string[] = [];
   const name = (id: string) => MEGA_STONE_NAME[id] ?? id;
-  const record = (id: string) => {
+  const perHour = FLAGS.megaPerHour;
+  const record = (id: string, prior: number) => {
     const l = mega.learned?.[id];
-    return l && l.runs > 0 ? `MVP in ${l.mvp} of ${l.runs} run${l.runs === 1 ? '' : 's'}` : '';
+    if (!l || l.runs <= 0) return '';
+    const h = perHour && l.timed ? `, ~${megaPerHour(prior, l).toFixed(1)}/h` : '';
+    return `MVP in ${l.mvp} of ${l.runs} run${l.runs === 1 ? '' : 's'}${h}`;
   };
+  let bestPrior = 0;
   cards.forEach((c, i) => {
     const st = pool
       .filter((x) => x.line.includes(c.speciesId))
@@ -191,15 +195,19 @@ function megaTarget(
     const prior = Math.min(1, relS) ** 2;
     const l = mega.learned?.[st.id];
     const rate = megaRate(prior, l);
-    if (!want.length && l && l.runs > 0 && rate < MEGA_MIN_RATE) {
-      dropped.push(`${name(st.id)} (${record(st.id)})`);
+    // D-072: per hour – a line that fails fast costs little; D-071: per run as before when the switch is off
+    const hopeless = perHour ? megaPerHour(prior, l) < MEGA_MIN_PER_HOUR : rate < MEGA_MIN_RATE;
+    if (!want.length && l && l.runs > 0 && hopeless) {
+      dropped.push(`${name(st.id)} (${record(st.id, prior)})`);
       return;
     }
-    const v = want.length ? rel : (rel * rel * (prior > 0 ? rate / prior : 1)) / megaLeft(st, p.weekend);
+    const minutes = perHour ? megaMinutes(l) : 1;
+    const v = want.length ? rel : (rel * rel * (prior > 0 ? rate / prior : 1)) / megaLeft(st, p.weekend) / minutes;
     if (v > bestV) {
       bestV = v;
       best = i;
       bestStone = st;
+      bestPrior = prior;
     }
   });
   const drop = dropped.length ? `; dropped ${dropped.join(', ')}` : '';
@@ -207,7 +215,7 @@ function megaTarget(
     return { index: -1, why: `; mega goal: no viable carry for a missing stone in the PC${drop}` };
   const s0 = bestStone as MegaProgress['stones'][0];
   const left = megaLeft(s0, p.weekend);
-  const rec = record(s0.id);
+  const rec = record(s0.id, bestPrior);
   return {
     index: best,
     why: `; mega goal ${name(s0.id)} ${s0.mvp}/${s0.tier}, ${left} win${left === 1 ? '' : 's'} as MVP to go${rec ? ` (${rec})` : ''}${drop}`,

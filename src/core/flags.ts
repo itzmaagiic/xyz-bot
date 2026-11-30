@@ -46,6 +46,12 @@ const DEFAULT_FLAGS = {
    * Lucky Egg / relic bonuses. Off: +2 for every win as before (the simulation overrated battle-heavy routes).
    */
   winLevels: true,
+  /**
+   * D-072 (Änderung 27): the mega goal ranks lines by expected stones per hour – MVP rate ÷ wins to go ÷ minutes per
+   * run – and drops a line below MEGA_MIN_PER_HOUR. A line that fails fast (Magikarp at the first gym, 1.4 min) costs
+   * little. Off: per run as in D-070/D-071.
+   */
+  megaPerHour: true,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {

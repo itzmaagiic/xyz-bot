@@ -728,3 +728,15 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Überlegung: Der Rangwert (geschätzte Quote ÷ fehlende Siege) ordnet die Linien schon nach erwarteten Steinen pro Run. Die Untergrenze soll nur hoffnungslose Linien aussortieren, damit der Bot noch ab und zu gewinnt (Vorgabe des Nutzers: „Hauptsache er gewinnt ab und zu“). Ein Stein mit 50 Siegen ist bei 8 % MVP-Quote etwa 600 Runs entfernt, Despotarit mit 5 Siegen etwa 60 bis 80.
 - Entscheidung: `MEGA_MIN_RATE` = 5 %. Larvitar (Vorwert 0,27) fällt jetzt erst nach 18 Runs ohne MVP-Sieg heraus, Karpador (Vorwert 0,17) nach 10, Latios (0,30) nach 21. Linien mit eigenen MVP-Siegen bleiben fast immer drin.
 - Prüfung: `tests/unit/mega-learn.test.ts` („7 failed runs do not drop the line closest to its stone …“, mit der alten Grenze rot: Latios statt Larvitar). Live: Messung `chal32` (vier Instanzen je 120 min, Testspielstand mit fertigem Knakrackit, privat und nicht im Repo).
+
+**D-072 – Das Mega-Ziel rechnet in Steinen pro Stunde** (2026-11-30, Änderung 27)
+- Anlass: Die Runs der schwachen Linien dauern sehr verschieden lang. Mittel aus `chal26` bis `chal31` (Run-Exporte): Karpador 1,4 min (endet meist an der ersten Arena), Larvitar 2,8 min, Kaumalat 4,2 min, Latios 5,9 min, Latias 7,1 min. Pro Stunde gerechnet lag Karpador mit 3 MVP-Siegen in 36 Runs bei etwa 2,8 MVP-Siegen, Larvitar mit 2 in 51 bei etwa 0,8, Latios mit 1 in 10 bei etwa 1. Der Rangwert aus D-070 zählte pro Run und zog Larvitar vor (5 statt 8 fehlende Siege). Die Stichproben sind klein, die Rechnung pro Stunde ist aber die richtige Größe für das Ziel des Nutzers: Steine.
+- Entscheidung:
+  - Der Bot merkt sich beim Starter-Klick die Startzeit. Beim Abrechnen am nächsten Starter-Bildschirm zählt er die Minuten des Runs pro Stein mit (`timed`, `min` in `pkbot.megaLearn`). Ein Run über 30 min zählt ohne Zeit, dann war der Bot pausiert oder der Tab schlief.
+  - Minuten pro Run = (gemessene Minuten + 4 · 5 min) ÷ (Runs mit Zeit + 4). Ohne eigene Runs gelten 5 min, die Reihenfolge bleibt dann wie bisher.
+  - Rangwert = bisheriger Rangwert ÷ Minuten pro Run, also erwartete Steine pro Stunde.
+  - Untergrenze pro Stunde statt pro Run: Eine Linie fällt heraus, wenn sie geschätzt weniger als 0,5 MVP-Siege pro Stunde bringt. Larvitar ohne MVP-Sieg fällt damit nach etwa 40 Runs (knapp 2 Stunden) heraus, Karpador mit seinen kurzen Runs nach etwa 44 (gut 1 Stunde).
+  - Die Begründung zeigt die Schätzung, etwa „MVP in 2 of 12 runs, ~4.3/h“.
+  - Schalter `FLAGS.megaPerHour`, Standard an. Aus: pro Run wie D-070 und D-071.
+- Abwägung: Ein Run, der früh endet, bringt weniger Siege. Für den Nutzer zählen aber vor allem die Steine, und ab und zu gewinnt der Bot weiter (Untergrenze).
+- Prüfung: `tests/unit/mega-learn.test.ts` („time per run (D-072)“: Zeit beim Abrechnen, Pausen ohne Zeit, alte Speicherstände, Karpador vor Larvitar bei gleicher Evidenz, kein frühes Aussortieren), `tests/unit/bot-mega-learn.test.ts` (Zeit im Speicher). Live: Messung `chal33` gegen `chal32`.

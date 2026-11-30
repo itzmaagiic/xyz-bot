@@ -636,3 +636,9 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Die schwachen Linien liegen bei 6 bis 10 % MVP-Quote, die Grenze von 10 % schnitt mitten hinein. Der Rangwert (Quote ÷ fehlende Siege) hielt Larvitar noch vorn: 5 Siege bei etwa 6 % sind etwa 80 Runs, 50 Siege bei 8 % etwa 600.
 - Neue Grenze 5 %: Larvitar fällt erst nach 18 Runs ohne MVP-Sieg heraus, Karpador nach 10, Latios nach 21. Die Grenze sortiert nur noch hoffnungslose Linien aus, damit der Bot ab und zu gewinnt.
 - Messung `chal32`: vier Instanzen je 120 min mit einem privaten Testspielstand, in dem Knakrackit schon fertig ist. So misst sie direkt die Phase nach dem ersten Stein.
+
+### Änderung 27: Das Mega-Ziel rechnet in Steinen pro Stunde (2026-11-30, D-072, R-265)
+- Laufzeit pro Run aus den Exporten `chal26` bis `chal31`: Karpador 1,4 min, Larvitar 2,8, Kaumalat 4,2, Latios 5,9, Latias 7,1. Karpador endet meist an der ersten Arena, Latios meist erst in der Liga.
+- Pro Stunde: Karpador etwa 2,8 MVP-Siege (3 in 36 Runs), Larvitar etwa 0,8 (2 in 51), Latios etwa 1 (1 in 10). Pro Run sah Larvitar besser aus, weil sein Stein nur 5 statt 8 Siege braucht.
+- Der Bot misst jetzt die Minuten pro Run je Stein und teilt den Rangwert dadurch. Die Untergrenze gilt pro Stunde (0,5 MVP-Siege), so fliegt eine Linie mit kurzen Runs nicht nach 10 schnellen Niederlagen heraus. Schalter `FLAGS.megaPerHour`.
+- Messung `chal33` (wie `chal32`: vier Instanzen je 120 min, Testspielstand mit fertigem Knakrackit).

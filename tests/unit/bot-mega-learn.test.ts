@@ -92,6 +92,11 @@ describe('bot → mega learning (D-070)', () => {
     newRun(); // won with Tyranitar as MVP
     await b.tick();
     expect(store.get('pkbot.megaLearn')).toMatchObject({ lines: { tyranitarite: { runs: 2, mvp: 1 } } });
+    // D-072: both runs carry their duration (a few ms here)
+    const line = (store.get('pkbot.megaLearn') as { lines: Record<string, { timed?: number; min?: number }> }).lines
+      .tyranitarite!;
+    expect(line.timed).toBe(2);
+    expect(line.min).toBeLessThan(1);
   });
 
   it('a line that failed many runs is dropped: the strongest carry again, with the reason', async () => {

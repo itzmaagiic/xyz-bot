@@ -9,12 +9,15 @@ import type { MegaProgress } from './challenge';
 export interface MegaLearnLine {
   runs: number;
   mvp: number;
+  /** D-072: runs with a usable duration (at most MEGA_MAX_RUN_MIN) and their minutes in total */
+  timed?: number;
+  min?: number;
 }
 
 export interface MegaLearn {
   lines: Record<string, MegaLearnLine>;
   /** the run in progress: its stone, the stone's MVP count at the start, and the starter-screen visit it began on */
-  pending: { stone: string; mvp: number; visit: string } | null;
+  pending: { stone: string; mvp: number; visit: string; t?: number } | null;
 }
 
 /** weight of the prior (carry strength²) in runs */
@@ -25,6 +28,12 @@ export const MEGA_LEARN_K = 4;
  * The rank value (rate ÷ wins to go) still favoured Larvitar; the floor only keeps hopeless lines out.
  */
 export const MEGA_MIN_RATE = 0.05;
+/** D-072: minutes per run before a line has its own (about the mean of all lines in chal26–chal31) */
+export const MEGA_PRIOR_MIN = 5;
+/** a longer run counts without time: the bot was paused or the tab slept */
+export const MEGA_MAX_RUN_MIN = 30;
+/** D-072: below this estimated number of MVP wins per hour a line drops out (FLAGS.megaPerHour) */
+export const MEGA_MIN_PER_HOUR = 0.5;
 
 const count = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null);
 
@@ -36,32 +45,60 @@ export function normalizeMegaLearn(v: unknown): MegaLearn {
     for (const [id, l] of Object.entries(o.lines as Record<string, unknown>)) {
       const runs = count((l as MegaLearnLine | null)?.runs);
       const mvp = count((l as MegaLearnLine | null)?.mvp);
-      if (/^[a-z0-9-]{1,40}$/.test(id) && runs != null && mvp != null)
-        out.lines[id] = { runs, mvp: Math.min(mvp, runs) };
+      if (!/^[a-z0-9-]{1,40}$/.test(id) || runs == null || mvp == null) continue;
+      const line: MegaLearnLine = { runs, mvp: Math.min(mvp, runs) };
+      const timed = count((l as MegaLearnLine | null)?.timed);
+      const min = (l as MegaLearnLine | null)?.min;
+      if (timed != null && timed > 0 && timed <= runs && typeof min === 'number' && Number.isFinite(min) && min >= 0) {
+        line.timed = timed;
+        line.min = min;
+      }
+      out.lines[id] = line;
     }
   const p = o.pending as MegaLearn['pending'];
-  if (p && typeof p === 'object' && typeof p.stone === 'string' && count(p.mvp) != null && typeof p.visit === 'string')
+  if (
+    p &&
+    typeof p === 'object' &&
+    typeof p.stone === 'string' &&
+    count(p.mvp) != null &&
+    typeof p.visit === 'string'
+  ) {
     out.pending = { stone: p.stone, mvp: p.mvp, visit: p.visit };
+    if (typeof p.t === 'number' && Number.isFinite(p.t)) out.pending.t = p.t;
+  }
   return out;
 }
 
 /**
  * Settles the previous run at a new starter screen (`visit` differs from the one the run began on): runs +1, and
- * mvp +1 when the stone's MVP count rose or the stone is owned now. Without progress data nothing changes.
+ * mvp +1 when the stone's MVP count rose or the stone is owned now. With a start time (`t`) and `now` the run's
+ * minutes count too (D-072), unless it took longer than MEGA_MAX_RUN_MIN. Without progress data nothing changes.
  */
-export function settleMegaLearn(s: MegaLearn, progress: MegaProgress | null, visit: string): MegaLearn {
+export function settleMegaLearn(s: MegaLearn, progress: MegaProgress | null, visit: string, now?: number): MegaLearn {
   const p = s.pending;
   if (!p || p.visit === visit || !progress) return s;
-  const now = progress.stones.find((x) => x.id === p.stone);
-  if (!now) return { lines: s.lines, pending: null };
+  const st = progress.stones.find((x) => x.id === p.stone);
+  if (!st) return { lines: s.lines, pending: null };
   const old = s.lines[p.stone] ?? { runs: 0, mvp: 0 };
-  const won = now.mvp > p.mvp || now.owned;
-  return { lines: { ...s.lines, [p.stone]: { runs: old.runs + 1, mvp: old.mvp + (won ? 1 : 0) } }, pending: null };
+  const won = st.mvp > p.mvp || st.owned;
+  const line: MegaLearnLine = { ...old, runs: old.runs + 1, mvp: old.mvp + (won ? 1 : 0) };
+  const min = p.t != null && now != null ? (now - p.t) / 60_000 : null;
+  if (min != null && min > 0 && min <= MEGA_MAX_RUN_MIN) {
+    line.timed = (old.timed ?? 0) + 1;
+    line.min = Math.round(((old.min ?? 0) + min) * 100) / 100;
+  }
+  return { lines: { ...s.lines, [p.stone]: line }, pending: null };
 }
 
-/** Notes the run that starts now (null: the starter works toward no stone). */
-export function startMegaLearn(s: MegaLearn, stone: { id: string; mvp: number } | null, visit: string): MegaLearn {
-  return { lines: s.lines, pending: stone ? { stone: stone.id, mvp: stone.mvp, visit } : null };
+/** Notes the run that starts now (null: the starter works toward no stone); `now` is its start time (D-072). */
+export function startMegaLearn(
+  s: MegaLearn,
+  stone: { id: string; mvp: number } | null,
+  visit: string,
+  now?: number,
+): MegaLearn {
+  if (!stone) return { lines: s.lines, pending: null };
+  return { lines: s.lines, pending: { stone: stone.id, mvp: stone.mvp, visit, ...(now != null ? { t: now } : {}) } };
 }
 
 /** Estimated MVP-win rate of a line: the prior counts like MEGA_LEARN_K runs. */
@@ -69,4 +106,14 @@ export function megaRate(prior: number, line: MegaLearnLine | undefined): number
   const runs = line?.runs ?? 0;
   const mvp = line?.mvp ?? 0;
   return (mvp + MEGA_LEARN_K * prior) / (runs + MEGA_LEARN_K);
+}
+
+/** Estimated minutes per run of a line (D-072): the prior counts like MEGA_LEARN_K runs. */
+export function megaMinutes(line: MegaLearnLine | undefined): number {
+  return ((line?.min ?? 0) + MEGA_LEARN_K * MEGA_PRIOR_MIN) / ((line?.timed ?? 0) + MEGA_LEARN_K);
+}
+
+/** Estimated MVP wins per hour of a line (D-072). */
+export function megaPerHour(prior: number, line: MegaLearnLine | undefined): number {
+  return (megaRate(prior, line) * 60) / megaMinutes(line);
 }

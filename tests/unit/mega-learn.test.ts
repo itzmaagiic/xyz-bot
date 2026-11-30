@@ -180,3 +180,78 @@ describe('the mega goal weighs what its lines achieved (D-070)', () => {
     expect(pc[c.index]!.speciesId).toBe(246);
   });
 });
+
+import { afterEach } from 'vitest';
+import { FLAGS } from '../../src/core/flags';
+import { MEGA_MIN_PER_HOUR, MEGA_PRIOR_MIN, megaMinutes, megaPerHour } from '../../src/core/strategy/mega-learn';
+
+// Änderung 27 (D-072): stones per hour, not per run. chal26–chal31: a Magikarp run lasted 1.4 min on average (it
+// ends at the first gym), a Larvitar run 2.8, a Latios run 5.9. A line that fails fast costs little time.
+describe('mega learning: time per run (D-072)', () => {
+  const keep = FLAGS.megaPerHour;
+  afterEach(() => {
+    FLAGS.megaPerHour = keep;
+  });
+
+  it('settling adds the minutes since the start; a run over 30 min (bot paused) counts without time', () => {
+    let s = startMegaLearn(normalizeMegaLearn(null), { id: 'gyaradosite', mvp: 2 }, 'a:1', 0);
+    s = settleMegaLearn(s, progress({ gyaradosite: 2 }), 'a:2', 90_000);
+    expect(s.lines.gyaradosite).toEqual({ runs: 1, mvp: 0, timed: 1, min: 1.5 });
+    s = startMegaLearn(s, { id: 'gyaradosite', mvp: 2 }, 'a:2', 100_000);
+    s = settleMegaLearn(s, progress({ gyaradosite: 3 }), 'a:3', 100_000 + 31 * 60_000);
+    expect(s.lines.gyaradosite).toEqual({ runs: 2, mvp: 1, timed: 1, min: 1.5 });
+  });
+
+  it('a stored line without time data and junk time values stay valid', () => {
+    expect(normalizeMegaLearn({ lines: { a: { runs: 3, mvp: 1 } } }).lines.a).toEqual({ runs: 3, mvp: 1 });
+    expect(normalizeMegaLearn({ lines: { a: { runs: 3, mvp: 1, timed: 9, min: -2 } } }).lines.a).toEqual({
+      runs: 3,
+      mvp: 1,
+    });
+    expect(normalizeMegaLearn({ lines: { a: { runs: 3, mvp: 1, timed: 2, min: 5.5 } } }).lines.a).toEqual({
+      runs: 3,
+      mvp: 1,
+      timed: 2,
+      min: 5.5,
+    });
+  });
+
+  it('minutes per run: the prior without data, the measured mean with many runs', () => {
+    expect(megaMinutes(undefined)).toBe(MEGA_PRIOR_MIN);
+    expect(megaMinutes({ runs: 40, mvp: 0, timed: 40, min: 56 })).toBeLessThan(2);
+    expect(megaPerHour(0.2, undefined)).toBeCloseTo((0.2 * 60) / MEGA_PRIOR_MIN);
+    expect(MEGA_MIN_PER_HOUR).toBe(0.5);
+  });
+
+  const magikarp: SpeciesStats = {
+    bst: 200,
+    types: ['Water'],
+    stats: st(20, 10, 55, 80, 15, 20),
+    final: { id: 130, name: 'Gyarados', bst: 540, types: ['Water', 'Flying'], stats: st(95, 125, 79, 81, 60, 100) },
+  };
+  const pc4 = [card(486, { buff: 50 }), card(246, { shiny: true, buff: 13 }), card(129, { shiny: true, buff: 16 })];
+  const s4 = { ...stats, 129: magikarp };
+  const p4 = progress({ tyranitarite: 0, gyaradosite: 2 });
+  const go = (learned: Record<string, { runs: number; mvp: number; timed?: number; min?: number }>) =>
+    choosePcStarter(pc4, s4, null, null, { goal: 'auto', progress: p4, learned });
+
+  it('the faster line wins at the same evidence: Magikarp (1.4 min a run) before Larvitar (2.8 min)', () => {
+    const learned = {
+      tyranitarite: { runs: 12, mvp: 1, timed: 12, min: 34 },
+      gyaradosite: { runs: 12, mvp: 2, timed: 12, min: 17 },
+    };
+    const c = go(learned);
+    expect(pc4[c.index]!.speciesId).toBe(129);
+    expect(c.why).toMatch(/Garados 2\/10.*MVP in 2 of 12 runs, ~\d\.\d\/h/);
+    FLAGS.megaPerHour = false;
+    expect(pc4[go(learned).index]!.speciesId).toBe(246); // per run: Larvitar's 5 wins to go weigh more
+  });
+
+  it('a line that fails fast is not dropped after 12 runs (12 × 1.4 min, ~1 MVP win per hour still possible)', () => {
+    const c = go({ gyaradosite: { runs: 12, mvp: 0, timed: 12, min: 17 }, tyranitarite: { runs: 40, mvp: 0 } });
+    expect(pc4[c.index]!.speciesId).toBe(129);
+    expect(c.why).toMatch(/dropped Despotar/);
+    FLAGS.megaPerHour = false;
+    expect(go({ gyaradosite: { runs: 12, mvp: 0, timed: 12, min: 17 } }).why).toMatch(/dropped Garados/);
+  });
+});

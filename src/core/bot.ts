@@ -439,7 +439,7 @@ export class BotController {
         this.log.warn('PC stats unavailable', String(e));
       }
       // D-070: the previous run is settled against the progress read now, before the next starter is chosen
-      const settled = settleMegaLearn(this.megaLearn, st.pcMega ?? null, this.starterVisitKey());
+      const settled = settleMegaLearn(this.megaLearn, st.pcMega ?? null, this.starterVisitKey(), Date.now());
       if (settled !== this.megaLearn) {
         this.megaLearn = settled;
         await this.persist(MEGA_LEARN_KEY, settled);
@@ -654,11 +654,11 @@ export class BotController {
       // D-070: note the run this starter begins (its stone and the MVP count at the start)
       if (st.pcMega) {
         const stone = card ? megaStoneFor(card.speciesId, st.pcMega, this.view.settings.megaGoal) : null;
-        const next = startMegaLearn(
-          this.megaLearn,
-          stone ? { id: stone.id, mvp: stone.mvp } : null,
-          this.starterVisitKey(),
-        );
+        // D-072: the start time; a repeated click on the same screen keeps the first one
+        const visit = this.starterVisitKey();
+        const cur = this.megaLearn.pending;
+        const t = cur && cur.visit === visit && cur.stone === stone?.id && cur.t != null ? cur.t : Date.now();
+        const next = startMegaLearn(this.megaLearn, stone ? { id: stone.id, mvp: stone.mvp } : null, visit, t);
         if (JSON.stringify(next.pending) !== JSON.stringify(this.megaLearn.pending)) {
           this.megaLearn = next;
           await this.persist(MEGA_LEARN_KEY, next);
