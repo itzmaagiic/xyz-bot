@@ -154,6 +154,23 @@ describe('overlay: mega goal progress (R-262, D-063)', () => {
     emit();
     expect(root.getElementById('pk-megatokens')).toBeNull();
   });
+  // R-269: during the ladder the strongest carry plays, not the mega line – the overlay says why
+  it('badge ladder: level, attempt and why; resting; no row without a ladder', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.ladder = { level: 5, attempt: 2, resting: false };
+    emit();
+    expect(root.getElementById('pk-ladder')?.textContent).toBe(
+      'Stufe 5 von 7, Versuch 2 von 12. Stufe 7 bringt 2 Mega-Token, bis dahin spielt der stärkste Carry',
+    );
+    bot.view.ladder = { level: 6, attempt: 12, resting: true };
+    emit();
+    expect(root.getElementById('pk-ladder')?.textContent).toBe(
+      'ruht nach 12 Niederlagen auf Stufe 6. Der Bot farmt Stufe 1',
+    );
+    bot.view.ladder = null;
+    emit();
+    expect(root.getElementById('pk-ladder')).toBeNull();
+  });
   // D-076: where a token saves the bot the most time, from its own runs; only while tokens are free
   it('token tip: the stone and the time the bot would need, only with free tokens', () => {
     const { bot, root, emit } = mounted();

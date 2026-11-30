@@ -69,6 +69,8 @@ export interface BotView {
   megaTokens: number | null;
   /** D-076: the stone where one token saves the bot the most farming time (own runs), null without enough data */
   megaTokenTip: { name: string; mvp: number; hours: number } | null;
+  /** R-269: where the badge ladder stands (display level 1–8, the attempt in progress), null without a ladder */
+  ladder: { level: number; attempt: number; resting: boolean } | null;
 }
 
 const STATS_KEY = 'pkbot.stats';
@@ -122,6 +124,7 @@ export class BotController {
     mega: null,
     megaTokens: null,
     megaTokenTip: null,
+    ladder: null,
   };
 
   constructor(
@@ -474,6 +477,20 @@ export class BotController {
       }
       st.badgeLadder = this.ladder;
       if (st.pcMega) this.showTokens(st.pcMega);
+      // R-269: the overlay shows the ladder (the strongest carry plays, not the mega line)
+      const cfg = this.view.settings;
+      const l =
+        cfg.chalKind === 'arena'
+          ? ladderLevel(readGymPicks(this.doc), cfg.megaGoal, st.pcMega, this.ladder)
+          : { level: null, why: '' };
+      this.view.ladder =
+        l.next != null
+          ? {
+              level: l.next + 1,
+              attempt: l.level == null ? (l.attempts ?? 0) : (l.attempts ?? 0) + 1,
+              resting: l.level == null,
+            }
+          : null;
     }
     if (this.bridge && st.screen.kind === 'starter' && this.doc.querySelector('#starter-choices .dex-card')) {
       try {

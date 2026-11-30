@@ -83,6 +83,18 @@ describe('badge ladder (D-073)', () => {
     expect(ladderLevel(picks, 'auto', open, { level: 2, attempts: 3 }).why).toMatch(/attempt 4/);
   });
 
+  it('tells the overlay where the ladder stands: level, attempt, resting (R-269)', () => {
+    const picks = readGymPicks(loadFixture('chal-level'));
+    expect(ladderLevel(picks, 'auto', open, { level: 2, attempts: 3 })).toMatchObject({ next: 2, attempts: 3 });
+    expect(ladderLevel(picks, 'auto', open, null)).toMatchObject({ next: 2, attempts: 0 });
+    expect(ladderLevel(picks, 'auto', open, { level: 2, attempts: LADDER_MAX_ATTEMPTS })).toMatchObject({
+      level: null,
+      next: 2,
+      attempts: LADDER_MAX_ATTEMPTS,
+    });
+    expect(ladderLevel(picks, 'off', open, null).next).toBeUndefined();
+  });
+
   it('counts attempts per level', () => {
     expect(noteLadderStart(null, 2)).toEqual({ level: 2, attempts: 1 });
     expect(noteLadderStart({ level: 2, attempts: 1 }, 2)).toEqual({ level: 2, attempts: 2 });
@@ -223,6 +235,7 @@ describe('bot → badge ladder attempts (D-073)', () => {
     await b.tick();
     expect(b.view.lastDecision).toMatch(/badge ladder: level 3/);
     expect(store.get('pkbot.badgeLadder')).toBeUndefined(); // decided, not started
+    expect(b.view.ladder).toEqual({ level: 3, attempt: 1, resting: false }); // R-269: the overlay row
     click.mockImplementation(async (el: Element) => (el.remove(), true));
     level();
     await b.tick(); // the play click is repeated and works

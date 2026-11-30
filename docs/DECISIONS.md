@@ -781,6 +781,7 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Die Tests prüfen jetzt, dass keine Bilanz zwischen Seeds durchsickert (mit Mutationstest geprüft), dass nur die Kette zählt, die den Run beendet, und den Fehlerfall.
   - Geprüft: `pickRunMVP` wertet alle `contrib`-Einträge aus, auch freigelassene Mitglieder, wie die Simulation.
   - Offen, weil selten: Mit `FLAGS.jointOrder` (nur in A/B-Builds) kann die Routen-Reihenfolge die Führung der Linie (D-075) überstimmen.
+- Nachtrag nach `chal34` (2026-11-30, A/B mit D-075, je zwei Instanzen à 120 min): Mit Lenkung 7 von 8 Siegen mit MVP der Ziel-Linie (etwa 1,75 pro Instanz-Stunde), ohne 2 von 5 (etwa 0,5 pro Stunde). Ohne Lenkung lag der Anteil über `chal32` bis `chal34` bei 14 von 32 Siegen. Die Siegquote sank nicht (8 von 58 gegen 5 von 60). Die Schalter bleiben an. Details in STRATEGY.md, Änderung 29.
 
 **D-075 – Mega-Linie führt auf der Karte** (2026-11-30, Änderung 29, ergänzt D-074)
 - Anlass: Die Spielstände beim Liga-Eintritt (`league-states` aus `chal29` bis `chal32`, `state.runStats.contrib`) zeigen, wo der MVP verloren geht. Larvitar lag in 36 Liga-Eintritten nur 16-mal im Schaden vorn, im Schnitt mit 36 % des Run-Schadens. Lag die Linie hinten, fehlten meist 50 bis 97 Prozentpunkte. Oft hatte ein gefangenes Letarking oder Muntier 94 bis 98 % des Schadens und Despotar 1 %. Karpador/Garados lag in 21 von 28 Eintritten vorn, Kaumalat/Knakrack in 68 von 75. So große Lücken kann die Liga allein (D-074) nicht schließen. Grund: Auf der Karte führt immer das stärkste Mitglied (D-049), und der Führende macht den Schaden.
@@ -796,6 +797,7 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Die Linie bekommt mehr Treffer ab. Fällt sie, kämpft der Nächste weiter. Sie bleibt dann besiegt bis zum nächsten Pokémon-Center, die Level bekommt sie als Teilnehmer trotzdem.
   - Die Siegquote kann etwas sinken. Für die Steine zählt aber nur „gewonnen und MVP“.
   - Die Messung `chal34` vergleicht D-074 und D-075 zusammen mit dem Stand davor.
+- Nachtrag nach `chal34`: Beim Liga-Eintritt lag die Ziel-Linie mit Führung in 19 von 21 Fällen im Schaden vorn, ohne in 9 von 18 (Karpador/Garados im Mittel 91 % gegen 52 % des Run-Schadens). Live-Begründung etwa „mega lead: Larvitar leads for the MVP (91 % of the strongest, D-075)“.
 - Prüfung: `tests/unit/mvp-steer.test.ts` („mega lead on the map (D-075)“: echte Basiswerte, Schwellen, KP, Engine mit und ohne Linie, Schalter; Bot reicht die Linie an die Engine).
 
 **D-076 – Token-Tipp im Overlay** (2026-11-30, [eigene Idee], ergänzt D-073)
@@ -807,3 +809,9 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Der Bot setzt die Token weiter nie ein, der Knopf ist gesperrt (D-073).
 - Abwägung: Steine von Linien, die der Bot nicht farmt (nicht im PC), kennt der Tipp nicht. Ob ein Token dort mehr nützt, entscheidet der Spieler. Der Tipp nennt nur die eingesparte Farm-Zeit.
 - Prüfung: `tests/unit/mega-learn.test.ts` („token tip (D-076)“), `tests/unit/bot-mega-learn.test.ts` (Tipp nach dem Abrechnen, kein Tipp ohne Daten), `tests/unit/overlay.test.ts` („token tip“), E2E „mega goal and token rows fit the screen“ (Zeile passt auf alle Viewports).
+
+**D-077 – Overlay zeigt die Orden-Leiter** (2026-11-30, [eigene Idee], ergänzt D-073, Hinweis aus dem Review)
+- Anlass: Während der Leiter spielt der stärkste Carry, nicht die Mega-Linie. Wer auf Steine wartet, sieht nur Regigigas und hält das für einen Fehler. Die Begründung steht nur kurz in „Zuletzt“.
+- Entscheidung: Eine Zeile „Orden-Leiter“ im Overlay, etwa „Stufe 5 von 7, Versuch 2 von 12. Stufe 7 bringt 2 Mega-Token, bis dahin spielt der stärkste Carry“. Ruht die Leiter, steht dort „ruht nach 12 Niederlagen auf Stufe 6. Der Bot farmt Stufe 1“. Ohne Leiter (Stufe 7 verdient, kein Mega-Ziel, fest gewählte Stufe) gibt es keine Zeile. Gelesen wird am Stufen-Bildschirm.
+- Zurückgestellt: ein Knopf, der eine ruhende Leiter neu startet. Nach `chal33` (Stufen 3 bis 7 mit dem stärksten Carry in 5 bzw. 9 Runs) ist ein Ruhen nach 12 Niederlagen unwahrscheinlich.
+- Prüfung: `tests/unit/ladder.test.ts` (Stand der Leiter, Zeile im Bot), `tests/unit/overlay.test.ts` („badge ladder“), E2E „mega goal and token rows fit the screen“ (4 Viewports).

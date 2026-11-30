@@ -254,6 +254,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal33b` | Orden-Leiter (D-073), danach Stufe 1, Testspielstand nach Knakrackit (120 min) | 5 / 23 |
 | `chal33c` | Steine pro Stunde (D-072), ohne Leiter (120 min) | 3 / 19 |
 | `chal33d` | Steine pro Stunde (D-072), ohne Leiter (120 min) | 8 / 27 |
+| `chal34a` | MVP-Lenkung an (D-074, D-075), Leiter aus (120 min) | 6 / 26 |
+| `chal34b` | MVP-Lenkung an (D-074, D-075), Leiter aus (120 min) | 2 / 32 |
+| `chal34c` | MVP-Lenkung aus, Leiter aus (120 min) | 3 / 27 |
+| `chal34d` | MVP-Lenkung aus, Leiter aus (120 min) | 2 / 33 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -677,3 +681,10 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Beim Liga-Eintritt (`league-states`, `chal29` bis `chal32`) lag Larvitar nur in 16 von 36 Fällen im Schaden vorn, im Schnitt mit 36 % des Run-Schadens. Oft hatte ein gefangenes Letarking 94 bis 98 %, Despotar 1 %. Karpador/Garados lag in 21 von 28 vorn, Kaumalat in 68 von 75. Die Lücke entsteht also auf der Route, wo immer das stärkste Mitglied führte.
 - Darum führt auf der Karte die Linie, sobald sie mindestens die Hälfte des stärksten Mitglieds erreicht und 40 % KP hat (D-075). Despotar führt so gegen Letarking, Karpador nie.
 - Messung `chal34` (A/B, Leiter aus): beide Teile an gegen beide aus. Gemessen werden MVP-Siege der Ziel-Linie je Sieg und je Stunde.
+- Ergebnis `chal34` (2026-11-30, vier Instanzen je 120 min, Testspielstand nach Knakrackit, Leiter aus):
+  - Mit Lenkung (`chal34a`, `chal34b`): 8 Siege in 58 Runs, davon 7 mit MVP der Ziel-Linie (Karpador/Garados 6, Larvitar 1). Das sind etwa 1,75 MVP-Siege pro Instanz-Stunde.
+  - Ohne Lenkung (`chal34c`, `chal34d`): 5 Siege in 60 Runs, davon 2 mit MVP der Ziel-Linie (Larvitar 2). Die übrigen 3 MVPs waren Glumanda, Letarking und Rayquaza. Das sind etwa 0,5 pro Stunde.
+  - Zusammen mit den Messungen ohne Lenkung davor (`chal32`, `chal33c`/`d`) liegt der MVP-Anteil je Sieg ohne Lenkung bei 14 von 32 (44 %), mit Lenkung bei 7 von 8. Die Siegquote sank nicht (14 % gegen 8 %), das Anti-Ziel trat also nicht ein.
+  - Beim Liga-Eintritt (`league-states`) lag die Ziel-Linie mit Lenkung in 19 von 21 Fällen im Schaden vorn, ohne in 9 von 18. Mittlerer Anteil am Run-Schaden: Karpador/Garados 91 % gegen 52 %, Larvitar 51 % gegen 40 %. Die Führung auf der Karte (D-075) schließt also die Lücke, die vorher ein Letarking oder Legendäres aufriss.
+  - Live in den Begründungen: „boss sim: 18 % → 43 % with order …, mega MVP 18 % → 43 % (D-074)“ und „mega lead: Larvitar leads for the MVP (91 % of the strongest, D-075)“.
+  - Die Zahlen sind klein, die Richtung ist aber eindeutig, und beide Schalter bleiben an.

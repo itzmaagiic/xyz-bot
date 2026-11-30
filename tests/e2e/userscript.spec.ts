@@ -29,6 +29,7 @@ test.describe('Userscript (GM shim)', () => {
       app.bot.view.mega = { name: 'Despotar', mvp: 2, tier: 5 };
       app.bot.view.megaTokens = 1;
       app.bot.view.megaTokenTip = { name: 'Despotar', mvp: 5, hours: 3.7 }; // D-076
+      app.bot.view.ladder = { level: 5, attempt: 2, resting: false }; // R-269
       app.bot.emit();
     });
     const row = page.locator('#pk-megatokens');
@@ -45,6 +46,11 @@ test.describe('Userscript (GM shim)', () => {
     const tb = (await tip.boundingBox())!;
     expect(tb.x).toBeGreaterThanOrEqual(0);
     expect(tb.x + tb.width).toBeLessThanOrEqual(vw);
+    const ladder = page.locator('#pk-ladder');
+    await expect(ladder).toContainText('Stufe 5 von 7, Versuch 2 von 12');
+    const lb = (await ladder.boundingBox())!;
+    expect(lb.x).toBeGreaterThanOrEqual(0);
+    expect(lb.x + lb.width).toBeLessThanOrEqual(vw);
     await page.screenshot({ path: `artifacts/screenshots/overlay/mega-tokens--${info.project.name}.png` });
   });
 

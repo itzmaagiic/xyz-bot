@@ -9,6 +9,7 @@ import { buildSettingsForm } from './settings-form';
 import { toast } from './toast';
 import { downloadText } from './download';
 import { exportFileName } from '../core/log/run-log';
+import { LADDER_MAX_ATTEMPTS, LADDER_TARGET } from '../core/strategy/ladder';
 import { noteRejection } from '../core/log/note';
 import { isErrorKind, type PauseKind } from '../core/pause-reason';
 
@@ -268,6 +269,20 @@ export class Overlay {
         this.h('span', {}, 'Mega-Ziel'),
         this.h('span', { id: 'pk-mega' }, `${v.mega.name} ${v.mega.mvp}/${v.mega.tier}`),
       );
+    // R-269: during the badge ladder the strongest carry plays, not the mega line – say why
+    if (v.ladder) {
+      const l = v.ladder;
+      kv.append(
+        this.h('span', {}, 'Orden-Leiter'),
+        this.h(
+          'span',
+          { id: 'pk-ladder' },
+          l.resting
+            ? `ruht nach ${LADDER_MAX_ATTEMPTS} Niederlagen auf Stufe ${l.level}. Der Bot farmt Stufe 1`
+            : `Stufe ${l.level} von ${LADDER_TARGET + 1}, Versuch ${l.attempt} von ${LADDER_MAX_ATTEMPTS}. Stufe ${LADDER_TARGET + 1} bringt 2 Mega-Token, bis dahin spielt der stärkste Carry`,
+        ),
+      );
+    }
     // D-073: unused mega tokens wait in the save – the player sets them, the bot never does
     if (v.megaTokens)
       kv.append(

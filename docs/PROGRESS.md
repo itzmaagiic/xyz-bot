@@ -9,7 +9,8 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf der Änderungen 12–24 unter „Erledigt“ und in STRATEGY.md.
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-070, R-262 bis R-264):** Carry aus einer Linie, deren Stein fehlt. „Automatisch“ spielt dafür Stufe 1 (D-067), auch gegen Steven und Lance (D-068). Stufe 1 mit Mega-Ziel: 36 von 69 Siegen, je Instanz-Stunde etwa 2 bis 4 MVP für die Ziel-Linie.
   - **Orden-Leiter (D-073, R-266 ✅):** Der stärkste Hebel für die Steine: In `chal33` holten beide Leiter-Instanzen Stufe 7 und damit 2 Mega-Token (10 MVP-Siege) in 35 bzw. 54 Minuten. Stufe 1 bringt nur etwa 0,8 MVP-Siege pro Instanz-Stunde.
-  - **Änderung 29 (D-074, R-267):** MVP-Lenkung in der Liga. `chal32` hatte 16 Siege, aber nur 7 mit MVP der Ziel-Linie. Vor jedem Liga-Kampf zählt die Simulation jetzt den Schaden wie das Spiel und wählt die Reihenfolge nach „gewonnen und MVP der Linie“ (D-074). Auf der Karte führt die Linie, sobald sie stark genug ist (D-075). Beim Liga-Eintritt hatte ein gefangenes Letarking oft 94 bis 98 % des Schadens. Umgesetzt und getestet, Messung `chal34` (beide an gegen beide aus) läuft seit 16:23 UTC bis etwa 18:25 UTC.
+  - **Generalprobe `chal35` (läuft bis etwa 20:30 UTC):** vier Instanzen mit dem Spielstand vom 25.11. und allen Standards, so wie beim Nutzer: Leiter, dann Stufe 1 mit Mega-Ziel, MVP-Lenkung. Gemessen werden Token (jetzt direkt ausgelesen), MVP-Siege pro Stunde, der Token-Tipp und die Leiter-Zeile live.
+  - **Orden-Leiter im Overlay (D-077, R-269):** Zeile „Stufe 5 von 7, Versuch 2 von 12 …“, damit klar ist, warum während der Leiter nicht die Mega-Linie spielt. E2E auf 4 Viewports bestanden, UI-Review folgt.
   - **Token-Tipp (D-076, R-268):** Bei freien Token nennt das Overlay den Stein, bei dem ein Token dem Bot die meiste Farm-Zeit spart. Umgesetzt mit Unit-Tests, E2E-Lauf und UI-Review folgen nach `chal34` (CPU).
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
@@ -130,6 +131,10 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-11-30 · MVP-Lenkung, Änderung 29 (D-074, D-075, R-267 ✅), Messung `chal34` (A/B, 4 × 120 min, Leiter aus):
+  - Mit Lenkung 7 von 8 Siegen mit MVP der Ziel-Linie (etwa 1,75 pro Instanz-Stunde), ohne 2 von 5 (etwa 0,5). Ohne Lenkung lag der Anteil über `chal32` bis `chal34` bei 14 von 32. Die Siegquote sank nicht (8 von 58 gegen 5 von 60).
+  - Beim Liga-Eintritt lag die Linie mit Führung auf der Karte in 19 von 21 Fällen im Schaden vorn, ohne in 9 von 18.
+  - Dazu der Token-Tipp (D-076, R-268): E2E auf 4 Viewports bestanden.
 - 2026-11-30 · Mega-Token und Steine pro Stunde, Änderungen 27 und 28, Messung `chal33` (4 × 120 min, Testspielstand nach Knakrackit):
   - **Änderung 28 (D-073, R-266 ✅):** Orden-Leiter. `chal33a`: Stufen 3 bis 7 in fünf gewonnenen Runs hintereinander (35 min), `chal33b`: Stufe 7 im fünften Versuch (54 min). Danach spielten beide Stufe 1. Das Spiel markiert die Stufe und zahlt die 2 Token in derselben Funktion. Zusammen 20 MVP-Siege in knapp anderthalb Instanz-Stunden, einmalig. Am Ende zeigt das Overlay beider Läufe „Mega-Token: 2 frei“. Der Actor sperrt jetzt zusätzlich den Knopf, der einen Token ausgibt.
   - **Änderung 27 (D-072, R-265 ✅):** Die Schätzung pro Stunde läuft live („~1.1/h“ in den Begründungen). Ohne Leiter 11 von 46 Siegen und 5 MVP-Siege für Ziel-Linien in vier Instanz-Stunden (`chal32`: knapp 0,9 pro Stunde), kein belegter Unterschied.

@@ -53,14 +53,15 @@ export function noteLadderStart(s: LadderState | null, level: number): LadderSta
 
 /**
  * The level to climb now, or null (farm level 1): only for an open mega goal with the bracelet, while the
- * mega-token level is not earned yet, and until LADDER_MAX_ATTEMPTS runs on one level failed.
+ * mega-token level is not earned yet, and until LADDER_MAX_ATTEMPTS runs on one level failed. `next` and `attempts`
+ * tell the overlay where the ladder stands (R-269), also while it rests.
  */
 export function ladderLevel(
   picks: readonly GymPick[],
   goal: string,
   progress: MegaProgress | null | undefined,
   s: LadderState | null | undefined,
-): { level: number | null; why: string } {
+): { level: number | null; why: string; next?: number; attempts?: number } {
   if (!FLAGS.badgeLadder || !megaFarmsLevelOne(goal, progress ?? null)) return { level: null, why: '' };
   const target = picks.find((p) => p.level === LADDER_TARGET);
   if (!target || target.earned) return { level: null, why: '' };
@@ -73,9 +74,13 @@ export function ladderLevel(
     return {
       level: null,
       why: `badge ladder paused: level ${next.level + 1} lost ${attempts} times (D-073)`,
+      next: next.level,
+      attempts,
     };
   return {
     level: next.level,
+    next: next.level,
+    attempts,
     why: `badge ladder: level ${next.level + 1} with the strongest carry, ${
       next.level === LADDER_TARGET
         ? 'its first clear pays 2 mega tokens'
