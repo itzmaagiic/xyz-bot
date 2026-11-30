@@ -53,8 +53,14 @@ describe('challenge screens (real snapshots)', () => {
 
   // D-067 (Änderung 22): an MVP counts on every badge level; chal28 won 15 of 25 on level 1 and 9 of 29 on level 3,
   // Gible was MVP 7 times against 2. So "auto" plays level 1 while the mega goal has a stone to work for.
-  it('badge level auto with an open mega goal: level 1 (D-067)', () => {
+  it('badge level auto with an open mega goal: level 1 (D-067; the badge ladder D-073 is done or off)', () => {
     const doc = loadFixture('chal-level');
+    // D-073: all levels up to the mega tokens earned → the ladder is done, level 1 is farmed
+    doc.querySelectorAll('.gym-pick').forEach((e) => {
+      const lv = Number(e.getAttribute('data-level'));
+      e.classList.toggle('is-earned', lv <= 6);
+      e.classList.toggle('is-locked', false);
+    });
     const p = {
       bracelet: true,
       oras: false,

@@ -67,10 +67,12 @@ Das Userscript nutzt nur die GM-Funktionen, die alle drei Manager gemeinsam habe
   Chrome-Optionsseite gibt man stattdessen die Dex-Nr. ein. Relikte wählt der Bot per Kampfsimulation.
 - **Mega-Ziel:** Ein Mega-Stein gehört dir, wenn seine Pokémon-Linie oft genug MVP eines gewonnenen Challenge-Runs war.
   Unter „Mega-Ziel“ wählst du einen Stein oder „Automatisch“ (der am schnellsten erreichbare). Der Bot nimmt dann einen
-  Starter aus dieser Linie, auch gegen einen ungünstigen Champion. Steht die Orden-Stufe auf „Automatisch“, spielt er
-  dafür Stufe 1: Ein MVP zählt auf jeder Stufe gleich, dort gewinnt er am häufigsten (D-067). Willst du lieber die
-  Belohnungen höherer Stufen (zum Beispiel 2 Mega-Token auf Stufe 7), stell die Orden-Stufe fest ein. „Aus“ spielt wie
-  früher den stärksten Starter und die Vorauswahl des Spiels.
+  Starter aus dieser Linie, auch gegen einen ungünstigen Champion. Steht die Orden-Stufe auf „Automatisch“, holt er
+  zuerst mit dem stärksten Starter die noch fehlenden Orden bis Stufe 7. Der erste Sieg auf Stufe 7 bringt 2 Mega-Token,
+  je 5 MVP-Siege für einen Stein deiner Wahl (D-073). Danach spielt er Stufe 1: Ein MVP zählt auf jeder Stufe gleich, dort
+  gewinnt er am häufigsten (D-067). Die Token löst du selbst im Spiel ein, der Bot setzt sie nie ein. Scheitert er
+  12-mal auf derselben Stufe, lässt er die Leiter ruhen. Eine fest eingestellte Orden-Stufe gilt immer. „Aus“ spielt
+  wie früher den stärksten Starter und die Vorauswahl des Spiels.
 - **Tastenkürzel auf der Spielseite:** `Alt+Shift+P` Start/Pause · `Alt+Shift+S` Schritt · `Alt+Shift+O` Overlay ein/aus.
 - **Spieleinstellungen** (z. B. Kämpfe automatisch überspringen) ändert der Bot **nur nach deiner zweistufigen Bestätigung**
   im Overlay („Einschalten …“ → „Ja, ändern“).

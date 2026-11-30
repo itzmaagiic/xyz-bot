@@ -8,7 +8,8 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf der Änderungen 12–24 unter „Erledigt“ und in STRATEGY.md.
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-070, R-262 bis R-264):** Carry aus einer Linie, deren Stein fehlt. „Automatisch“ spielt dafür Stufe 1 (D-067), auch gegen Steven und Lance (D-068). Stufe 1 mit Mega-Ziel: 36 von 69 Siegen, je Instanz-Stunde etwa 2 bis 4 MVP für die Ziel-Linie.
-  - **Änderungen 26 und 27 (D-071, D-072, R-265):** Untergrenze des Mega-Lernens 5 % statt 10 %. Dazu Rangwert in Steinen pro Stunde: Der Bot misst die Minuten pro Run je Stein, Karpador-Runs dauern 1,4 min, Larvitar 2,8. Messung `chal32` (D-071) läuft, danach `chal33` (D-072), je vier Instanzen 120 min mit Testspielstand nach Knakrackit.
+  - **Änderungen 26 und 27 (D-071, D-072, R-265):** Untergrenze des Mega-Lernens 5 % statt 10 %. Dazu Rangwert in Steinen pro Stunde: Der Bot misst die Minuten pro Run je Stein, Karpador-Runs dauern 1,4 min, Larvitar 2,8. Messung `chal32` (D-071, vier Instanzen 120 min, Testspielstand nach Knakrackit) läuft.
+  - **Änderung 28 (D-073, R-266):** Orden-Leiter: „Automatisch“ holt mit dem stärksten Carry zuerst die fehlenden Orden bis Stufe 7 (2 Mega-Token = 10 MVP-Siege), dann farmt er Stufe 1. Messung `chal33`: zwei Instanzen Leiter, zwei Instanzen D-072.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 

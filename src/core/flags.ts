@@ -52,6 +52,12 @@ const DEFAULT_FLAGS = {
    * little. Off: per run as in D-070/D-071.
    */
   megaPerHour: true,
+  /**
+   * D-073 (Änderung 28): badge level "auto" with an open mega goal first climbs the levels not earned yet, up to
+   * level 7 (2 mega tokens = 10 MVP wins), with the strongest carry; after 12 failed runs on one level it farms
+   * level 1 again. Off: level 1 at once (D-067).
+   */
+  badgeLadder: true,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {

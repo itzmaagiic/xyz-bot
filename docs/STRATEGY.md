@@ -642,3 +642,9 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Pro Stunde: Karpador etwa 2,8 MVP-Siege (3 in 36 Runs), Larvitar etwa 0,8 (2 in 51), Latios etwa 1 (1 in 10). Pro Run sah Larvitar besser aus, weil sein Stein nur 5 statt 8 Siege braucht.
 - Der Bot misst jetzt die Minuten pro Run je Stein und teilt den Rangwert dadurch. Die Untergrenze gilt pro Stunde (0,5 MVP-Siege), so fliegt eine Linie mit kurzen Runs nicht nach 10 schnellen Niederlagen heraus. Schalter `FLAGS.megaPerHour`.
 - Messung `chal33` (wie `chal32`: vier Instanzen je 120 min, Testspielstand mit fertigem Knakrackit).
+
+### Änderung 28: Orden-Leiter bis Stufe 7 für die Mega-Token (2026-11-30, D-073, R-266)
+- Der erste Sieg jeder Orden-Stufe zahlt einmal eine Belohnung. Stufe 7 bringt 2 Mega-Token, je 5 MVP-Siege für einen Stein nach Wahl. Das sind 10 MVP-Siege auf einmal, mit Mega-Linien nach dem ersten Stein 3 bis 10 Stunden Arbeit.
+- „Automatisch“ klettert deshalb zuerst mit dem stärksten Carry (auf Stufe 3 71 % Siege, `chal23` bis `chal25`) bis Stufe 7 und farmt dann Stufe 1. Nach 12 Fehlversuchen auf einer Stufe ruht die Leiter.
+- Im Spielstand vom 25.11. sind Stufe 1 und 2 verdient, es fehlen 3 bis 7. Außerdem liegt dort 1 Mega-Token ungenutzt. Der reicht allein für Despotarit (Stufe 5, 0 von 5).
+- Offen: die Siegquote auf Stufe 4 bis 7. Messung `chal33` (zwei Instanzen).

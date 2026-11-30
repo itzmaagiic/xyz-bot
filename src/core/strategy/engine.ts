@@ -37,6 +37,7 @@ import { normalizeItemId } from './choices';
 import { FLAGS } from '../flags';
 import { releaseIndex } from '../bridge/release';
 import { chooseSwapSim } from './swap-sim';
+import { isLadderRun, ladderLevel, readGymPicks } from './ladder';
 
 export interface EngineMemory {
   /** signature on which a team reorder was already attempted (avoid loops) */
@@ -187,7 +188,9 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
       const picks = Array.from(doc.querySelectorAll('#weekly-select .gym-pick'));
       // D-067: "auto" with a missing mega stone plays level 1 – an MVP counts on every level
       const farm = s.chalLevel == null && s.chalKind === 'arena' && megaFarmsLevelOne(s.megaGoal, state.pcMega);
-      const level = s.chalLevel ?? (farm ? 0 : null);
+      // D-073: before that, the levels not earned yet up to the 2 mega tokens of level 7
+      const ladder = farm ? ladderLevel(readGymPicks(doc), s.megaGoal, state.pcMega, state.badgeLadder) : null;
+      const level = s.chalLevel ?? (farm ? (ladder?.level ?? 0) : null);
       if (level != null && picks.length) {
         const p = picks.find((e) => e.getAttribute('data-level') === String(level));
         if (!p) return { kind: 'pause', why: `badge level ${level} not found`, cause: 'config' };
@@ -197,13 +200,20 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
           return {
             kind: 'click',
             selector: `#weekly-select .gym-pick[data-level="${level}"]`,
-            why: farm
-              ? 'select badge level 1 for the mega goal (an MVP counts on every level, level 1 wins most, D-067)'
-              : `select badge level ${level + 1}`,
+            why:
+              ladder?.level != null
+                ? `select ${ladder.why}`
+                : farm
+                  ? `select badge level 1 for the mega goal (an MVP counts on every level, level 1 wins most, D-067)${ladder?.why ? `; ${ladder.why}` : ''}`
+                  : `select badge level ${level + 1}`,
           };
       }
       if (shown(doc, '#weekly-select .gym-play'))
-        return { kind: 'click', selector: '#weekly-select .gym-play', why: 'play' };
+        return {
+          kind: 'click',
+          selector: '#weekly-select .gym-play',
+          why: ladder?.level != null ? `play – ${ladder.why}` : 'play',
+        };
       return {
         kind: 'pause',
         why: 'challenge setup screen without a play button (not automated yet)',
@@ -213,8 +223,11 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
     case 'starter': {
       if (doc.querySelector('#starter-choices .dex-card')) {
         const cards = readPcCards(doc);
+        // D-073: a ladder run (level above 1 under "auto") is played by the strongest carry, not the mega line
+        const badge = run?.challenge?.badge ?? null;
+        const climb = isLadderRun(s.chalLevel, s.chalKind, badge, s.megaGoal, state.pcMega);
         const c = choosePcStarter(cards, state.pcStats ?? {}, s.chalStarter ?? s.preferredStarter, state.pcLeague, {
-          goal: s.megaGoal,
+          goal: climb ? 'off' : s.megaGoal,
           progress: state.pcMega ?? null,
           learned: state.pcMegaLearn ?? null,
         });
@@ -223,7 +236,7 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
           kind: 'click',
           selector: '#starter-choices .dex-card',
           index: c.index,
-          why: c.why,
+          why: climb ? `${c.why}; badge ladder level ${(badge ?? 0) + 1}: the strongest carry (D-073)` : c.why,
           trace: trace(c.options, `starter:${c.index}`),
         };
       }

@@ -202,6 +202,8 @@ export interface GameState {
   pcMega?: import('./strategy/challenge').MegaProgress | null;
   /** own runs per mega stone (D-070, pkbot.megaLearn) */
   pcMegaLearn?: Record<string, import('./strategy/mega-learn').MegaLearnLine> | null;
+  /** D-073: the bot's attempts on the badge ladder (pkbot.badgeLadder) */
+  badgeLadder?: import('./strategy/ladder').LadderState | null;
   /** simulated value of each catch option (index -1 = skip) */
   catchSim?:
     | {

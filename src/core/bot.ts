@@ -14,6 +14,7 @@ import { enumeratePaths, evaluatePath, routeContext } from './strategy/sim-route
 import { FLAGS } from './flags';
 import { isPokeMart, megaStatusFor, megaStoneFor, readPcCards } from './strategy/challenge';
 import { normalizeMegaLearn, settleMegaLearn, startMegaLearn, type MegaLearn } from './strategy/mega-learn';
+import { ladderLevel, noteLadderStart, normalizeLadder, readGymPicks, type LadderState } from './strategy/ladder';
 import type { Decision, GameState } from './types';
 import type { Platform } from '../platform/types';
 import { type NotedError, noteError, noteRejection, onEveryNote, onNotedError, recentErrors } from './log/note';
@@ -61,6 +62,8 @@ export interface BotView {
 const STATS_KEY = 'pkbot.stats';
 /** own runs per mega stone (D-070) – the bot's key, never the game's */
 const MEGA_LEARN_KEY = 'pkbot.megaLearn';
+/** attempts on the badge ladder (D-073) – the bot's key, never the game's */
+const LADDER_KEY = 'pkbot.badgeLadder';
 const SPEED_SETTINGS: WritableSetting[] = ['autoSkipBattles', 'autoSkipAllBattles', 'autoSkipEvolve'];
 const VERIFY_TIMEOUT = 4000;
 const MAX_ATTEMPTS = 3;
@@ -78,6 +81,8 @@ export class BotController {
   private mem: EngineMemory = newMemory();
   /** D-070: mega learning store, this page session's id and the starter-screen visit counter */
   private megaLearn: MegaLearn = normalizeMegaLearn(null);
+  /** D-073: attempts on the next badge level to earn */
+  private ladder: LadderState | null = null;
   private readonly session = Math.random().toString(36).slice(2, 8);
   private starterVisit = 0;
   private lastScreenKind = '';
@@ -144,6 +149,7 @@ export class BotController {
     const st = await this.platform.storage.get<BotStats>(STATS_KEY);
     if (st && typeof st === 'object') this.view.stats = { ...this.view.stats, ...st };
     this.megaLearn = normalizeMegaLearn(await this.platform.storage.get(MEGA_LEARN_KEY));
+    this.ladder = normalizeLadder(await this.platform.storage.get(LADDER_KEY));
     this.platform.storage.onChange?.(SETTINGS_KEY, (v) => {
       this.view.settings = normalizeSettings(v);
       this.emit();
@@ -427,6 +433,7 @@ export class BotController {
         if (e instanceof PausedDuringSim) return;
         this.log.warn('mega progress unavailable', String(e));
       }
+      st.badgeLadder = this.ladder;
     }
     if (this.bridge && st.screen.kind === 'starter' && this.doc.querySelector('#starter-choices .dex-card')) {
       try {
@@ -647,6 +654,16 @@ export class BotController {
     if (!live()) return paused; // a pause during a long simulation: no "last" action (R-011)
     const d = decide(st, this.doc, this.view.settings, this.mem);
     this.trackRun(st, d);
+    // D-073: a run started on a ladder level counts as an attempt there
+    if (st.screen.kind === 'challenge-level' && d.kind === 'click' && d.selector === '#weekly-select .gym-play') {
+      const cfg = this.view.settings;
+      const farm = cfg.chalLevel == null && cfg.chalKind === 'arena';
+      const l = farm ? ladderLevel(readGymPicks(this.doc), cfg.megaGoal, st.pcMega, this.ladder).level : null;
+      if (l != null) {
+        this.ladder = noteLadderStart(this.ladder, l);
+        await this.persist(LADDER_KEY, this.ladder);
+      }
+    }
     if (st.screen.kind === 'starter' && d.kind === 'click' && d.selector === '#starter-choices .dex-card') {
       // R-262: the overlay shows the stone this carry works toward
       const card = readPcCards(this.doc)[d.index ?? 0];
