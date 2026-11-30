@@ -709,3 +709,15 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Prüfung: `tests/unit/sim-levels.test.ts`, `tests/unit/sim-route.test.ts`. Live: A/B `chal30` nach dem Ende von `chal29`.
 - Nachtrag nach `chal30` (2026-11-30, je zwei Instanzen 60 min, Stufe 1, Mega-Ziel): mit der Korrektur 9 von 26 Siegen, 6 MVP für die Kaumalat-Linie, 6 frühe Niederlagen unter Lv 30; ohne 8 von 27, 8 MVP, 6 frühe Niederlagen. Kein messbarer Unterschied. Die Korrektur bleibt an, weil sie das Spiel richtig abbildet.
 
+**D-070 – Das Mega-Ziel lernt aus den eigenen Runs** (2026-11-30, Änderung 25)
+- Anlass: Nach Knakrackit wählte das automatische Mega-Ziel Larvitar (Despotarit, Stufe 5) und gegen Steven Karpador (Garados, Stufe 10). Über `chal28` bis `chal30` gewann Larvitar 2 von 18 Runs und war dabei nie MVP. Karpador gewann 0 von 7 und starb meist vor Lv 15. Die Carry-Formel bewertet die Endform. Ob eine Linie den Weg dorthin übersteht, sieht sie nur grob (Frühphase, D-052).
+- Das Spiel führt keine Bilanz pro Starter, nur MVP-Zähler pro Art (`getChallengeStats().mvpCounts`). Der Bot zählt deshalb selbst.
+- Entscheidung:
+  - Pro Stein zählt der Bot die Runs, die seine Linie als Carry begann, und wie viele davon einen MVP-Sieg brachten. Gespeichert unter dem eigenen Schlüssel `pkbot.megaLearn` (nie im Spielstand, R-145).
+  - Ablauf: Beim Klick auf den Starter merkt sich der Bot Stein und MVP-Stand. Beim nächsten Starter-Bildschirm vergleicht er mit dem dann gelesenen Stand und rechnet den Run ab: MVP-Zahl gestiegen oder Stein jetzt im Besitz heißt Erfolg. Jeder Starter-Bildschirm rechnet höchstens einen Run ab.
+  - Auswahl: Die geschätzte MVP-Quote ist (MVP-Siege + 4 · Vorwert) ÷ (Runs + 4). Der Vorwert ist (Carry-Stärke ÷ bester Carry)², also die bisherige Annahme, die wie 4 Runs zählt. Der Rangwert einer Linie wird mit Schätzung ÷ Vorwert gewichtet. Ohne eigene Runs bleibt alles wie bisher.
+  - Liegt die Schätzung einer Linie mit eigenen Runs unter 10 % (`MEGA_MIN_RATE`), fällt sie aus dem automatischen Ziel. Bei Larvitar mit Vorwert 0,27 geschieht das nach 7 Runs ohne MVP-Sieg. Der Grund nennt das, etwa „dropped Despotar (MVP in 0 of 18 runs)“. Bleibt keine Linie, spielt der Bot den stärksten Carry, gewinnt also wieder öfter.
+  - Ein vom Nutzer gewählter Stein gilt immer, egal wie die Bilanz aussieht.
+- Abwägung: Spielt der Nutzer zwischendurch selbst und holt einen MVP-Sieg, zählt das für den zuletzt vom Bot begonnenen Run mit. Das ist selten und verfälscht nur leicht.
+- Prüfung: `tests/unit/mega-learn.test.ts` (Speicher, Abrechnung, Quote, Auswahl), `tests/unit/bot-mega-learn.test.ts` (Verdrahtung im Bot). Live: Messung `chal31`.
+

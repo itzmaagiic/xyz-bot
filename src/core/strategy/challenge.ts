@@ -2,6 +2,7 @@
 import { TYPES, effectiveness } from '../data/typechart';
 import { FLAGS } from '../flags';
 import { MEGA_STONE_NAME } from '../data/mega';
+import { MEGA_MIN_RATE, megaRate, type MegaLearnLine } from './mega-learn';
 import type { DecisionOption, Mon, RunState } from '../types';
 import { noteError } from '../log/note';
 
@@ -126,6 +127,8 @@ export interface MegaProgress {
 export interface MegaGoalInput {
   goal: string;
   progress: MegaProgress | null;
+  /** own runs per stone (D-070): how often its line started and how often that brought an MVP win */
+  learned?: Record<string, MegaLearnLine> | null;
 }
 
 /**
@@ -170,26 +173,44 @@ function megaTarget(
   let best = -1;
   let bestV = -1;
   let bestStone: MegaProgress['stones'][0] | null = null;
+  const dropped: string[] = [];
+  const name = (id: string) => MEGA_STONE_NAME[id] ?? id;
+  const record = (id: string) => {
+    const l = mega.learned?.[id];
+    return l && l.runs > 0 ? `MVP in ${l.mvp} of ${l.runs} run${l.runs === 1 ? '' : 's'}` : '';
+  };
   cards.forEach((c, i) => {
     const st = pool
       .filter((x) => x.line.includes(c.speciesId))
       .sort((a, b) => megaLeft(a, p.weekend) - megaLeft(b, p.weekend))[0];
     if (!st) return;
     const rel = value(i) / top;
-    if (!want.length && strength(i) / topStrength < MEGA_MIN_CARRY) return;
-    const v = want.length ? rel : (rel * rel) / megaLeft(st, p.weekend);
+    const relS = strength(i) / topStrength;
+    if (!want.length && relS < MEGA_MIN_CARRY) return;
+    // D-070: the prior (strength²) weighed with the line's own runs; a line that keeps failing drops out
+    const prior = Math.min(1, relS) ** 2;
+    const l = mega.learned?.[st.id];
+    const rate = megaRate(prior, l);
+    if (!want.length && l && l.runs > 0 && rate < MEGA_MIN_RATE) {
+      dropped.push(`${name(st.id)} (${record(st.id)})`);
+      return;
+    }
+    const v = want.length ? rel : (rel * rel * (prior > 0 ? rate / prior : 1)) / megaLeft(st, p.weekend);
     if (v > bestV) {
       bestV = v;
       best = i;
       bestStone = st;
     }
   });
-  if (best < 0 || !bestStone) return { index: -1, why: '; mega goal: no viable carry for a missing stone in the PC' };
+  const drop = dropped.length ? `; dropped ${dropped.join(', ')}` : '';
+  if (best < 0 || !bestStone)
+    return { index: -1, why: `; mega goal: no viable carry for a missing stone in the PC${drop}` };
   const s0 = bestStone as MegaProgress['stones'][0];
   const left = megaLeft(s0, p.weekend);
+  const rec = record(s0.id);
   return {
     index: best,
-    why: `; mega goal ${MEGA_STONE_NAME[s0.id] ?? s0.id} ${s0.mvp}/${s0.tier}, ${left} win${left === 1 ? '' : 's'} as MVP to go`,
+    why: `; mega goal ${name(s0.id)} ${s0.mvp}/${s0.tier}, ${left} win${left === 1 ? '' : 's'} as MVP to go${rec ? ` (${rec})` : ''}${drop}`,
   };
 }
 
@@ -203,13 +224,22 @@ export function megaStatusFor(
   progress: MegaProgress | null,
   goal: string,
 ): { name: string; mvp: number; tier: number } | null {
+  const s = megaStoneFor(speciesId, progress, goal);
+  return s ? { name: MEGA_STONE_NAME[s.id] ?? s.id, mvp: s.mvp, tier: s.tier } : null;
+}
+
+/** The stone itself (id, MVP count) behind megaStatusFor – the run the mega learning notes (D-070). */
+export function megaStoneFor(
+  speciesId: number,
+  progress: MegaProgress | null,
+  goal: string,
+): MegaProgress['stones'][0] | null {
   if (!progress?.bracelet || goal === 'off') return null;
   const open = progress.stones.filter((x) => !x.owned && (!x.oras || progress.oras) && x.line.includes(speciesId));
   const want = goal !== 'auto' ? open.filter((x) => x.id === goal) : [];
-  const s = (want.length ? want : open).sort(
-    (a, b) => megaLeft(a, progress.weekend) - megaLeft(b, progress.weekend),
-  )[0];
-  return s ? { name: MEGA_STONE_NAME[s.id] ?? s.id, mvp: s.mvp, tier: s.tier } : null;
+  return (
+    (want.length ? want : open).sort((a, b) => megaLeft(a, progress.weekend) - megaLeft(b, progress.weekend))[0] ?? null
+  );
 }
 
 export function choosePcStarter(

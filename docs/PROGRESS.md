@@ -6,15 +6,11 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 
 ## In Arbeit
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
-  - **Stand der Spielstärke** (STRATEGY.md „Challenge-Modus“): Arena Stufe 3, Carry-Bauweise. `chal23` bis `chal25`: **78 von 110 (71 %)**, `chal25` allein 29 von 36. Alle Niederlagen fallen beim Champion. Änderungen 12–18 mit Messungen unter „Erledigt“.
-  - **Änderung 19 (D-061), gemessen:** Jedes Mitglied gibt dem ganzen Team seinen Typ-Bonus (Kalos mit Unlicht-Mitglied: 10 von 10). Bei Fang-Gleichstand entscheidet jetzt die Reichweite in der Liga. `chal24`: mit 13 von 18, ohne 11 von 19, aber die Regel griff nur 2-mal, also Zufall. Seit D-060 zusammen 49 von 74 (66 %); Kanto 9 von 14, Kalos 9 von 12.
-  - **Änderung 20 (D-063, R-262), Vorgabe des Nutzers:** Mega-Steine. Ein Stein kommt über MVP-Siege seiner Linie, der Carry ist der MVP. Einstellung „Mega-Ziel“ (Standard automatisch). `chal26`: Kaumalat für Knakrackit, 22 von 48 Siegen, 11 MVP-Gutschriften in vier Instanz-Stunden, danach automatisch das nächste Ziel. Offen: Fortschritt im Overlay, frühe Niederlagen schwacher Carrys.
-  - **Änderung 21 (D-064):** „?“-Knoten sind in Challenges zu etwa 75 % Kämpfe, die Simulation rechnete mit 42 %. Behoben. `chal27`: 22 von 43, frühe Niederlagen mit Kaumalat 8 von 22 statt 14 von 30.
-  - **Änderung 22 (D-067, R-263):** Ein MVP zählt auf jeder Orden-Stufe. `chal28`: Stufe 1 gewann 15 von 25 mit 7 MVP für die Ziel-Linie, Stufe 3 9 von 29 mit 2. „Automatisch“ spielt deshalb Stufe 1, solange ein Stein fehlt.
-  - **Änderung 23 (D-068):** Die Mega-Linie spielt auch gegen Steven und Lance. `chal29`: 8 MVP mit, 5 ohne, Kaumalat gewann Hoenn 2 von 3. Offen: Larvitar als nächstes Ziel gewann nur 1 von 8.
-  - **Änderung 24 (D-069):** Im Spiel bringt ein wilder Kampf +1 Level, die Simulation rechnete mit +2. Behoben, `chal30` neutral (9 von 26 gegen 8 von 27), bleibt an.
-  - **iPhone (D-065, D-066):** Die Content-Variante startete beim Nutzer nicht. Die Seiten-Variante `pokelike-bot.page.user.js` läuft dort, vom Nutzer bestätigt am 2026-11-30, README angepasst. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
-  - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054). Verlauf aller Änderungen: „Erledigt“ und STRATEGY.md.
+  - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf der Änderungen 12–24 unter „Erledigt“ und in STRATEGY.md.
+  - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-070, R-262 bis R-264):** Carry aus einer Linie, deren Stein fehlt. „Automatisch“ spielt dafür Stufe 1 (D-067), auch gegen Steven und Lance (D-068). Stufe 1 mit Mega-Ziel: 36 von 69 Siegen, je Instanz-Stunde etwa 2 bis 4 MVP für die Ziel-Linie.
+  - **Änderung 25 (D-070, R-264):** Das Mega-Ziel zählt pro Stein Runs und MVP-Siege und lässt Linien fallen, die kaum MVP-Siege bringen (Larvitar 2 von 18, Karpador 0 von 7). Messung `chal31` folgt.
+  - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
+  - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 
 ## Nächster Schritt
 1. **Phase 3 (Kern und Baseline-Run), weitere Inkremente in dieser Reihenfolge:**
@@ -132,6 +128,14 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-11-30 · Mega-Ziel und Simulation, Änderungen 19–24, Messungen `chal24`–`chal30`:
+  - **Änderung 19 (D-061):** Bei Fang-Gleichstand entscheidet die Reichweite in der Liga. `chal24`: mit 13 von 18, ohne 11 von 19, die Regel griff nur 2-mal. Seit D-060 zusammen 49 von 74 (66 %), Kanto 9 von 14, Kalos 9 von 12.
+  - **Änderung 20 (D-063, R-262):** Mega-Ziel. `chal26`: Kaumalat für Knakrackit, 22 von 48 Siegen, 11 MVP-Gutschriften in vier Instanz-Stunden, danach automatisch das nächste Ziel. Fortschritt im Overlay.
+  - **Änderung 21 (D-064):** „?“-Knoten sind in Challenges zu etwa 75 % Kämpfe, die Simulation rechnete mit 42 %. `chal27`: 22 von 43, frühe Niederlagen mit Kaumalat 8 von 22 statt 14 von 30.
+  - **Änderung 22 (D-067, R-263):** Ein MVP zählt auf jeder Orden-Stufe. `chal28`: Stufe 1 15 von 25 mit 7 MVP für die Ziel-Linie, Stufe 3 9 von 29 mit 2. „Automatisch“ spielt Stufe 1, solange ein Stein fehlt. Live belegt in `chal29`.
+  - **Änderung 23 (D-068):** Die Mega-Linie spielt auch gegen Steven und Lance. `chal29`: 8 MVP mit, 5 ohne, Kaumalat gewann Hoenn 2 von 3.
+  - **Änderung 24 (D-069):** Im Spiel bringt ein wilder Kampf +1 Level, die Simulation rechnete mit +2. `chal30` neutral (9 von 26 gegen 8 von 27), bleibt an, weil richtig.
+  - **iPhone (D-065, D-066):** Die Content-Variante startete beim Nutzer nicht, die Seiten-Variante läuft (bestätigt 2026-11-30), README angepasst.
 - 2026-11-29 · Spielstärke Challenge, Änderungen 17 und 18 (D-059, D-060), Messungen `chal21`–`chal23`:
   - **Auswertung von 89 Runs** (STRATEGY.md „Was die Liga entscheidet“): Hoenn gewinnt nur 6 von 19. Das Team-Level beim Betreten der Liga trennt am deutlichsten: unter Lv 90 gewinnt der Bot 29 %, ab Lv 95 70 %. Das Level hängt an der Zahl der Kämpfe unterwegs.
   - **Änderung 17 (D-059), abgeschlossen:** A/B-Test, wie viel ein Level in der Routenwahl zählt. `chal21`: Gewicht 5 ließ die Move-Tutoren aus (Carry mit Stärke 85 statt 150). Seitdem zählt ein Tutor für den Carry 40 Punkte statt 5. `chal22`: Mit 2,5 und mit 5 je 11 von 18. Gewicht 5 bringt 5,5 Level mehr, aber keine Siege. Das Gewicht bleibt 2,5. Der Live-Test bricht lange Kämpfe mit sinkenden KP nicht mehr ab.

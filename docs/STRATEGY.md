@@ -622,3 +622,8 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Ergebnis `chal30` (je zwei Instanzen 60 min, Stufe 1): mit 9 von 26 Siegen, 6 MVP, 6 frühe Niederlagen; ohne 8 von 27, 8 MVP, 6 frühe Niederlagen. Neutral, die Korrektur bleibt an.
 - Auffällig in `chal30`: Nach Knakrackit wählte das Mega-Ziel Larvitar (Despotarit) und, gegen Steven, Karpador (Garados). Larvitar steht über `chal28` bis `chal30` bei 2 von 18 Siegen und war dabei nie MVP, Karpador bei 0 von 7, meist tot vor Lv 15. Siehe Änderung 25.
 
+### Änderung 25: Das Mega-Ziel lernt aus den eigenen Runs (2026-11-30, D-070, R-264)
+- Die Carry-Formel bewertet die Endform. Larvitar und Karpador sehen dort brauchbar aus, sterben aber auf dem Weg. Das Spiel führt keine Bilanz pro Starter, also zählt der Bot selbst: pro Stein Runs als Carry und MVP-Siege daraus.
+- Geschätzte MVP-Quote = (MVP-Siege + 4 · Vorwert) ÷ (Runs + 4), Vorwert = (Stärke ÷ bester Carry)². Unter 10 % fällt eine Linie aus dem automatischen Ziel, bei Larvitar nach 7 Runs ohne MVP-Sieg. Eine Linie, die oft gewinnt, steigt dafür im Rang.
+- Im Spielstand des Nutzers lernt der Bot so, welche Linien bei ihm wirklich tragen. Das hängt auch von Vitaminen und Shinys ab, die die Formel nur grob kennt.
+

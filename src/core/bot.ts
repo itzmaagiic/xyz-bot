@@ -12,7 +12,8 @@ import { StateReader } from './state/reader';
 import { decide, newMemory, type EngineMemory } from './strategy/engine';
 import { enumeratePaths, evaluatePath, routeContext } from './strategy/sim-route';
 import { FLAGS } from './flags';
-import { isPokeMart, megaStatusFor, readPcCards } from './strategy/challenge';
+import { isPokeMart, megaStatusFor, megaStoneFor, readPcCards } from './strategy/challenge';
+import { normalizeMegaLearn, settleMegaLearn, startMegaLearn, type MegaLearn } from './strategy/mega-learn';
 import type { Decision, GameState } from './types';
 import type { Platform } from '../platform/types';
 import { type NotedError, noteError, noteRejection, onEveryNote, onNotedError, recentErrors } from './log/note';
@@ -58,6 +59,8 @@ export interface BotView {
 }
 
 const STATS_KEY = 'pkbot.stats';
+/** own runs per mega stone (D-070) – the bot's key, never the game's */
+const MEGA_LEARN_KEY = 'pkbot.megaLearn';
 const SPEED_SETTINGS: WritableSetting[] = ['autoSkipBattles', 'autoSkipAllBattles', 'autoSkipEvolve'];
 const VERIFY_TIMEOUT = 4000;
 const MAX_ATTEMPTS = 3;
@@ -73,6 +76,11 @@ export class BotController {
   private reader: StateReader;
   private actor: Actor;
   private mem: EngineMemory = newMemory();
+  /** D-070: mega learning store, this page session's id and the starter-screen visit counter */
+  private megaLearn: MegaLearn = normalizeMegaLearn(null);
+  private readonly session = Math.random().toString(36).slice(2, 8);
+  private starterVisit = 0;
+  private lastScreenKind = '';
   private loopRunning = false;
   private listeners = new Set<(v: BotView) => void>();
   private failKey: string | null = null;
@@ -135,6 +143,7 @@ export class BotController {
     this.view.settings = normalizeSettings(await this.platform.storage.get(SETTINGS_KEY));
     const st = await this.platform.storage.get<BotStats>(STATS_KEY);
     if (st && typeof st === 'object') this.view.stats = { ...this.view.stats, ...st };
+    this.megaLearn = normalizeMegaLearn(await this.platform.storage.get(MEGA_LEARN_KEY));
     this.platform.storage.onChange?.(SETTINGS_KEY, (v) => {
       this.view.settings = normalizeSettings(v);
       this.emit();
@@ -390,6 +399,11 @@ export class BotController {
   private swapKey: string | null = null;
   private swapCache: GameState['swapSim'] = null;
 
+  /** this page session's current starter-screen visit (D-070: a run is settled once, at the next visit) */
+  private starterVisitKey(): string {
+    return `${this.session}:${this.starterVisit}`;
+  }
+
   /** Adds simulation data (game's own battle engine, sampled enemies) for map and boss-prep decisions. */
   private async attachSim(st: GameState, live: () => boolean = () => true): Promise<void> {
     const run = st.run;
@@ -424,6 +438,13 @@ export class BotController {
         if (e instanceof PausedDuringSim) return;
         this.log.warn('PC stats unavailable', String(e));
       }
+      // D-070: the previous run is settled against the progress read now, before the next starter is chosen
+      const settled = settleMegaLearn(this.megaLearn, st.pcMega ?? null, this.starterVisitKey());
+      if (settled !== this.megaLearn) {
+        this.megaLearn = settled;
+        await this.persist(MEGA_LEARN_KEY, settled);
+      }
+      st.pcMegaLearn = this.megaLearn.lines;
     }
     if (!this.bridge || !run || (run.mode !== 'story' && run.mode !== 'challenge')) return;
     const teamSig = run.team.map((m) => `${m.speciesId}:${m.level}:${m.currentHp}`).join(',');
@@ -600,6 +621,8 @@ export class BotController {
     const paused: Decision = { kind: 'wait', ms: 0, why: 'paused' };
     let st = await this.refresh();
     if (!live()) return paused;
+    if (st.screen.kind === 'starter' && this.lastScreenKind !== 'starter') this.starterVisit++;
+    this.lastScreenKind = st.screen.kind;
     this.rec(() => this.runs.observe(st));
     // R-095 watchdog (D-037): the signature includes battle progress, so only a real standstill trips it
     if (this.view.status === 'running') {
@@ -628,6 +651,19 @@ export class BotController {
       // R-262: the overlay shows the stone this carry works toward
       const card = readPcCards(this.doc)[d.index ?? 0];
       this.view.mega = card ? megaStatusFor(card.speciesId, st.pcMega ?? null, this.view.settings.megaGoal) : null;
+      // D-070: note the run this starter begins (its stone and the MVP count at the start)
+      if (st.pcMega) {
+        const stone = card ? megaStoneFor(card.speciesId, st.pcMega, this.view.settings.megaGoal) : null;
+        const next = startMegaLearn(
+          this.megaLearn,
+          stone ? { id: stone.id, mvp: stone.mvp } : null,
+          this.starterVisitKey(),
+        );
+        if (JSON.stringify(next.pending) !== JSON.stringify(this.megaLearn.pending)) {
+          this.megaLearn = next;
+          await this.persist(MEGA_LEARN_KEY, next);
+        }
+      }
     }
     this.view.lastDecision = `${d.kind}: ${d.why}`;
     this.emit();

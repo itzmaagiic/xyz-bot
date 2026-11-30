@@ -200,6 +200,8 @@ export interface GameState {
   pcLeague?: { name: string; champion: string; type: string | null } | null;
   /** mega stone progress for the mega goal (D-063) */
   pcMega?: import('./strategy/challenge').MegaProgress | null;
+  /** own runs per mega stone (D-070, pkbot.megaLearn) */
+  pcMegaLearn?: Record<string, import('./strategy/mega-learn').MegaLearnLine> | null;
   /** simulated value of each catch option (index -1 = skip) */
   catchSim?:
     | {
