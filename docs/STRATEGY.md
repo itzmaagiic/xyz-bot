@@ -234,6 +234,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal28b` | A/B: **Stufe 1**, Mega-Ziel (60 min) | 7 / 12 |
 | `chal28c` | A/B: Stufe 3, Mega-Ziel (60 min) | 4 / 13 |
 | `chal28d` | A/B: Stufe 3, Mega-Ziel (60 min) | 5 / 16 |
+| `chal29a` | A/B: Mega-Linie gegen jeden Champion, Stufe 1 automatisch (60 min) | 4 / 14 |
+| `chal29b` | A/B: Mega-Linie gegen jeden Champion, Stufe 1 automatisch (60 min) | 6 / 10 |
+| `chal29c` | A/B: ohne, Stufe 1 automatisch (60 min) | **8 / 10** |
+| `chal29d` | A/B: ohne, Stufe 1 automatisch (60 min) | 3 / 10 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -587,6 +591,15 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Für das Mega-Ziel bringt ein sicherer Reshiram-Sieg nichts, ein verlorener Kaumalat-Run auch nicht. Jede Siegchance der Ziel-Linie ist mehr wert. Ein Run bis zum Champion dauert genauso lange wie ein Sieg.
 - Neu: Die Mindeststärke gilt für die reine Carry-Stärke. Das Typ-Duell ordnet nur noch die Mega-Linien untereinander (Schalter `megaAnyLeague`).
 - A/B `chal29` auf Stufe 1 (über „Automatisch“, also zugleich der Live-Beleg für Änderung 22): a und b mit dem Schalter, c und d ohne.
+- Ergebnis `chal29` (je zwei Instanzen 60 min, Stufe 1 automatisch gewählt):
+
+  | Schalter | Siege | MVP Kaumalat-Linie | Hoenn | Johto |
+  |---|---|---|---|---|
+  | an | 10 von 24 | **8** | Kaumalat 2 von 3 | Kaumalat 0 von 2 |
+  | aus | 11 von 20 | 5 | Reshiram 2 von 3 | Regigigas 1 von 3 |
+
+- In drei Instanzen war Knakrackit vor Ende frei (6 von 10 im Spielstand, also höchstens 4 Gutschriften). Danach wählte der Bot Larvitar für Despotarit. Larvitar gewann über `chal28` und `chal29` nur 1 von 8 Runs und war dabei nicht MVP. Das ist der nächste Hebel: Die Formel (Carry-Wert ÷ bester Carry)² überschätzt Larvitar.
+- Stufe 1 über `chal28` und `chal29` zusammen: 36 von 69 Siegen (52 %).
 
 ### Änderung 24: Level nach einem Sieg wie im Spiel (2026-11-30, D-069)
 - Fund aus `chal28a`: Larvitar ging allein zur ersten Arena. Vorhergesagt waren Lv 21 und 96 % gegen Erika, tatsächlich kam Larvitar mit Lv 14 an und verlor. Den einzigen Fang-Knoten hatte die Route ausgelassen.

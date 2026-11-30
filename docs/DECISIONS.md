@@ -699,6 +699,7 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Entscheidung: Die Mindeststärke gilt für die reine Carry-Stärke ohne Typ-Duell. Das Typ-Duell ordnet nur noch die Mega-Linien untereinander. Der Grund nennt das Duell, etwa „vs Champion Steven (Steel): Dragon ×0.5“. Schalter `FLAGS.megaAnyLeague`, Standard an.
 - Abwägung: Die Siegquote in Hoenn und Johto sinkt, solange ein Stein fehlt. Der Nutzer nimmt das ausdrücklich hin („Hauptsache er gewinnt ab und zu“).
 - Prüfung: `tests/unit/mega-goal.test.ts` (Hoenn: Kaumalat statt Reshiram; Schalter aus: wie vorher; zu schwache Linien bleiben draußen). Live: A/B `chal29` auf Stufe 1, Schalter an gegen aus.
+- Nachtrag nach `chal29` (2026-11-30, je zwei Instanzen 60 min, Stufe 1): Mit der Regel 10 von 24 Siegen und 8 MVP-Gutschriften für die Kaumalat-Linie, ohne 11 von 20 und 5. In zwei Instanzen war Knakrackit vor Ende frei (je 4 Gutschriften, mehr ging nicht), die Zahl ist also nach oben gedeckelt. Hoenn: Kaumalat gewann 2 von 3, Reshiram ohne die Regel ebenfalls 2 von 3. Johto: Kaumalat 0 von 2, Regigigas 1 von 3. Die Regel bleibt an.
 
 **D-069 – Level nach einem Sieg wie im Spiel** (2026-11-30, Änderung 24)
 - Anlass: Larvitar ging in `chal28a` allein zur ersten Arena. Die Simulation sagte vor dem ersten Knoten Lv 21 und 96 % gegen Erika voraus, tatsächlich kam Larvitar mit Lv 14 an und verlor. Den einzigen Fang-Knoten hatte die Route ausgelassen.
