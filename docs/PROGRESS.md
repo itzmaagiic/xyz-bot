@@ -10,8 +10,8 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-070, R-262 bis R-264):** Carry aus einer Linie, deren Stein fehlt. „Automatisch“ spielt dafür Stufe 1 (D-067), auch gegen Steven und Lance (D-068). Stufe 1 mit Mega-Ziel: 36 von 69 Siegen, je Instanz-Stunde etwa 2 bis 4 MVP für die Ziel-Linie.
   - **Orden-Leiter (D-073, R-266 ✅):** Der stärkste Hebel für die Steine: In `chal33` holten beide Leiter-Instanzen Stufe 7 und damit 2 Mega-Token (10 MVP-Siege) in 35 bzw. 54 Minuten. Stufe 1 bringt nur etwa 0,8 MVP-Siege pro Instanz-Stunde.
   - **Generalprobe `chal35` (läuft bis etwa 20:30 UTC):** vier Instanzen mit dem Spielstand vom 25.11. und allen Standards, so wie beim Nutzer: Leiter, dann Stufe 1 mit Mega-Ziel, MVP-Lenkung. Gemessen werden Token (jetzt direkt ausgelesen), MVP-Siege pro Stunde, der Token-Tipp und die Leiter-Zeile live.
-  - **Orden-Leiter im Overlay (D-077, R-269):** Zeile „Stufe 5 von 7, Versuch 2 von 12 …“, damit klar ist, warum während der Leiter nicht die Mega-Linie spielt. E2E auf 4 Viewports bestanden, UI-Review folgt.
-  - **Token-Tipp (D-076, R-268):** Bei freien Token nennt das Overlay den Stein, bei dem ein Token dem Bot die meiste Farm-Zeit spart. Umgesetzt mit Unit-Tests, E2E-Lauf und UI-Review folgen nach `chal34` (CPU).
+  - **Orden-Leiter im Overlay (D-077, R-269):** Zeile „Stufe 5, Ziel 7 (2 Mega-Token) / Versuch 2/12, Mega-Linie wartet“, damit klar ist, warum während der Leiter nicht die Mega-Linie spielt. UI-Review gemacht, Funde behoben (kürzere Texte, 14 px auf dem iPhone, Farbfehler), E2E auf 4 Viewports bestanden.
+  - **Token-Tipp (D-076, R-268):** Bei freien Token nennt das Overlay den Stein, bei dem ein Token dem Bot die meiste Farm-Zeit spart („Tipp: auf Despotar, spart etwa 4 h Farmen“). UI-Review und E2E erledigt, Live-Beleg in `chal35`.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 

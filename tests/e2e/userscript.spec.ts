@@ -28,30 +28,43 @@ test.describe('Userscript (GM shim)', () => {
       const app = await (window as any).__pkbotApp;
       app.bot.view.mega = { name: 'Despotar', mvp: 2, tier: 5 };
       app.bot.view.megaTokens = 1;
-      app.bot.view.megaTokenTip = { name: 'Despotar', mvp: 5, hours: 3.7 }; // D-076
+      // D-076: the longest real variant – 3 MVP wins left (5 − 2), a slow line
+      app.bot.view.megaTokenTip = { name: 'Despotar', mvp: 3, hours: 60 };
       app.bot.view.ladder = { level: 5, attempt: 2, resting: false }; // R-269
       app.bot.emit();
     });
-    const row = page.locator('#pk-megatokens');
-    await expect(row).toHaveText('1 frei, im Spiel einlösen (je 5 MVP-Siege)');
-    await expect(page.locator('#pk-mega')).toHaveText('Despotar 2/5');
-    const tip = page.locator('#pk-megatip');
-    await expect(tip).toHaveText('Despotar: Der Bot bräuchte dort etwa 4 h für 5 MVP-Siege');
-    await row.scrollIntoViewIfNeeded();
-    const box = (await row.boundingBox())!;
+    const plain = (t: string | null) => (t ?? '').replace(/\u00a0/g, ' ').replace(/\u2011/g, '-');
     const vw = page.viewportSize()!.width;
-    expect(box.x).toBeGreaterThanOrEqual(0);
-    expect(box.x + box.width).toBeLessThanOrEqual(vw);
-    await tip.scrollIntoViewIfNeeded();
-    const tb = (await tip.boundingBox())!;
-    expect(tb.x).toBeGreaterThanOrEqual(0);
-    expect(tb.x + tb.width).toBeLessThanOrEqual(vw);
-    const ladder = page.locator('#pk-ladder');
-    await expect(ladder).toContainText('Stufe 5 von 7, Versuch 2 von 12');
-    const lb = (await ladder.boundingBox())!;
-    expect(lb.x).toBeGreaterThanOrEqual(0);
-    expect(lb.x + lb.width).toBeLessThanOrEqual(vw);
+    const fits = async (sel: string) => {
+      const el = page.locator(sel);
+      await el.scrollIntoViewIfNeeded();
+      const b = (await el.boundingBox())!;
+      expect(b.x).toBeGreaterThanOrEqual(0);
+      expect(b.x + b.width).toBeLessThanOrEqual(vw);
+    };
+    await expect(page.locator('#pk-mega')).toHaveText('Despotar 2/5');
+    expect(plain(await page.locator('#pk-megatokens .ln').first().textContent())).toBe(
+      '1 frei (je 5 MVP-Siege), im Spiel einlösen',
+    );
+    expect(plain(await page.locator('#pk-megatip').textContent())).toBe('Tipp: auf Despotar, spart über 50 h Farmen');
+    expect(plain(await page.locator('#pk-ladder').textContent())).toContain('Stufe 5, Ziel 7 (2 Mega-Token)');
+    for (const sel of ['#pk-megatokens', '#pk-megatip', '#pk-ladder']) await fits(sel);
+    // both lines of a value have the value colour, not the label colour of the left column
+    const colors = await page
+      .locator('#pk-ladder .ln, #pk-mega')
+      .evaluateAll((els) => els.map((e) => getComputedStyle(e).color));
+    expect(new Set(colors).size).toBe(1);
     await page.screenshot({ path: `artifacts/screenshots/overlay/mega-tokens--${info.project.name}.png` });
+    // the resting ladder (R-269)
+    await page.evaluate(async () => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const app = await (window as any).__pkbotApp;
+      app.bot.view.ladder = { level: 6, attempt: 12, resting: true };
+      app.bot.emit();
+    });
+    expect(plain(await page.locator('#pk-ladder').textContent())).toContain('Ruht nach 12 Niederlagen auf Stufe 6');
+    await fits('#pk-ladder');
+    await page.screenshot({ path: `artifacts/screenshots/overlay/mega-ladder-resting--${info.project.name}.png` });
   });
 
   // D-063/R-262: the mega goal select fits the settings panel on every viewport (no horizontal overflow)

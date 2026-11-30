@@ -131,6 +131,15 @@ describe('overlay (D-040)', () => {
   });
 });
 
+/** the text of a row: its fixed lines joined by '|', protected spaces and hyphens as plain ones */
+const plain = (el: Element | null | undefined) =>
+  el
+    ? (el.children.length ? Array.from(el.children).map((c) => c.textContent) : [el.textContent])
+        .join('|')
+        .replace(/\u00a0/g, ' ')
+        .replace(/\u2011/g, '-')
+    : null;
+
 describe('overlay: mega goal progress (R-262, D-063)', () => {
   it('shows the stone the carry works toward with its MVP count', () => {
     const { bot, root, emit } = mounted();
@@ -149,47 +158,51 @@ describe('overlay: mega goal progress (R-262, D-063)', () => {
     const { bot, root, emit } = mounted();
     bot.view.megaTokens = 1;
     emit();
-    expect(root.getElementById('pk-megatokens')?.textContent).toBe('1 frei, im Spiel einlösen (je 5 MVP-Siege)');
+    const row = () => root.getElementById('pk-megatokens');
+    expect(plain(row())).toBe('1 frei (je 5 MVP-Siege), im Spiel einlösen');
+    expect(row()?.textContent).toContain('5\u00a0MVP\u2011Siege'); // number and word stay together
+    expect(root.getElementById('pk-megatip')).toBeNull();
     bot.view.megaTokens = 0;
     emit();
-    expect(root.getElementById('pk-megatokens')).toBeNull();
+    expect(row()).toBeNull();
   });
-  // R-269: during the ladder the strongest carry plays, not the mega line – the overlay says why
-  it('badge ladder: level, attempt and why; resting; no row without a ladder', () => {
-    const { bot, root, emit } = mounted();
-    bot.view.ladder = { level: 5, attempt: 2, resting: false };
-    emit();
-    expect(root.getElementById('pk-ladder')?.textContent).toBe(
-      'Stufe 5 von 7, Versuch 2 von 12. Stufe 7 bringt 2 Mega-Token, bis dahin spielt der stärkste Carry',
-    );
-    bot.view.ladder = { level: 6, attempt: 12, resting: true };
-    emit();
-    expect(root.getElementById('pk-ladder')?.textContent).toBe(
-      'ruht nach 12 Niederlagen auf Stufe 6. Der Bot farmt Stufe 1',
-    );
-    bot.view.ladder = null;
-    emit();
-    expect(root.getElementById('pk-ladder')).toBeNull();
-  });
-  // D-076: where a token saves the bot the most time, from its own runs; only while tokens are free
-  it('token tip: the stone and the time the bot would need, only with free tokens', () => {
+  // D-076: where a token saves the bot the most time, from its own runs; a second line of the token row
+  it('token tip: the stone and the farming time a token saves, only with free tokens', () => {
     const { bot, root, emit } = mounted();
     bot.view.megaTokens = 2;
-    bot.view.megaTokenTip = { name: 'Despotar', mvp: 5, hours: 3.7 };
+    bot.view.megaTokenTip = { name: 'Despotar', mvp: 3, hours: 3.7 };
     emit();
-    expect(root.getElementById('pk-megatip')?.textContent).toBe(
-      'Despotar: Der Bot bräuchte dort etwa 4 h für 5 MVP-Siege',
+    const tip = () => root.getElementById('pk-megatip');
+    expect(plain(tip())).toBe('Tipp: auf Despotar, spart etwa 4 h Farmen');
+    expect(tip()?.textContent).toContain('4\u00a0h');
+    expect(tip()?.parentElement?.id).toBe('pk-megatokens');
+    expect(plain(root.getElementById('pk-megatokens'))).toBe(
+      '2 frei (je 5 MVP-Siege), im Spiel einlösen|Tipp: auf Despotar, spart etwa 4 h Farmen',
     );
     bot.view.megaTokenTip = { name: 'Garados', mvp: 2, hours: 0.4 };
     emit();
-    expect(root.getElementById('pk-megatip')?.textContent).toBe(
-      'Garados: Der Bot bräuchte dort unter 1 h für die letzten 2 MVP-Siege',
-    );
+    expect(plain(tip())).toBe('Tipp: auf Garados, spart unter 1 h Farmen');
     bot.view.megaTokenTip = { name: 'Despotar', mvp: 5, hours: 80 };
     emit();
-    expect(root.getElementById('pk-megatip')?.textContent).toMatch(/über 50 h/);
+    expect(plain(tip())).toBe('Tipp: auf Despotar, spart über 50 h Farmen');
     bot.view.megaTokens = 0;
     emit();
-    expect(root.getElementById('pk-megatip')).toBeNull();
+    expect(tip()).toBeNull();
+  });
+  // R-269: during the ladder the strongest carry plays, not the mega line – the overlay says why
+  it('badge ladder: level, goal, attempt and that the mega line waits; resting; no row without a ladder', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.ladder = { level: 5, attempt: 2, resting: false };
+    emit();
+    const row = () => root.getElementById('pk-ladder');
+    expect(plain(row())).toBe('Stufe 5, Ziel 7 (2 Mega-Token)|Versuch 2/12, Mega-Linie wartet');
+    expect(row()?.textContent).toContain('Stufe\u00a05');
+    expect(row()?.textContent).toContain('Mega\u2011Token');
+    bot.view.ladder = { level: 6, attempt: 12, resting: true };
+    emit();
+    expect(plain(row())).toBe('Ruht nach 12 Niederlagen auf Stufe 6|Mega-Linie farmt wieder Stufe 1');
+    bot.view.ladder = null;
+    emit();
+    expect(row()).toBeNull();
   });
 });

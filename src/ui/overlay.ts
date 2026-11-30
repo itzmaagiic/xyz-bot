@@ -103,7 +103,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-v
 .now { margin:0; word-break: break-word; }
 .lbl { color: var(--muted); }
 .kv { display:grid; grid-template-columns: auto 1fr; gap:4px 12px; font-size:12px; }
-.kv span:nth-child(odd) { color:var(--muted); }
+.kv .ln { display:block; }
+.kv > span:nth-child(odd) { color:var(--muted); }
 details { border-top:1px solid var(--line); padding-top:8px; }
 summary { cursor:pointer; min-height:44px; display:flex; align-items:center; gap:12px; font-weight:600;
   list-style:none; }
@@ -130,6 +131,7 @@ select:disabled { opacity:.5; }
 @media (max-width: 520px) {
   .panel { left:8px; right:8px; width:auto; bottom: calc(8px + env(safe-area-inset-bottom, 0px));
     max-height: 60vh; font-size:16px; }
+  .kv { font-size:14px; }
   .panel.collapsed { right:auto; }
   .hint { display:none; }
 }
@@ -269,34 +271,50 @@ export class Overlay {
         this.h('span', {}, 'Mega-Ziel'),
         this.h('span', { id: 'pk-mega' }, `${v.mega.name} ${v.mega.mvp}/${v.mega.tier}`),
       );
-    // R-269: during the badge ladder the strongest carry plays, not the mega line – say why
+    // R-269: during the badge ladder the strongest carry plays, not the mega line – say why (two short lines)
+    // numbers stay with their word ("Stufe 5", "4 h", "5 MVP-Siege"), hyphenated words never split
+    const nb = (t: string) =>
+      t
+        .replace(/(\d) (?=[A-Za-zÄÖÜäöü])/g, '$1\u00a0')
+        .replace(/ (?=\d)/g, '\u00a0')
+        .replace(/-(?=Token|Linie|Siege)/g, '\u2011');
+    const lines = (id: string, ...ls: (string | HTMLElement)[]) => {
+      const box = this.h('span', { id });
+      box.append(...ls.map((l) => (typeof l === 'string' ? this.h('span', { class: 'ln' }, nb(l)) : l)));
+      return box;
+    };
     if (v.ladder) {
       const l = v.ladder;
+      const goal = LADDER_TARGET + 1;
       kv.append(
         this.h('span', {}, 'Orden-Leiter'),
-        this.h(
-          'span',
-          { id: 'pk-ladder' },
-          l.resting
-            ? `ruht nach ${LADDER_MAX_ATTEMPTS} Niederlagen auf Stufe ${l.level}. Der Bot farmt Stufe 1`
-            : `Stufe ${l.level} von ${LADDER_TARGET + 1}, Versuch ${l.attempt} von ${LADDER_MAX_ATTEMPTS}. Stufe ${LADDER_TARGET + 1} bringt 2 Mega-Token, bis dahin spielt der stärkste Carry`,
-        ),
+        l.resting
+          ? lines(
+              'pk-ladder',
+              `Ruht nach ${LADDER_MAX_ATTEMPTS} Niederlagen auf Stufe ${l.level}`,
+              'Mega-Linie farmt wieder Stufe 1',
+            )
+          : lines(
+              'pk-ladder',
+              `Stufe ${l.level}, Ziel ${goal} (2 Mega-Token)`,
+              `Versuch ${l.attempt}/${LADDER_MAX_ATTEMPTS}, Mega-Linie wartet`,
+            ),
       );
     }
-    // D-073: unused mega tokens wait in the save – the player sets them, the bot never does
-    if (v.megaTokens)
+    // D-073: unused mega tokens wait in the save – the player sets them, the bot never does;
+    // D-076: second line, where one token saves the bot the most farming time (its own runs)
+    if (v.megaTokens) {
+      const t = v.megaTokenTip;
+      const time = !t ? '' : t.hours < 1 ? 'unter 1 h' : t.hours > 50 ? 'über 50 h' : `etwa ${Math.round(t.hours)} h`;
       kv.append(
         this.h('span', {}, 'Mega-Token'),
-        this.h('span', { id: 'pk-megatokens' }, `${v.megaTokens} frei, im Spiel einlösen (je 5 MVP-Siege)`),
-      );
-    // D-076: where one token saves the bot the most farming time (its own runs); the player decides
-    if (v.megaTokens && v.megaTokenTip) {
-      const t = v.megaTokenTip;
-      const time = t.hours < 1 ? 'unter 1 h' : t.hours > 50 ? 'über 50 h' : `etwa ${Math.round(t.hours)} h`;
-      const what = t.mvp >= 5 ? '5 MVP-Siege' : `die letzten ${t.mvp} MVP-Siege`;
-      kv.append(
-        this.h('span', {}, 'Token-Tipp'),
-        this.h('span', { id: 'pk-megatip' }, `${t.name}: Der Bot bräuchte dort ${time} für ${what}`),
+        lines(
+          'pk-megatokens',
+          `${v.megaTokens} frei (je 5 MVP-Siege), im Spiel einlösen`,
+          ...(t
+            ? [this.h('span', { class: 'ln', id: 'pk-megatip' }, nb(`Tipp: auf ${t.name}, spart ${time} Farmen`))]
+            : []),
+        ),
       );
     }
     body.appendChild(kv);
