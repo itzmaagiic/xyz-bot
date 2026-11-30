@@ -56,6 +56,11 @@ export interface SimRequest {
   heal?: boolean;
   /** 0 = boss of this map, 1 = the next one */
   ahead?: number;
+  /**
+   * D-074: species of the run's mega-stone line. At a boss chain that ends the run each order also gets `mvpRate`:
+   * the chance that the chain is won and the line ends the run with the most damage (the game's MVP).
+   */
+  mvpLine?: number[];
 }
 
 export interface SimResult {
@@ -68,6 +73,8 @@ export interface SimResult {
     avgAlive: number;
     /** share of the boss chain won on average (0..1) */
     progress?: number;
+    /** D-074: chance that the chain is won and the mega line is the run's MVP (only with `mvpLine` at the last chain) */
+    mvpRate?: number;
   }[];
   /** proof that the simulation did not disturb the run */
   restored: boolean;
@@ -269,7 +276,9 @@ function gauntletKey(): string | null {
   }
 }
 
-async function endlessBossChain(ahead: number): Promise<{ name: string; teams: any[][]; metas: FightMeta[] } | null> {
+async function endlessBossChain(
+  ahead: number,
+): Promise<{ name: string; teams: any[][]; metas: FightMeta[]; final: boolean } | null> {
   const es = typeof endlessState !== 'undefined' ? endlessState : null;
   const sp = es?.currentRegion?.trainers?.[(es.mapIndexInRegion ?? 0) + ahead];
   if (!sp) return null;
@@ -286,7 +295,9 @@ async function endlessBossChain(ahead: number): Promise<{ name: string; teams: a
   }
   if (!teams.length) return null;
   const name = String(sp.archetype?.name ?? 'Boss');
-  return { name: teams.length > 1 ? `${name} +${teams.length - 1}` : name, teams, metas };
+  // D-074: the league (gauntlet) of the last region ends the run
+  const final = !!sp.gauntlet?.length && es.regionNumber === 3;
+  return { name: teams.length > 1 ? `${name} +${teams.length - 1}` : name, teams, metas, final };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -432,7 +443,9 @@ function battleConfig(): any {
  * The fights that must be won in a row: a single gym leader, or – on the last map – every remaining Elite Four
  * member plus the champion (doElite4 runs them back to back without healing).
  */
-async function bossChain(ahead = 0): Promise<{ name: string; teams: any[][]; metas?: FightMeta[] } | null> {
+async function bossChain(
+  ahead = 0,
+): Promise<{ name: string; teams: any[][]; metas?: FightMeta[]; final?: boolean } | null> {
   const s = state;
   if (!s) return null;
   if (s.isEndlessMode) return endlessBossChain(ahead);
@@ -453,7 +466,7 @@ async function bossChain(ahead = 0): Promise<{ name: string; teams: any[][]; met
     name ??= b.name;
   }
   if (!teams.length) return null;
-  return { name: teams.length > 1 ? `${name} +${teams.length - 1}` : String(name), teams };
+  return { name: teams.length > 1 ? `${name} +${teams.length - 1}` : String(name), teams, final: true };
 }
 
 /** Level cap like the game's applyLevelGain: none in endless/challenge runs, 100 in the story. */
@@ -476,6 +489,81 @@ export function projectTeam(team: any[], boost: number, heal: boolean): any[] {
     }
     return m;
   });
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// D-074 (Änderung 29): MVP steering. The game names the run's MVP after the most damage over the whole run
+// (pickRunMVP over state.runStats.contrib, keyed by the member's _uid). The simulation starts from that tally (a
+// copy) and adds the player attacks of runBattle's detailedLog, so an order can be rated by "won AND MVP of the line".
+// ---------------------------------------------------------------------------------------------------------------
+export type DamageTally = Map<string, { speciesId: number | null; damage: number }>;
+
+/** A copy of the run's damage per entry (state.runStats.contrib); the game's object is never changed. */
+export function contribTally(contrib: unknown): DamageTally {
+  const t: DamageTally = new Map();
+  if (!contrib || typeof contrib !== 'object') return t;
+  for (const [k, v] of Object.entries(contrib as Record<string, any>)) {
+    const d = Number(v?.damage);
+    const sp = Number(v?.speciesId);
+    t.set(k, { speciesId: Number.isFinite(sp) ? sp : null, damage: Number.isFinite(d) ? d : 0 });
+  }
+  return t;
+}
+
+/** Adds the player attacks of a battle log by member (like the game: `_uid`, else "idx" + slot). */
+export function addDamage(tally: DamageTally, team: readonly any[], log: unknown): void {
+  if (!Array.isArray(log)) return;
+  for (const ev of log) {
+    if (ev?.type !== 'attack' || ev.side !== 'player') continue;
+    const m = team[ev.attackerIdx];
+    const key = m?._uid != null ? String(m._uid) : `idx${ev.attackerIdx}`;
+    const d = Number(ev.damage);
+    const cur = tally.get(key) ?? {
+      speciesId: Number.isFinite(Number(m?.speciesId)) ? Number(m.speciesId) : null,
+      damage: 0,
+    };
+    tally.set(key, { speciesId: cur.speciesId, damage: cur.damage + (Number.isFinite(d) ? d : 0) });
+  }
+}
+
+/** Is the entry with the most damage one of the line's species (every form counts, like lineMvpCount)? */
+export function megaIsMvp(tally: DamageTally, line: readonly number[]): boolean {
+  let best: { speciesId: number | null; damage: number } | null = null;
+  for (const v of tally.values()) if (!best || v.damage > best.damage) best = v;
+  return !!best && best.damage > 0 && best.speciesId != null && line.includes(best.speciesId);
+}
+
+/** One battle order over n seeded runs of a boss chain: wins, survivors, progress and (D-074) MVP wins of a line. */
+export function orderStats(
+  ordered: any[],
+  chain: { teams: any[][]; metas?: FightMeta[] },
+  n: number,
+  sb: number,
+  mvp?: { line: readonly number[]; base: DamageTally },
+): { winRate: number; avgAlive: number; progress: number; mvpRate?: number } {
+  let wins = 0;
+  let alive = 0;
+  let fights = 0;
+  let mvpWins = 0;
+  for (let k = 0; k < n; k++) {
+    seedRng((sb ^ Math.imul(k + 1, 0x9e3779b1)) >>> 0);
+    const p = clone(ordered);
+    const tally = mvp ? new Map([...mvp.base].map(([key, v]) => [key, { ...v }])) : undefined;
+    const won = fightChainCount(p, chain.teams, chain.metas, tally);
+    if (won === chain.teams.length) {
+      wins++;
+      if (mvp && tally && megaIsMvp(tally, mvp.line)) mvpWins++;
+    }
+    fights += won;
+    alive += p.filter((m: any) => m.currentHp > 0).length;
+  }
+  return {
+    winRate: wins / n,
+    avgAlive: alive / n,
+    // share of the chain won on average – separates orders when a full clear is out of reach (D-043)
+    progress: fights / n / chain.teams.length,
+    ...(mvp ? { mvpRate: mvpWins / n } : {}),
+  };
 }
 
 export async function simulateBoss(req: SimRequest): Promise<SimResult> {
@@ -510,30 +598,15 @@ export async function simulateBoss(req: SimRequest): Promise<SimResult> {
     const orders = req.orders?.length ? req.orders : [team.map((_: any, i: number) => i)];
     const boosts = req.boosts?.length ? req.boosts : [0];
     const n = Math.max(1, Math.min(200, req.n ?? 24));
+    // D-074: the damage of the run so far, read only (a copy) – only where the chain ends the run
+    const contrib = FLAGS.mvpSteer && req.mvpLine?.length && chain.final ? state.runStats?.contrib : null;
+    const mvp =
+      contrib && typeof contrib === 'object' ? { line: req.mvpLine!, base: contribTally(contrib) } : undefined;
     for (const boost of boosts) {
       const projected = projectTeam(team, boost, !!req.heal);
       for (const order of orders) {
         const ordered = order.map((i) => projected[i]).filter(Boolean);
-        let wins = 0;
-        let alive = 0;
-        let fights = 0;
-        for (let k = 0; k < n; k++) {
-          seedRng((sb ^ Math.imul(k + 1, 0x9e3779b1)) >>> 0);
-          const p = clone(ordered);
-          const won = fightChainCount(p, chain.teams, chain.metas);
-          if (won === chain.teams.length) wins++;
-          fights += won;
-          alive += p.filter((m: any) => m.currentHp > 0).length;
-        }
-        out.scenarios.push({
-          boost,
-          order,
-          heal: !!req.heal,
-          winRate: wins / n,
-          avgAlive: alive / n,
-          // share of the chain won on average – separates orders when a full clear is out of reach (D-043)
-          progress: fights / n / chain.teams.length,
-        });
+        out.scenarios.push({ boost, order, heal: !!req.heal, ...orderStats(ordered, chain, n, sb, mvp) });
       }
     }
     return out;
@@ -1015,12 +1088,18 @@ export function dealtShare(eTeam: readonly { currentHp?: number; maxHp?: number 
 }
 
 /** One fight like the game: HP carry over, levels on a win. Returns whether it was won and the share dealt. */
-function fightOutcome(team: any[], enemy: any[], meta?: FightMeta): { won: boolean; dealt: number } {
+function fightOutcome(
+  team: any[],
+  enemy: any[],
+  meta?: FightMeta,
+  tally?: DamageTally,
+): { won: boolean; dealt: number } {
   const p = clone(team);
   if (typeof applyMegaEvolution === 'function') p.forEach((m: any) => applyMegaEvolution(m));
   const e = clone(enemy);
   const cfg = fightConfig(p, e, meta);
   const r = runBattle(p, e, clone(state.items || []), [], null, cfg, clone(curPassives()));
+  if (tally) addDamage(tally, p, r?.detailedLog); // D-074: attackerIdx indexes the team passed in
   const after: any[] = r?.pTeam ?? [];
   team.forEach((m, i) => {
     const a = after[i];
@@ -1106,8 +1185,8 @@ function simReleaseIndex(team: any[]): number {
  * a team that gets the champion down to its last member scores higher than one swept by it. A full clear is
  * exactly teams.length, so `=== teams.length` stays the win check.
  */
-export function fightChainCount(team: any[], teams: any[][], metas?: FightMeta[]): number {
-  const reach = fightChainReach(team, teams, metas);
+export function fightChainCount(team: any[], teams: any[][], metas?: FightMeta[], tally?: DamageTally): number {
+  const reach = fightChainReach(team, teams, metas, tally);
   return FLAGS.partialDamage ? reach : Math.floor(reach);
 }
 
@@ -1125,10 +1204,10 @@ export function leagueReachOf(outcomes: readonly { won: boolean; dealt: number }
 }
 
 /** Fights a chain like fightChainCount and returns its reach (leagueReachOf), always with the partial damage. */
-function fightChainReach(team: any[], teams: any[][], metas?: FightMeta[]): number {
+function fightChainReach(team: any[], teams: any[][], metas?: FightMeta[], tally?: DamageTally): number {
   const outcomes: { won: boolean; dealt: number }[] = [];
   for (let i = 0; i < teams.length; i++) {
-    const r = fightOutcome(team, teams[i]!, metas?.[i] ?? { kind: 'boss' });
+    const r = fightOutcome(team, teams[i]!, metas?.[i] ?? { kind: 'boss' }, tally);
     outcomes.push(r);
     if (!r.won) break;
   }

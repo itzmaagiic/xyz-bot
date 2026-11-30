@@ -10,6 +10,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-070, R-262 bis R-264):** Carry aus einer Linie, deren Stein fehlt. „Automatisch“ spielt dafür Stufe 1 (D-067), auch gegen Steven und Lance (D-068). Stufe 1 mit Mega-Ziel: 36 von 69 Siegen, je Instanz-Stunde etwa 2 bis 4 MVP für die Ziel-Linie.
   - **Änderung 27 (D-072, R-265):** Rangwert in Steinen pro Stunde: Der Bot misst die Minuten pro Run je Stein, Karpador-Runs dauern 1,4 min, Larvitar 2,8. Messung `chal33` (zwei Instanzen ohne Leiter) läuft.
   - **Änderung 28 (D-073, R-266):** Orden-Leiter: „Automatisch“ holt mit dem stärksten Carry zuerst die fehlenden Orden bis Stufe 7 (2 Mega-Token = 10 MVP-Siege), dann farmt er Stufe 1. Messung `chal33`: zwei Instanzen Leiter, zwei Instanzen D-072.
+  - **Änderung 29 (D-074, R-267):** MVP-Lenkung in der Liga. `chal32` hatte 16 Siege, aber nur 7 mit MVP der Ziel-Linie. Vor jedem Liga-Kampf zählt die Simulation jetzt den Schaden wie das Spiel und wählt die Reihenfolge nach „gewonnen und MVP der Linie“. Umgesetzt und getestet, Messung `chal34` folgt nach `chal33`.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 

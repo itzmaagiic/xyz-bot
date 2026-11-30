@@ -75,6 +75,8 @@ const shown = (doc: Document, sel: string) => isShown(doc.querySelector(sel));
 /** weight of the carry's relic priority (0–5) next to simulated values (D-049): decides near-ties only */
 const CARRY_RELIC_W = 0.02;
 const pct = (x: number) => `${Math.round(x * 100)} %`;
+/** D-074: weight of a league win without the mega line as MVP, next to the chance of a win with it */
+export const MVP_WIN_WEIGHT = 0.25;
 
 /** True when bridge data and DOM cards describe the same species in the same order. */
 export function sameSpecies(a: readonly Mon[], b: readonly Mon[]): boolean {
@@ -300,7 +302,12 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
         const cur = os.find((o) => o.order.join(',') === ident);
         // D-043: a full clear of the league is often out of reach – then the order that gets furthest still counts
         // (winning more members keeps the run going longer and is what a full clear is made of)
-        const value = (o: (typeof os)[number]) => o.winRate + 0.25 * (o.progress ?? o.winRate);
+        const base = (o: (typeof os)[number]) => o.winRate + 0.25 * (o.progress ?? o.winRate);
+        // D-074: at the chain that ends the run a win counts for the stone only with the line as MVP; a win without
+        // it still counts a little (Pokédollar, "wins now and then")
+        const steer =
+          FLAGS.mvpSteer && os.every((o) => typeof o.mvpRate === 'number') && os.some((o) => o.mvpRate! > 0);
+        const value = (o: (typeof os)[number]) => (steer ? o.mvpRate! + MVP_WIN_WEIGHT * base(o) : base(o));
         const best = [...os].sort((a, b) => value(b) - value(a) || b.avgAlive - a.avgAlive)[0]!;
         const key = `sim|${screen.signature}|${run.team.map((m) => `${m.speciesId}:${m.level}:${m.currentHp}`).join(',')}`;
         const gain = value(best) - (cur ? value(cur) : 0);
@@ -315,11 +322,15 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
             kind: 'reorder',
             swaps,
             target: best.order,
-            why: `boss sim: ${pct(cur?.winRate ?? 0)} → ${pct(best.winRate)} with order ${names}`,
+            why: `boss sim: ${pct(cur?.winRate ?? 0)} → ${pct(best.winRate)} with order ${names}${
+              steer ? `, mega MVP ${pct(cur?.mvpRate ?? 0)} → ${pct(best.mvpRate!)} (D-074)` : ''
+            }`,
           };
         }
         const at = cur ?? best;
-        const prog = at.progress != null && at.progress < 1 ? `, ${pct(at.progress)} of the chain on average` : '';
+        const prog =
+          (at.progress != null && at.progress < 1 ? `, ${pct(at.progress)} of the chain on average` : '') +
+          (steer ? `, mega MVP ${pct(at.mvpRate!)}` : '');
         return {
           kind: 'click',
           selector: '#btn-elite-prep-continue',

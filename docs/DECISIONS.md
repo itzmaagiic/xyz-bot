@@ -753,3 +753,20 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Schalter `FLAGS.badgeLadder`, Standard an. Aus: Stufe 1 sofort (D-067).
 - Abwägung: Während der Leiter gibt es keinen MVP für die Mega-Linien. Die Leiter endet aber nach höchstens 6 Stufen. Bei 50 % Siegquote je Stufe sind das etwa 12 Runs, bei 30 % etwa 20, also 1 bis 2 Stunden für 10 MVP-Siege. Hinzu kommen 15.000 ₽ und 14 Splitter. Wie gut der stärkste Carry auf Stufe 4 bis 7 gewinnt, ist nicht gemessen. Darum gibt es die Grenze von 12 Versuchen. Stufe 8 (Ei) gehört nicht zum Mega-Ziel und bleibt außen vor.
 - Prüfung: `tests/unit/ladder.test.ts` (Stufen lesen, Leiter-Stufe, Ende bei Stufe 7, nur mit Mega-Ziel, Pause nach 12 Versuchen, stärkster Carry auf der Leiter, Zählung im Bot), `tests/unit/challenge.test.ts` (D-067 nach der Leiter), Token-Zeile: `tests/unit/overlay.test.ts`, `tests/unit/mega-goal.test.ts` (Bridge), `tests/e2e/userscript.spec.ts` „mega goal and token rows fit the screen“ (Desktop und drei iPhone-Größen, Screenshots). Live: Messung `chal33` (zwei Instanzen).
+
+**D-074 – MVP-Lenkung in der Liga** (2026-11-30, Änderung 29)
+- Anlass: Ein Stein zählt nur gewonnene Runs, in denen ein Pokémon seiner Linie MVP ist. Das Spiel wählt den MVP am Ende des Runs nach dem meisten Schaden über den ganzen Run (`pickRunMVP`, `state.runStats.contrib`, v3.9). In `chal32` gab es 16 Siege, aber nur 7 MVP-Siege für die Ziel-Linie. Neunmal machte ein anderes Mitglied mehr Schaden, etwa Muntier, Letarking, Groudon oder Mewtu.
+- Ansätze (Design: `docs/superpowers/specs/2026-11-30-mvp-lenkung-design.md`):
+  - Heuristik „Mega-Linie führt“: blind für den Schadensstand und die Siegchance.
+  - Simulation mit Schadensbilanz in der Liga: gewählt.
+  - Zusätzlich Führung auf der Route: zurückgestellt. Eine schwache Linie, die vorne fällt, bekommt keine Level.
+- Entscheidung:
+  - Auf dem Vorbereitungs-Bildschirm einer Boss-Kette, die den Run beendet (Arena: Liga im dritten Gebiet), zählt die Simulation den Schaden mit.
+  - Sie startet mit dem Schadensstand des Runs (`state.runStats.contrib`, eine Kopie, nur gelesen) und addiert die Angriffe aus `runBattle(...).detailedLog` nach `_uid`, wie das Spiel.
+  - Je Reihenfolge entsteht `mvpRate`: die Chance, dass die Kette fällt und der Eintrag mit dem meisten Schaden zur Linie gehört (jede Form zählt, wie `lineMvpCount`).
+  - Wert einer Reihenfolge: `mvpRate + 0,25 · (Siegquote + 0,25 · Fortschritt)`. Ein Sieg ohne MVP zählt also noch etwas. Hat keine Reihenfolge eine MVP-Chance, gilt der Wert wie bisher (D-043).
+  - Die Linie kommt aus dem Stein des Runs (`pkbot.megaLearn.pending`) und dem Fortschritt des Spiels (`megaProgress`, nur gelesen), einmal je Stein. Ohne Mega-Ziel, auf Leiter-Runs ohne Stein und außerhalb von Challenges bleibt alles wie bisher.
+  - Begründung im Log, etwa „boss sim: 60 % → 55 % with order …, mega MVP 10 % → 45 % (D-074)“.
+  - Schalter `FLAGS.mvpSteer`, Standard an.
+- Abwägung: Der Bot nimmt in der Liga etwas weniger Siegchance in Kauf, wenn die Chance auf einen MVP-Sieg deutlich steigt. Bei 60 % gegen 55 % Siegchance und 10 % gegen 45 % MVP-Chance wählt er die zweite Reihenfolge. Bei 80 % gegen 30 % und gleicher MVP-Chance bleibt er bei der ersten. Echte Zufallsergebnisse sagt er nie vorher, die Simulation nutzt eigene Seeds (R-239).
+- Prüfung: `tests/unit/mvp-steer.test.ts` (Schadensbilanz, MVP-Prüfung, `orderStats` über Seeds, Wert in der Engine, Schalter, Verdrahtung im Bot). Live: Messung `chal34` (A/B).

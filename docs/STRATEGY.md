@@ -655,3 +655,9 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - „Automatisch“ klettert deshalb zuerst mit dem stärksten Carry (auf Stufe 3 71 % Siege, `chal23` bis `chal25`) bis Stufe 7 und farmt dann Stufe 1. Nach 12 Fehlversuchen auf einer Stufe ruht die Leiter.
 - Im Spielstand vom 25.11. sind Stufe 1 und 2 verdient, es fehlen 3 bis 7. Außerdem liegt dort 1 Mega-Token ungenutzt. Der reicht allein für Despotarit (Stufe 5, 0 von 5).
 - Offen: die Siegquote auf Stufe 4 bis 7. Messung `chal33` (zwei Instanzen).
+
+### Änderung 29: MVP-Lenkung in der Liga (2026-11-30, D-074, R-267)
+- Befund `chal32`: 16 Siege, aber nur 7 MVP-Siege für die Ziel-Linie. Das Spiel nimmt als MVP das Mitglied mit dem meisten Schaden im ganzen Run. In den übrigen 9 Siegen lag ein Fang oder ein Legendäres vorne (Muntier, Letarking, Groudon, Mewtu …).
+- Verlauf der Niederlagen nach dem höchsten Team-Level (`chal32`): Larvitar 6 Siege in 70 Runs, 19 Niederlagen unter Level 20, 24 zwischen 20 und 49, 17 in der Liga. Karpador 8 in 46, 22 Niederlagen unter Level 20. Hat Karpador Level 20 (Garados) erreicht, gewann es 8 von 24 Runs.
+- Vor jedem Liga-Kampf rechnet die Simulation jetzt den Schaden mit, ausgehend vom Stand des Runs. Je Reihenfolge entsteht die Chance „gewonnen und MVP der Linie“. Der Bot wählt danach, ein Sieg ohne MVP zählt mit einem Viertel.
+- Messung `chal34` (A/B, Leiter aus): MVP-Siege der Ziel-Linie je Sieg und je Stunde.

@@ -182,7 +182,16 @@ export interface GameState {
   sim?: import('./strategy/sim-route').SimData | null;
   /** evaluated battle orders for the upcoming boss (elite-prep screen) */
   /** lead orders tried at the boss prep: full-chain win rate, survivors, share of the chain won (D-043) */
-  orderSim?: { order: number[]; winRate: number; avgAlive: number; progress?: number }[] | null;
+  orderSim?:
+    | {
+        order: number[];
+        winRate: number;
+        avgAlive: number;
+        progress?: number;
+        /** D-074: chance that the run is won and the mega line is its MVP */
+        mvpRate?: number;
+      }[]
+    | null;
   /** simulated relic offers (challenge relic screen) */
   relicSim?: {
     baseline: number;

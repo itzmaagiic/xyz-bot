@@ -58,6 +58,11 @@ const DEFAULT_FLAGS = {
    * level 1 again. Off: level 1 at once (D-067).
    */
   badgeLadder: true,
+  /**
+   * D-074 (Änderung 29): at the boss chain that ends the run (the league) the order value counts the chance that the
+   * run is won AND the mega line is its MVP (most damage, like the game's pickRunMVP). Off: win chance only (D-043).
+   */
+  mvpSteer: true,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {

@@ -12,7 +12,7 @@ import { StateReader } from './state/reader';
 import { decide, newMemory, type EngineMemory } from './strategy/engine';
 import { enumeratePaths, evaluatePath, routeContext } from './strategy/sim-route';
 import { FLAGS } from './flags';
-import { isPokeMart, megaStatusFor, megaStoneFor, readPcCards } from './strategy/challenge';
+import { isPokeMart, megaStatusFor, megaStoneFor, readPcCards, type MegaProgress } from './strategy/challenge';
 import { normalizeMegaLearn, settleMegaLearn, startMegaLearn, type MegaLearn } from './strategy/mega-learn';
 import { ladderLevel, noteLadderStart, normalizeLadder, readGymPicks, type LadderState } from './strategy/ladder';
 import type { Decision, GameState } from './types';
@@ -403,6 +403,8 @@ export class BotController {
   private simCache: GameState['sim'] = null;
   private orderKey: string | null = null;
   private orderCache: GameState['orderSim'] = null;
+  /** D-074: species of the current run's mega-stone line (from pkbot.megaLearn.pending and megaProgress) */
+  private mvpLine: { stone: string; line: number[] } | null = null;
   private catchKey: string | null = null;
   private catchCache: GameState['catchSim'] = null;
   private swapKey: string | null = null;
@@ -608,14 +610,24 @@ export class BotController {
           add([...ident].sort((a, b) => run.team[b]!.level - run.team[a]!.level));
           add([...ident].sort((a, b) => run.team[a]!.level - run.team[b]!.level));
           add([...ident].sort((a, b) => run.team[b]!.currentHp - run.team[a]!.currentHp));
+          // D-074: in a run toward a mega stone the simulation also rates "won AND the line is MVP" (last chain only)
+          const pend = this.megaLearn.pending;
+          const steer = FLAGS.mvpSteer && run.mode === 'challenge' && this.view.settings.megaGoal !== 'off' && !!pend;
+          if (steer && this.mvpLine?.stone !== pend!.stone) {
+            const prog = await ask<MegaProgress | null>('megaProgress', {}, 3000);
+            const line = prog?.stones.find((x) => x.id === pend!.stone)?.line ?? [];
+            this.mvpLine = line.length ? { stone: pend!.stone, line: [...line] } : null;
+          }
+          const mvpLine = steer && this.mvpLine?.stone === pend!.stone ? this.mvpLine.line : null;
           const r = await ask<{
-            scenarios: { order: number[]; winRate: number; avgAlive: number; progress?: number }[];
-          }>('simulateBoss', { orders: [...cands.values()], n: 40 }, 20000);
+            scenarios: { order: number[]; winRate: number; avgAlive: number; progress?: number; mvpRate?: number }[];
+          }>('simulateBoss', { orders: [...cands.values()], n: 40, ...(mvpLine ? { mvpLine } : {}) }, 20000);
           this.orderCache = r.scenarios.map((x) => ({
             order: x.order,
             winRate: x.winRate,
             avgAlive: x.avgAlive,
             progress: x.progress,
+            ...(typeof x.mvpRate === 'number' ? { mvpRate: x.mvpRate } : {}),
           }));
           this.orderKey = key;
         }
