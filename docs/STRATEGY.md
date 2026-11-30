@@ -246,6 +246,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal31b` | Mega-Ziel lernt (D-070), Untergrenze 10 % (120 min) | 8 / 31 |
 | `chal31c` | Mega-Ziel lernt (D-070), Untergrenze 10 % (120 min) | 5 / 24 |
 | `chal31d` | Mega-Ziel lernt (D-070), Untergrenze 10 % (120 min) | 6 / 32 |
+| `chal32a` | Untergrenze 5 % (D-071), Testspielstand nach Knakrackit (120 min) | 7 / 33 |
+| `chal32b` | Untergrenze 5 % (D-071), Testspielstand nach Knakrackit (120 min) | 3 / 30 |
+| `chal32c` | Untergrenze 5 % (D-071), Testspielstand nach Knakrackit (120 min) | 2 / 32 |
+| `chal32d` | Untergrenze 5 % (D-071), Testspielstand nach Knakrackit (120 min) | 4 / 35 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -636,6 +640,9 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Die schwachen Linien liegen bei 6 bis 10 % MVP-Quote, die Grenze von 10 % schnitt mitten hinein. Der Rangwert (Quote ÷ fehlende Siege) hielt Larvitar noch vorn: 5 Siege bei etwa 6 % sind etwa 80 Runs, 50 Siege bei 8 % etwa 600.
 - Neue Grenze 5 %: Larvitar fällt erst nach 18 Runs ohne MVP-Sieg heraus, Karpador nach 10, Latios nach 21. Die Grenze sortiert nur noch hoffnungslose Linien aus, damit der Bot ab und zu gewinnt.
 - Messung `chal32`: vier Instanzen je 120 min mit einem privaten Testspielstand, in dem Knakrackit schon fertig ist. So misst sie direkt die Phase nach dem ersten Stein.
+- Ergebnis `chal32` (2026-11-30): 16 von 130 Siegen (12 %). Die Korrektur greift: Keine Instanz wechselte zu einem Stein mit 50 Siegen. Larvitar spielte bis zu 23 Runs am Stück und fiel in einer Instanz erst nach 18 Runs ohne MVP-Sieg heraus.
+  - MVP-Siege für die Ziel-Linien: 7 in acht Instanz-Stunden, also knapp 1 pro Stunde wie in der Phase nach Knakrackit in `chal31`. Karpador/Garados 5 in 43 Runs (alle in `chal32a`), Larvitar 2 in etwa 57.
+  - Folgerung: Die Untergrenze war nicht der Engpass. Die schwachen Linien sind es. Darum zählen jetzt die Rechnung pro Stunde (Änderung 27, kurze Karpador-Runs) und vor allem die 10 MVP-Siege der Mega-Token aus der Orden-Leiter (Änderung 28).
 
 ### Änderung 27: Das Mega-Ziel rechnet in Steinen pro Stunde (2026-11-30, D-072, R-265)
 - Laufzeit pro Run aus den Exporten `chal26` bis `chal31`: Karpador 1,4 min, Larvitar 2,8, Kaumalat 4,2, Latios 5,9, Latias 7,1. Karpador endet meist an der ersten Arena, Latios meist erst in der Liga.
