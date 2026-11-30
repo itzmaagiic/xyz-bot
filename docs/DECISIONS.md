@@ -677,4 +677,25 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - `npm run check:userscript` prüft beide Varianten. Die Seiten-Variante darf keine GM-Rechte haben.
 - Offen: Bestätigung durch den Nutzer auf dem echten iPhone. Läuft die Seiten-Variante dort, wird sie die empfohlene Datei fürs iPhone. R-103 bleibt dann für Tampermonkey und Violentmonkey stehen, mit Nachtrag.
 - Prüfung: `tests/e2e/userscript.spec.ts` „page variant“ (Desktop und drei iPhone-Viewports, ohne GM in der Hauptwelt).
-- Nachtrag (2026-11-30): Der Nutzer bestätigt auf seinem iPhone: „Startet alles gut“ mit `pokelike-bot.page.user.js`. Die Seiten-Variante ist damit die empfohlene Datei für die App „Userscripts“ auf iPhone und iPad. Die Content-Variante bleibt für Tampermonkey und Violentmonkey. R-103 gilt weiter für sie, mit Verweis auf D-066.
+- Nachtrag (2026-11-30): Der Nutzer bestätigt auf dem eigenen iPhone: „Startet alles gut“ mit `pokelike-bot.page.user.js`. Die Seiten-Variante ist damit die empfohlene Datei für die App „Userscripts“ auf iPhone und iPad. Die Content-Variante bleibt für Tampermonkey und Violentmonkey. R-103 gilt weiter für sie, mit Verweis auf D-066.
+
+**D-067 – Orden-Stufe „Automatisch“ spielt für das Mega-Ziel Stufe 1** (2026-11-30, Änderung 22)
+- Anlass: Ein MVP zählt nach dem Spielcode auf jeder Orden-Stufe gleich. `recordChallengeRunStats` schreibt ihn bei jedem Abschluss gut, außer in der Wochen-Challenge und mit `challengeNoRecords`. Höhere Stufen bringen nur Zusatzregeln (`chalBadgeRule(D) = chalBadgeLevel() >= D`, kumulativ). Ab Stufe 2 bekommen Trainer Typ-Boni, ab Stufe 3 sind wilde Pokémon 3 Level höher.
+- Messung `chal28` (je zwei Instanzen, 60 min, Mega-Ziel automatisch, Ziel Knakrackit):
+
+  | Stufe | Siege | MVP Kaumalat-Linie | Kaumalat-Runs im Export gewonnen |
+  |---|---|---|---|
+  | 1 | 15 von 25 (60 %) | 7 | 6 von 12 |
+  | 3 | 9 von 29 (31 %) | 2 | 1 von 15 |
+
+  Die Siege zählen ohne den Story-Verlust beim Fortsetzen am Anfang jeder Instanz. Auf Stufe 1 kamen also etwa dreimal so viele MVP-Gutschriften pro Stunde.
+- Entscheidung: Steht die Orden-Stufe auf „Automatisch“, ist das Mega-Ziel aktiv und fehlt noch ein erreichbarer Stein, wählt der Bot in der Arena-Challenge Stufe 1. Dazu liest die Bridge den Mega-Stand schon auf dem Stufen-Bildschirm. Sonst bleibt es bei der Vorauswahl des Spiels. Eine fest eingestellte Stufe gilt immer.
+- Abwägung: Die einmaligen Belohnungen höherer Stufen (Pokédollar, Splitter, 2 Mega-Token auf Stufe 7, Shiny-Legendary-Ei auf Stufe 8) holt der Bot so nicht. Wer sie will, stellt die Stufe fest ein. Die 2 Mega-Token von Stufe 7 entsprechen 10 MVP-Siegen. Dafür müsste der Bot aber vorher die Stufen 3 bis 6 schaffen. Mit welcher Quote, ist nicht gemessen.
+- Prüfung: `tests/unit/challenge.test.ts` (Stufe 1 bei offenem Ziel; Vorauswahl bei Ziel aus, ohne Armband, ohne offenen Stein und ohne Daten; feste Stufe geht vor).
+
+**D-068 – Die Mega-Linie spielt auch gegen einen ungünstigen Champion** (2026-11-30, Änderung 23)
+- Anlass: In `chal28` bekam jeder Hoenn-Run Reshiram und jeder Johto-Run Regigigas, obwohl Knakrackit noch fehlte. Grund: `megaTarget` rechnete das Typ-Duell mit dem Champion (D-060) schon in die Mindeststärke `MEGA_MIN_CARRY` ein. Gegen Steven (Stahl) trifft Knakracks Drachen-Attacke nur ×0,5, so fiel Kaumalat unter 40 %. Gegen Lance verdrängte ein Mitglied mit Feen-Attacke die Linie.
+- Überlegung: Für das Mega-Ziel zählt nur ein Sieg mit der Ziel-Linie als MVP. Ein sicherer Sieg mit Reshiram bringt dafür nichts, ein verlorener Kaumalat-Run auch nicht. Jede Siegchance der Ziel-Linie ist also mehr wert als der sichere Sieg ohne Stein. Die Zeit ist gleich: ein Run bis zum Champion dauert so lange wie ein Sieg.
+- Entscheidung: Die Mindeststärke gilt für die reine Carry-Stärke ohne Typ-Duell. Das Typ-Duell ordnet nur noch die Mega-Linien untereinander. Der Grund nennt das Duell, etwa „vs Champion Steven (Steel): Dragon ×0.5“. Schalter `FLAGS.megaAnyLeague`, Standard an.
+- Abwägung: Die Siegquote in Hoenn und Johto sinkt, solange ein Stein fehlt. Der Nutzer nimmt das ausdrücklich hin („Hauptsache er gewinnt ab und zu“).
+- Prüfung: `tests/unit/mega-goal.test.ts` (Hoenn: Kaumalat statt Reshiram; Schalter aus: wie vorher; zu schwache Linien bleiben draußen). Live: A/B `chal29` auf Stufe 1, Schalter an gegen aus.

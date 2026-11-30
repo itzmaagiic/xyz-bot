@@ -28,6 +28,7 @@ import {
   chooseRelic,
   chooseRelicReplace,
   isPokeMart,
+  megaFarmsLevelOne,
   readPcCards,
   readRelicCards,
   relicScore,
@@ -184,16 +185,21 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
     }
     case 'challenge-level': {
       const picks = Array.from(doc.querySelectorAll('#weekly-select .gym-pick'));
-      if (s.chalLevel != null && picks.length) {
-        const p = picks.find((e) => e.getAttribute('data-level') === String(s.chalLevel));
-        if (!p) return { kind: 'pause', why: `badge level ${s.chalLevel} not found`, cause: 'config' };
+      // D-067: "auto" with a missing mega stone plays level 1 – an MVP counts on every level
+      const farm = s.chalLevel == null && s.chalKind === 'arena' && megaFarmsLevelOne(s.megaGoal, state.pcMega);
+      const level = s.chalLevel ?? (farm ? 0 : null);
+      if (level != null && picks.length) {
+        const p = picks.find((e) => e.getAttribute('data-level') === String(level));
+        if (!p) return { kind: 'pause', why: `badge level ${level} not found`, cause: 'config' };
         if (p.classList.contains('is-locked'))
-          return { kind: 'pause', why: `badge level ${s.chalLevel + 1} is locked in your save`, cause: 'config' };
+          return { kind: 'pause', why: `badge level ${level + 1} is locked in your save`, cause: 'config' };
         if (!p.classList.contains('is-sel'))
           return {
             kind: 'click',
-            selector: `#weekly-select .gym-pick[data-level="${s.chalLevel}"]`,
-            why: `select badge level ${s.chalLevel + 1}`,
+            selector: `#weekly-select .gym-pick[data-level="${level}"]`,
+            why: farm
+              ? 'select badge level 1 for the mega goal (an MVP counts on every level, level 1 wins most, D-067)'
+              : `select badge level ${level + 1}`,
           };
       }
       if (shown(doc, '#weekly-select .gym-play'))

@@ -51,6 +51,45 @@ describe('challenge screens (real snapshots)', () => {
     expect(decide(gs(doc), doc, { ...s, chalLevel: 6 }, newMemory()).kind).toBe('pause');
   });
 
+  // D-067 (Änderung 22): an MVP counts on every badge level; chal28 won 15 of 25 on level 1 and 9 of 29 on level 3,
+  // Gible was MVP 7 times against 2. So "auto" plays level 1 while the mega goal has a stone to work for.
+  it('badge level auto with an open mega goal: level 1 (D-067)', () => {
+    const doc = loadFixture('chal-level');
+    const p = {
+      bracelet: true,
+      oras: false,
+      weekend: false,
+      stones: [{ id: 'garchompite', tier: 10, mvp: 6, owned: false, oras: false, line: [443, 444, 445] }],
+    };
+    const d = decide(gs(doc, { pcMega: p }), doc, s, newMemory());
+    expect(d).toMatchObject({ selector: '#weekly-select .gym-pick[data-level="0"]' });
+    expect(d.why).toMatch(/mega/i);
+    // level 1 already selected → play
+    doc.querySelector('.gym-pick.is-sel')!.classList.remove('is-sel');
+    doc.querySelector('.gym-pick[data-level="0"]')!.classList.add('is-sel');
+    expect(decide(gs(doc, { pcMega: p }), doc, s, newMemory())).toMatchObject({ selector: '#weekly-select .gym-play' });
+  });
+
+  it('badge level auto without a mega reason: the preselection as before (D-067)', () => {
+    const doc = loadFixture('chal-level');
+    const p = {
+      bracelet: true,
+      oras: false,
+      weekend: false,
+      stones: [{ id: 'garchompite', tier: 10, mvp: 6, owned: false, oras: false, line: [443, 444, 445] }],
+    };
+    const play = { selector: '#weekly-select .gym-play' };
+    expect(decide(gs(doc, { pcMega: p }), doc, { ...s, megaGoal: 'off' }, newMemory())).toMatchObject(play);
+    expect(decide(gs(doc, { pcMega: { ...p, bracelet: false } }), doc, s, newMemory())).toMatchObject(play);
+    const owned = { ...p, stones: [{ ...p.stones[0]!, mvp: 10, owned: true }] };
+    expect(decide(gs(doc, { pcMega: owned }), doc, s, newMemory())).toMatchObject(play);
+    expect(decide(gs(doc, { pcMega: null }), doc, s, newMemory())).toMatchObject(play);
+    // an explicit level always wins
+    expect(decide(gs(doc, { pcMega: p }), doc, { ...s, chalLevel: 1 }, newMemory())).toMatchObject({
+      selector: '#weekly-select .gym-pick[data-level="1"]',
+    });
+  });
+
   it('PC starter grid is parsed (324 cards, shiny/buff/mega) and the strongest is picked', () => {
     const doc = loadFixture('chal-starter-pc');
     const cards = readPcCards(doc);

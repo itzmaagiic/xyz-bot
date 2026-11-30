@@ -171,7 +171,7 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 - Im Endlos-Modus gibt es in der Simulation keine Level-Grenze mehr, wie im Spiel.
 - Messung `artifacts/chal9` (**60 min**, Stufe 3, Änderungen 1–7): **0 Siege** in 8 abgeschlossenen neuen Runs, 6× Niederlage in der Liga, 2× gegen den 7. Arenaleiter. Änderung 7 bringt also nichts Messbares.
 
-### Zwischenstand Siege auf Stufe 3 (abgeschlossene neue Runs, je etwa 30 min)
+### Zwischenstand Siege auf Stufe 3 (abgeschlossene neue Runs, je etwa 30 min; ab `chal28` steht die Stufe dabei)
 | Messung | Stand | Siege |
 |---|---|---|
 | `chal3` | Änderung 1 | 0 / 5 |
@@ -230,6 +230,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal27b` | + Fragezeichen-Knoten richtig simuliert (60 min) | 5 / 10 |
 | `chal27c` | + Fragezeichen-Knoten richtig simuliert (60 min) | 6 / 11 |
 | `chal27d` | + Fragezeichen-Knoten richtig simuliert (60 min) | 5 / 12 |
+| `chal28a` | A/B: **Stufe 1**, Mega-Ziel (60 min) | **8 / 13** |
+| `chal28b` | A/B: **Stufe 1**, Mega-Ziel (60 min) | 7 / 12 |
+| `chal28c` | A/B: Stufe 3, Mega-Ziel (60 min) | 4 / 13 |
+| `chal28d` | A/B: Stufe 3, Mega-Ziel (60 min) | 5 / 16 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -564,4 +568,23 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Behoben in Pfad-Simulation, Routenwahl und Karten-Heuristik (`src/core/data/question.ts`).
 - Kalibrierung der Arenaleiter-Simulation zum Vergleich (`chal22` bis `chal26`): Bei 99 bis 100 % simulierter Chance gingen 0 Bosskämpfe verloren, bei 90 bis 98 % 2 von 12.
 - Messung `chal27` (Mega-Ziel, sonst wie `chal26`): **22 von 43 (51 %)**, vorher 46 %. Frühe Niederlagen mit Kaumalat: **8 von 22 (36 %)**, vorher 14 von 30 (47 %). Davon 2 auf „?“-Knoten, vorher 4. MVP-Gutschriften für die Kaumalat-Linie: 9 in vier Instanz-Stunden, vorher 11. Die Richtung stimmt, bei dieser Stichprobe ist sie aber noch nicht sicher.
+
+### Änderung 22: Für das Mega-Ziel zählt Stufe 1 (2026-11-30, D-067)
+- Im Spielcode zählt ein MVP auf jeder Orden-Stufe gleich (`recordChallengeRunStats` bei jedem Abschluss). Höhere Stufen bringen nur kumulative Zusatzregeln: ab Stufe 2 Typ-Boni für Trainer, ab Stufe 3 wilde Pokémon 3 Level höher, ab Stufe 6 alle Gegner ×1,1 und so weiter.
+- A/B `chal28`, je zwei Instanzen 60 min, Mega-Ziel automatisch (Knakrackit, im Spielstand 6 von 10):
+
+  | Stufe | Siege | MVP Kaumalat-Linie | MVP anderer Linien | Kaumalat-Runs im Export gewonnen |
+  |---|---|---|---|---|
+  | 1 | **15 von 25 (60 %)** | **7** | 7 | 6 von 12 |
+  | 3 | 9 von 29 (31 %) | 2 | 7 | 1 von 15 |
+
+- Auf Stufe 1 kamen also etwa dreimal so viele Gutschriften für die Ziel-Linie. In einem Profil war der Stein nach 4 Gutschriften frei, danach wählte der Bot Larvitar (Despotarit 0 von 5). Larvitar verlor beide Runs (Lv 14 und Lv 83).
+- Neu: „Automatisch“ spielt Stufe 1, solange ein erreichbarer Stein fehlt. Eine fest eingestellte Stufe gilt immer.
+- Nicht mitgenommen: die einmaligen Belohnungen höherer Stufen, vor allem 2 Mega-Token auf Stufe 7 (= 10 MVP-Siege). Dafür müsste der Bot erst die Stufen 3 bis 6 schaffen, die Quote dort ist nicht gemessen.
+
+### Änderung 23: Die Mega-Linie spielt gegen jeden Champion (2026-11-30, D-068)
+- In `chal28` bekamen alle Hoenn-Runs Reshiram und alle Johto-Runs Regigigas, auch mit offenem Knakrackit. Grund: Das Typ-Duell mit dem Champion floss in die Mindeststärke von 40 % ein. Knakrack greift mit Drache an, gegen Steven (Stahl) ×0,5.
+- Für das Mega-Ziel bringt ein sicherer Reshiram-Sieg nichts, ein verlorener Kaumalat-Run auch nicht. Jede Siegchance der Ziel-Linie ist mehr wert. Ein Run bis zum Champion dauert genauso lange wie ein Sieg.
+- Neu: Die Mindeststärke gilt für die reine Carry-Stärke. Das Typ-Duell ordnet nur noch die Mega-Linien untereinander (Schalter `megaAnyLeague`).
+- A/B `chal29` auf Stufe 1 (über „Automatisch“, also zugleich der Live-Beleg für Änderung 22): a und b mit dem Schalter, c und d ohne.
 

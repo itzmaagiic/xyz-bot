@@ -35,6 +35,12 @@ const DEFAULT_FLAGS = {
    * (fights won + HP share removed in the lost one). Kalos: 10 of 10 won with a Dark member (+25 % crit for all).
    */
   leagueReach: true,
+  /**
+   * D-068 (Änderung 23): a mega line plays against every champion. Viability (MEGA_MIN_CARRY) uses the plain carry
+   * strength, the champion matchup only ranks between mega lines. A won run of a line without a stone brings the
+   * mega goal nothing, so Reshiram's sure Hoenn win is worth less than Gible's chance there.
+   */
+  megaAnyLeague: true,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {

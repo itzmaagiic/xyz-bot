@@ -400,6 +400,20 @@ export class BotController {
       if (!live()) throw new PausedDuringSim();
       return r;
     };
+    // D-067: the badge level "auto" plays level 1 while a mega stone is missing – read before the level is chosen
+    if (
+      this.bridge &&
+      st.screen.kind === 'challenge-level' &&
+      this.view.settings.chalLevel == null &&
+      this.view.settings.megaGoal !== 'off'
+    ) {
+      try {
+        st.pcMega = await ask('megaProgress', {}, 3000);
+      } catch (e) {
+        if (e instanceof PausedDuringSim) return;
+        this.log.warn('mega progress unavailable', String(e));
+      }
+    }
     if (this.bridge && st.screen.kind === 'starter' && this.doc.querySelector('#starter-choices .dex-card')) {
       try {
         const ids = [...new Set(readPcCards(this.doc).map((c) => c.speciesId))];

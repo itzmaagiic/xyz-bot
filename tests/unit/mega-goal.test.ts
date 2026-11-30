@@ -124,6 +124,50 @@ describe('mega goal: the carry comes from a line whose stone is still missing (D
   });
 });
 
+import { afterEach } from 'vitest';
+import { FLAGS } from '../../src/core/flags';
+
+// D-068 (Änderung 23): chal28 gave every Hoenn and Johto run to Reshiram or Regigigas – Garchomp's Dragon move fell
+// below MEGA_MIN_CARRY once the champion matchup was applied. Those wins bring no stone, a lost Gible run brings none
+// either, so for the mega goal only the Gible win counts. Viability is judged on the plain carry strength; the
+// matchup still ranks between mega lines.
+describe('mega line against a champion that resists it (D-068)', () => {
+  const keep = FLAGS.megaAnyLeague;
+  afterEach(() => {
+    FLAGS.megaAnyLeague = keep;
+  });
+  const hoenn = { name: 'Hoenn League', champion: 'Champion Steven', type: 'Steel' };
+  const s2: Record<number, SpeciesStats> = {
+    ...stats,
+    443: { ...stats[443]!, final: { ...stats[443]!.final!, moveType: 'Dragon' } },
+    643: { bst: 680, types: ['Dragon', 'Fire'], moveType: 'Fire', stats: st(100, 120, 100, 90, 150, 120) },
+  };
+  const pc2 = [card(486, { buff: 50 }), card(643), card(443)];
+  const go = () => choosePcStarter(pc2, s2, null, hoenn, { goal: 'auto', progress: progress() });
+
+  it('Hoenn: Gible still plays for Garchompite, with the matchup in the reason', () => {
+    const c = go();
+    expect(pc2[c.index]!.speciesId).toBe(443);
+    expect(c.why).toMatch(/Knakrack 6\/10/);
+    expect(c.why).toMatch(/Steven \(Steel\): Dragon ×0.5/);
+  });
+
+  it('switch off: the matchup decides viability as before (Reshiram)', () => {
+    FLAGS.megaAnyLeague = false;
+    const c = go();
+    expect(pc2[c.index]!.speciesId).toBe(643);
+    expect(c.why).toMatch(/no viable carry/);
+  });
+
+  it('too weak carries stay out against any champion (Banette)', () => {
+    const c = choosePcStarter([card(486, { buff: 50 }), card(353)], stats, null, hoenn, {
+      goal: 'auto',
+      progress: progress({ stones: [stone('banettite', 1, 0, [353, 354])] }),
+    });
+    expect(c.index).toBe(0);
+  });
+});
+
 import { DEFAULT_SETTINGS, normalizeSettings } from '../../src/core/settings';
 import { megaProgress } from '../../src/core/bridge/page-bridge';
 import { MEGA_STONES } from '../../src/core/data/mega';

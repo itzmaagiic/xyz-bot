@@ -131,8 +131,19 @@ export interface MegaGoalInput {
 /**
  * A mega target needs at least this share of the best PC carry's value (D-063): a weak carry loses most runs and
  * an MVP only counts in a won run. Gible (0.45 of Regigigas) passes, Bagon (0.39) and Shuppet (0.21) do not.
+ * Measured on the plain carry strength, without the champion matchup (D-068).
  */
 export const MEGA_MIN_CARRY = 0.4;
+
+/**
+ * D-067 (Änderung 22): an MVP counts on every badge level (recordChallengeRunStats on a clear), the bot wins far
+ * more often on level 1 (chal28: 15 of 25 against 9 of 29 on level 3, Gible MVP 7 against 2). So the badge level
+ * "auto" plays level 1 while a reachable stone is still missing. Without data (bridge failed) nothing changes.
+ */
+export function megaFarmsLevelOne(goal: string, p: MegaProgress | null | undefined): boolean {
+  if (goal === 'off' || !p?.bracelet) return false;
+  return p.stones.some((x) => !x.owned && (!x.oras || p.oras));
+}
 
 const megaLeft = (s: MegaProgress['stones'][0], weekend: boolean) =>
   Math.ceil(Math.max(1, s.tier - s.mvp) / (weekend ? 2 : 1));
@@ -146,6 +157,7 @@ function megaTarget(
   cards: readonly PcCard[],
   mega: MegaGoalInput,
   value: (i: number) => number,
+  strength: (i: number) => number = value,
 ): { index: number; why: string } {
   const p = mega.progress;
   if (!p) return { index: -1, why: '' };
@@ -154,6 +166,7 @@ function megaTarget(
   const want = mega.goal !== 'auto' ? open.filter((x) => x.id === mega.goal) : [];
   const pool = want.length ? want : open;
   const top = Math.max(1e-9, ...cards.map((_, i) => value(i)));
+  const topStrength = Math.max(1e-9, ...cards.map((_, i) => strength(i)));
   let best = -1;
   let bestV = -1;
   let bestStone: MegaProgress['stones'][0] | null = null;
@@ -163,7 +176,7 @@ function megaTarget(
       .sort((a, b) => megaLeft(a, p.weekend) - megaLeft(b, p.weekend))[0];
     if (!st) return;
     const rel = value(i) / top;
-    if (!want.length && rel < MEGA_MIN_CARRY) return;
+    if (!want.length && strength(i) / topStrength < MEGA_MIN_CARRY) return;
     const v = want.length ? rel : (rel * rel) / megaLeft(st, p.weekend);
     if (v > bestV) {
       bestV = v;
@@ -231,6 +244,7 @@ export function choosePcStarter(
   if (fit) cards.forEach((_, i) => score(i) > score(best) && (best = i));
   // D-063: the mega goal picks among the lines whose stone is missing; against a mono-type champion with the matchup
   let megaWhy = '';
+  let megaPick = false;
   if (!isPreferred && mega && mega.goal !== 'off') {
     const champ = FLAGS.leagueStarter && league?.type ? league.type : null;
     const value = (i: number) => {
@@ -238,8 +252,12 @@ export function choosePcStarter(
       const m = moveOf(i);
       return base(i) * championMatchup(m.move, m.types, champ);
     };
-    const t = megaTarget(cards, mega, value);
-    if (t.index >= 0) best = t.index;
+    // D-068: viability on the plain strength, the matchup only ranks (switch off: the matchup decides both)
+    const t = megaTarget(cards, mega, value, FLAGS.megaAnyLeague ? base : value);
+    if (t.index >= 0) {
+      best = t.index;
+      megaPick = true;
+    }
     megaWhy = t.why;
   }
   const options: DecisionOption[] = cards.map((c, i) => ({
@@ -254,7 +272,11 @@ export function choosePcStarter(
   const st = stats[c.speciesId];
   const into = st?.final ? ` → #${st.final.id}${st.final.name ? ' ' + st.final.name : ''}` : '';
   let vs = '';
-  if (fit && league) {
+  const champType0 = FLAGS.leagueStarter && league?.type ? league.type : null;
+  if (megaPick && champType0 && league) {
+    const now = moveOf(best);
+    if (now.move) vs = `; vs ${league.champion} (${champType0}): ${now.move} ×${effectiveness(now.move, [champType0])}`;
+  } else if (fit && league) {
     const now = moveOf(best);
     vs =
       best === usualIdx
