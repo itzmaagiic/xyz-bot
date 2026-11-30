@@ -462,17 +462,25 @@ export class BotController {
     }
     if (!this.bridge || !run || (run.mode !== 'story' && run.mode !== 'challenge')) return;
     const teamSig = run.team.map((m) => `${m.speciesId}:${m.level}:${m.currentHp}`).join(',');
-    try {
-      // D-074/D-075: the line of the run's mega stone (pkbot.megaLearn.pending), read once per stone
-      const pend = this.megaLearn.pending;
-      const wants =
-        (FLAGS.mvpSteer || FLAGS.megaLead) && run.mode === 'challenge' && this.view.settings.megaGoal !== 'off';
-      if (wants && pend && this.mvpLine?.stone !== pend.stone) {
+    // D-074/D-075: the line of the run's mega stone (pkbot.megaLearn.pending), read once per stone. A failed read
+    // only turns the MVP steering off for this stone – the simulations below still run (review D-074)
+    const pend = this.megaLearn.pending;
+    const wants =
+      (FLAGS.mvpSteer || FLAGS.megaLead) && run.mode === 'challenge' && this.view.settings.megaGoal !== 'off';
+    if (wants && pend && this.mvpLine?.stone !== pend.stone) {
+      let line: number[] = [];
+      try {
         const prog = await ask<MegaProgress | null>('megaProgress', {}, 3000);
-        const line = prog?.stones.find((x) => x.id === pend.stone)?.line ?? [];
-        this.mvpLine = line.length ? { stone: pend.stone, line: [...line] } : null;
+        line = [...(prog?.stones.find((x) => x.id === pend.stone)?.line ?? [])];
+      } catch (e) {
+        if (e instanceof PausedDuringSim) return;
+        this.log.warn('mega line unavailable – no MVP steering for this stone', String(e));
       }
-      st.megaLine = wants && pend && this.mvpLine?.stone === pend.stone ? this.mvpLine.line : null;
+      this.mvpLine = { stone: pend.stone, line };
+    }
+    st.megaLine =
+      wants && pend && this.mvpLine?.stone === pend.stone && this.mvpLine.line.length ? this.mvpLine.line : null;
+    try {
       if (st.screen.kind === 'map' && !st.screen.overlay && run.map) {
         const key = `${run.gen}|${run.currentMap}|${run.currentNodeId}|${teamSig}`;
         if (key !== this.simKey) {
@@ -609,7 +617,7 @@ export class BotController {
         }
       }
       if (st.screen.kind === 'elite-prep' && run.team.length > 1) {
-        const key = `${run.currentMap}|${run.eliteIndex}|${teamSig}`;
+        const key = `${run.currentMap}|${run.eliteIndex}|${teamSig}|${st.megaLine?.join('.') ?? ''}`;
         if (key !== this.orderKey) {
           const n = run.team.length;
           const ident = run.team.map((_, i) => i);

@@ -312,7 +312,16 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
         const best = [...os].sort((a, b) => value(b) - value(a) || b.avgAlive - a.avgAlive)[0]!;
         const key = `sim|${screen.signature}|${run.team.map((m) => `${m.speciesId}:${m.level}:${m.currentHp}`).join(',')}`;
         const gain = value(best) - (cur ? value(cur) : 0);
-        if (best.order.join(',') !== ident && gain >= 0.04 && !mem.reorderTried.has(key) && mem.reorderFailures < 2) {
+        // D-074 (review): under steering the win term is scaled by MVP_WIN_WEIGHT – a clearly better win chance at
+        // an MVP chance that is not lower still counts on its own scale
+        const winGain =
+          steer && (best.mvpRate ?? 0) >= (cur?.mvpRate ?? 0) && base(best) - (cur ? base(cur) : 0) >= 0.04;
+        if (
+          best.order.join(',') !== ident &&
+          (gain >= 0.04 || winGain) &&
+          !mem.reorderTried.has(key) &&
+          mem.reorderFailures < 2
+        ) {
           mem.reorderTried.add(key);
           const swaps = starSwaps(
             run.team.map((_, i) => i),

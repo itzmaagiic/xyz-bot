@@ -770,6 +770,13 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Schalter `FLAGS.mvpSteer`, Standard an.
 - Abwägung: Der Bot nimmt in der Liga etwas weniger Siegchance in Kauf, wenn die Chance auf einen MVP-Sieg deutlich steigt. Bei 60 % gegen 55 % Siegchance und 10 % gegen 45 % MVP-Chance wählt er die zweite Reihenfolge. Bei 80 % gegen 30 % und gleicher MVP-Chance bleibt er bei der ersten. Echte Zufallsergebnisse sagt er nie vorher, die Simulation nutzt eigene Seeds (R-239).
 - Prüfung: `tests/unit/mvp-steer.test.ts` (Schadensbilanz, MVP-Prüfung, `orderStats` über Seeds, Wert in der Engine, Schalter, Verdrahtung im Bot). Live: Messung `chal34` (A/B).
+- Nachtrag Code-Review (2026-11-30, Subagent, vor `chal34`): Kern korrekt (Zuordnung `attackerIdx`, frische Bilanz je Seed, `contrib` nur gelesen, Liga-Erkennung). Behoben:
+  - Ein Fehler beim Lesen des Fortschritts schaltet nicht mehr alle Simulationen dieses Ticks ab. Er wird je Stein nur einmal versucht.
+  - Der Cache der Liga-Simulation kennt die Linie.
+  - Unter Lenkung zählt eine klar bessere Siegchance (mindestens 0,04 im alten Wert) bei gleicher MVP-Chance wieder für sich.
+  - Die Tests prüfen jetzt, dass keine Bilanz zwischen Seeds durchsickert (mit Mutationstest geprüft), dass nur die Kette zählt, die den Run beendet, und den Fehlerfall.
+  - Geprüft: `pickRunMVP` wertet alle `contrib`-Einträge aus, auch freigelassene Mitglieder, wie die Simulation.
+  - Offen, weil selten: Mit `FLAGS.jointOrder` (nur in A/B-Builds) kann die Routen-Reihenfolge die Führung der Linie (D-075) überstimmen.
 
 **D-075 – Mega-Linie führt auf der Karte** (2026-11-30, Änderung 29, ergänzt D-074)
 - Anlass: Die Spielstände beim Liga-Eintritt (`league-states` aus `chal29` bis `chal32`, `state.runStats.contrib`) zeigen, wo der MVP verloren geht. Larvitar lag in 36 Liga-Eintritten nur 16-mal im Schaden vorn, im Schnitt mit 36 % des Run-Schadens. Lag die Linie hinten, fehlten meist 50 bis 97 Prozentpunkte. Oft hatte ein gefangenes Letarking oder Muntier 94 bis 98 % des Schadens und Despotar 1 %. Karpador/Garados lag in 21 von 28 Eintritten vorn, Kaumalat/Knakrack in 68 von 75. So große Lücken kann die Liga allein (D-074) nicht schließen. Grund: Auf der Karte führt immer das stärkste Mitglied (D-049), und der Führende macht den Schaden.

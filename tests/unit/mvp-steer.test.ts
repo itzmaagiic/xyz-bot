@@ -3,7 +3,14 @@
 // without its MVP adds nothing to the stone. At the boss that ends the run the simulation also tallies the damage
 // (runBattle's detailedLog, from the run's own contrib on) and rates each order by "won AND the line is MVP".
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { addDamage, contribTally, megaIsMvp, orderStats } from '../../src/core/bridge/simulator';
+import {
+  addDamage,
+  chainEndsRun,
+  contribTally,
+  megaIsMvp,
+  mvpSetup,
+  orderStats,
+} from '../../src/core/bridge/simulator';
 import { FLAGS } from '../../src/core/flags';
 import { detectScreen } from '../../src/core/screens/detector';
 import { DEFAULT_SETTINGS } from '../../src/core/settings';
@@ -84,13 +91,28 @@ describe('orderStats: win and MVP chance of one order over seeded runs (D-074)',
     const base = contribTally({ '1': { speciesId: 246, damage: 500 }, '2': { speciesId: 288, damage: 450 } });
     script = [
       { won: true, log: [attack(0, 100)] }, // Tyranitar 600 vs 450: MVP
-      { won: true, log: [attack(1, 200)] }, // Slaking 650: not
+      { won: true, log: [attack(1, 120)] }, // Slaking 570 > 500: not MVP – it would be if seed 1's damage leaked (600)
       { won: false, log: [attack(0, 100)] }, // lost: no MVP win
     ];
     const r = orderStats(team, chain(), 3, 1, { line: [246, 247, 248], base });
     expect(r.winRate).toBeCloseTo(2 / 3);
     expect(r.mvpRate).toBeCloseTo(1 / 3);
     expect(base.get('1')!.damage).toBe(500); // every seed starts from the same run tally
+  });
+
+  it('only a chain that ends the run gets the MVP tally: the league of region 3, not a gym (D-074)', () => {
+    expect(chainEndsRun({ gauntlet: [{}, {}] }, { regionNumber: 3 })).toBe(true);
+    expect(chainEndsRun({ gauntlet: [] }, { regionNumber: 3 })).toBe(false); // a gym leader of region 3
+    expect(chainEndsRun({ gauntlet: [{}] }, { regionNumber: 2 })).toBe(false);
+    const contrib = { '1': { speciesId: 246, damage: 10 } };
+    expect(mvpSetup([246], true, contrib)?.base.get('1')).toEqual({ speciesId: 246, damage: 10 });
+    expect(mvpSetup([246], false, contrib)).toBeUndefined();
+    expect(mvpSetup(undefined, true, contrib)).toBeUndefined();
+    expect(mvpSetup([246], true, undefined)).toBeUndefined(); // no runStats in this game version
+    const keep = FLAGS.mvpSteer;
+    FLAGS.mvpSteer = false;
+    expect(mvpSetup([246], true, contrib)).toBeUndefined();
+    FLAGS.mvpSteer = keep;
   });
 
   it('without an MVP line there is no mvpRate', () => {
@@ -152,6 +174,14 @@ describe('engine at the boss prep: MVP chance in the order value (D-074)', () =>
       { order: [1, 0], winRate: 0.55, avgAlive: 2, progress: 0.88 },
     ]);
     expect(decide(st2, doc2, s, newMemory()).kind).toBe('click');
+  });
+
+  it('a clearly better win chance at the same MVP chance still reorders (review D-074)', () => {
+    const [st, doc] = prep([
+      { order: [0, 1], winRate: 0.4, avgAlive: 1, progress: 0.8, mvpRate: 0.3 },
+      { order: [1, 0], winRate: 0.52, avgAlive: 1, progress: 0.85, mvpRate: 0.3 },
+    ]);
+    expect(decide(st, doc, s, newMemory())).toMatchObject({ kind: 'reorder', target: [1, 0] });
   });
 
   it('a big loss of win chance is not worth a small MVP gain', () => {
@@ -240,6 +270,28 @@ describe('bot → the run mega line goes to the boss simulation (D-074)', () => 
     await internals.attachSim(st2);
     expect(sent.filter((x) => x.cmd === 'megaProgress')).toHaveLength(1);
     expect(sent.filter((x) => x.cmd === 'simulateBoss')).toHaveLength(2);
+  });
+
+  it('a failed progress read does not stop the simulation and is not repeated (review D-074)', async () => {
+    const { sent, internals } = setup();
+    const bridge = internals.bridge as { request: (cmd: string, args: Record<string, unknown>) => Promise<unknown> };
+    const orig = bridge.request.bind(bridge);
+    bridge.request = async (cmd, args) => {
+      if (cmd === 'megaProgress') {
+        sent.push({ cmd, args });
+        throw new Error('timeout');
+      }
+      return orig(cmd, args);
+    };
+    internals.megaLearn = { lines: {}, pending: { stone: 'tyranitarite', mvp: 1, visit: 'v1' } };
+    const st = elitePrep('challenge');
+    await internals.attachSim(st);
+    expect(st.megaLine).toBeNull();
+    expect(st.orderSim).toHaveLength(1); // the boss simulation still ran
+    const st2 = elitePrep('challenge');
+    st2.run!.eliteIndex = 1;
+    await internals.attachSim(st2);
+    expect(sent.filter((x) => x.cmd === 'megaProgress')).toHaveLength(1);
   });
 
   it('no stone for the run, mega goal off or the switch off: no line', async () => {

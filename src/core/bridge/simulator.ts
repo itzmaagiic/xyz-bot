@@ -295,8 +295,7 @@ async function endlessBossChain(
   }
   if (!teams.length) return null;
   const name = String(sp.archetype?.name ?? 'Boss');
-  // D-074: the league (gauntlet) of the last region ends the run
-  const final = !!sp.gauntlet?.length && es.regionNumber === 3;
+  const final = chainEndsRun(sp, es);
   return { name: teams.length > 1 ? `${name} +${teams.length - 1}` : name, teams, metas, final };
 }
 
@@ -533,6 +532,21 @@ export function megaIsMvp(tally: DamageTally, line: readonly number[]): boolean 
   return !!best && best.damage > 0 && best.speciesId != null && line.includes(best.speciesId);
 }
 
+/** D-074: the league (gauntlet) of the arena's last region ends the run; gyms and earlier trainers do not. */
+export function chainEndsRun(spec: any, es: any): boolean {
+  return !!spec?.gauntlet?.length && es?.regionNumber === 3;
+}
+
+/** D-074: the MVP tally for simulateBoss – only with a line, at a chain that ends the run, with the run's contrib. */
+export function mvpSetup(
+  line: readonly number[] | undefined,
+  final: boolean | undefined,
+  contrib: unknown,
+): { line: readonly number[]; base: DamageTally } | undefined {
+  if (!FLAGS.mvpSteer || !line?.length || !final || !contrib || typeof contrib !== 'object') return undefined;
+  return { line, base: contribTally(contrib) };
+}
+
 /** One battle order over n seeded runs of a boss chain: wins, survivors, progress and (D-074) MVP wins of a line. */
 export function orderStats(
   ordered: any[],
@@ -599,9 +613,7 @@ export async function simulateBoss(req: SimRequest): Promise<SimResult> {
     const boosts = req.boosts?.length ? req.boosts : [0];
     const n = Math.max(1, Math.min(200, req.n ?? 24));
     // D-074: the damage of the run so far, read only (a copy) – only where the chain ends the run
-    const contrib = FLAGS.mvpSteer && req.mvpLine?.length && chain.final ? state.runStats?.contrib : null;
-    const mvp =
-      contrib && typeof contrib === 'object' ? { line: req.mvpLine!, base: contribTally(contrib) } : undefined;
+    const mvp = mvpSetup(req.mvpLine, chain.final, state.runStats?.contrib);
     for (const boost of boosts) {
       const projected = projectTeam(team, boost, !!req.heal);
       for (const order of orders) {
