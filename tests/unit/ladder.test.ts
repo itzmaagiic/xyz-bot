@@ -191,7 +191,7 @@ import type { Platform } from '../../src/platform/types';
 describe('bot → badge ladder attempts (D-073)', () => {
   afterEach(() => vi.restoreAllMocks());
 
-  it('the play click on a ladder level counts an attempt in pkbot.badgeLadder', async () => {
+  it('an attempt counts once the run started (starter screen after the play click), not per click', async () => {
     const store = new Map<string, unknown>();
     const platform: Platform = {
       name: 'userscript',
@@ -216,12 +216,26 @@ describe('bot → badge ladder attempts (D-073)', () => {
     b.view.status = 'running';
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const internals = b as any;
-    vi.spyOn(internals.actor as Actor, 'click').mockImplementation(async (el: Element) => (el.remove(), true));
+    const click = vi.spyOn(internals.actor as Actor, 'click');
+    click.mockImplementation(async () => false); // the first play click has no effect
+    const level = () => (doc.documentElement.innerHTML = loadFixture('chal-level').documentElement.innerHTML);
+    const starter = () => (doc.documentElement.innerHTML = loadFixture('chal-starter-pc').documentElement.innerHTML);
     await b.tick();
     expect(b.view.lastDecision).toMatch(/badge ladder: level 3/);
+    expect(store.get('pkbot.badgeLadder')).toBeUndefined(); // decided, not started
+    click.mockImplementation(async (el: Element) => (el.remove(), true));
+    level();
+    await b.tick(); // the play click is repeated and works
+    starter();
+    await b.tick(); // the run began: one attempt, not two
     expect(store.get('pkbot.badgeLadder')).toEqual({ level: 2, attempts: 1 });
-    doc.documentElement.innerHTML = loadFixture('chal-level').documentElement.innerHTML;
+    starter();
+    await b.tick(); // a second visit of the starter screen without a new play click counts nothing
+    expect(store.get('pkbot.badgeLadder')).toEqual({ level: 2, attempts: 1 });
+    level();
     await b.tick(); // the next run on the same level (it was lost)
+    starter();
+    await b.tick();
     expect(store.get('pkbot.badgeLadder')).toEqual({ level: 2, attempts: 2 });
   });
 });

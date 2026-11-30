@@ -37,7 +37,9 @@ test('bot plays the real game without getting stuck', async () => {
     await page.goto('https://pokelike.xyz/privacy.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate((d) => {
       localStorage.clear();
-      for (const [k, v] of Object.entries(d)) if (!/token|owner|username|run_sync/.test(k)) localStorage.setItem(k, v);
+      // secrets never (R-240); the mega token count is no secret and the ladder measures it (D-073)
+      const secret = (k: string) => k !== 'poke_mega_tokens' && /token|owner|username|run_sync/.test(k);
+      for (const [k, v] of Object.entries(d)) if (!secret(k)) localStorage.setItem(k, v);
     }, data);
   }
   await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
@@ -269,7 +271,9 @@ test('bot plays the real game without getting stuck', async () => {
   );
   // D-073: badge levels earned (data-level) and unused mega tokens before and after – the ladder's result
   const chalAfter = await chalProgress(page);
-  writeFileSync(join(OUT, 'mvp.json'), JSON.stringify({ gained, chalBefore, chalAfter }, null, 1));
+  // the bot's own stores (D-070, D-072, D-073): runs and minutes per stone, ladder attempts – read only
+  const bot = await botStores(ctx);
+  writeFileSync(join(OUT, 'mvp.json'), JSON.stringify({ gained, chalBefore, chalAfter, bot }, null, 1));
   console.log(`[live] run logs: ${bundle.runs.length} runs → ${join(OUT, 'runs-export.json')}`);
   if (process.env.LIVE_SAVE_RUNS === '1') {
     for (const d of writeRunDirs(bundle, join(import.meta.dirname, '..', '..', 'runs')))
@@ -343,6 +347,20 @@ async function saveLeagueDumps(page: import('@playwright/test').Page): Promise<v
     const league = String((JSON.parse(d) as { league?: string }).league ?? 'League').replace(/\W+/g, '-');
     writeFileSync(join(dir, `${String(++leagueDumpNo).padStart(2, '0')}-${league}.json`), d);
   }
+}
+
+/** pkbot.megaLearn and pkbot.badgeLadder from the extension's storage (service worker) – null when unavailable. */
+async function botStores(ctx: import('@playwright/test').BrowserContext): Promise<Record<string, unknown> | null> {
+  const sw = ctx.serviceWorkers()[0];
+  if (!sw) return null;
+  return sw
+    .evaluate(
+      () =>
+        (
+          globalThis as unknown as { chrome: { storage: { local: { get(k: string[]): Promise<object> } } } }
+        ).chrome.storage.local.get(['pkbot.megaLearn', 'pkbot.badgeLadder']) as Promise<Record<string, unknown>>,
+    )
+    .catch(() => null);
 }
 
 /** Badge levels earned in the arena challenge and unused mega tokens (D-073) – read only, null when unavailable. */

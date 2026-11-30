@@ -8,6 +8,7 @@ import {
   MEGA_MIN_RATE,
   megaRate,
   normalizeMegaLearn,
+  pauseMegaLearn,
   settleMegaLearn,
   startMegaLearn,
 } from '../../src/core/strategy/mega-learn';
@@ -202,6 +203,20 @@ describe('mega learning: time per run (D-072)', () => {
     expect(s.lines.gyaradosite).toEqual({ runs: 2, mvp: 1, timed: 1, min: 1.5 });
   });
 
+  it('a pause of the bot does not count as play time (R-265)', () => {
+    // a 3-minute run with a 10-minute pause in between counts 3 minutes
+    let s = startMegaLearn(normalizeMegaLearn(null), { id: 'gyaradosite', mvp: 2 }, 'a:1', 0);
+    s = pauseMegaLearn(s, 10 * 60_000);
+    s = settleMegaLearn(s, progress({ gyaradosite: 2 }), 'a:2', 13 * 60_000);
+    expect(s.lines.gyaradosite).toEqual({ runs: 1, mvp: 0, timed: 1, min: 3 });
+    // without a run in progress, or without a start time, nothing changes
+    const none = normalizeMegaLearn(null);
+    expect(pauseMegaLearn(none, 60_000)).toBe(none);
+    const old = { lines: {}, pending: { stone: 'gyaradosite', mvp: 2, visit: 'a:1' } };
+    expect(pauseMegaLearn(old, 60_000)).toBe(old);
+    expect(pauseMegaLearn(s, 0)).toBe(s);
+  });
+
   it('a stored line without time data and junk time values stay valid', () => {
     expect(normalizeMegaLearn({ lines: { a: { runs: 3, mvp: 1 } } }).lines.a).toEqual({ runs: 3, mvp: 1 });
     expect(normalizeMegaLearn({ lines: { a: { runs: 3, mvp: 1, timed: 9, min: -2 } } }).lines.a).toEqual({
@@ -235,7 +250,7 @@ describe('mega learning: time per run (D-072)', () => {
   const go = (learned: Record<string, { runs: number; mvp: number; timed?: number; min?: number }>) =>
     choosePcStarter(pc4, s4, null, null, { goal: 'auto', progress: p4, learned });
 
-  it('the faster line wins at the same evidence: Magikarp (1.4 min a run) before Larvitar (2.8 min)', () => {
+  it('the faster line wins at the same number of runs: Magikarp (1.4 min a run) before Larvitar (2.8 min)', () => {
     const learned = {
       tyranitarite: { runs: 12, mvp: 1, timed: 12, min: 34 },
       gyaradosite: { runs: 12, mvp: 2, timed: 12, min: 17 },
@@ -257,7 +272,7 @@ describe('mega learning: time per run (D-072)', () => {
 });
 
 // D-076 [eigene Idee]: the player sets the mega tokens (D-073). The overlay names the stone where a token saves the
-// bot the most farming time, from the bot's own runs: Larvitar wins rarely (chal32/chal33 about 1 MVP win in 15
+// bot the most farming time, from the bot's own runs: Larvitar wins rarely (chal32/chal33 about 1 MVP win in 36
 // runs), Magikarp runs are short and win more often.
 import { MEGA_TIP_MIN_RUNS, megaTokenTip } from '../../src/core/strategy/mega-learn';
 

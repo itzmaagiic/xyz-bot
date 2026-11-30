@@ -101,6 +101,16 @@ export function startMegaLearn(
   return { lines: s.lines, pending: { stone: stone.id, mvp: stone.mvp, visit, ...(now != null ? { t: now } : {}) } };
 }
 
+/**
+ * R-265: a pause of the bot (`ms` long) is no play time – the start of the run in progress moves on by the pause.
+ * Without a run in progress or its start time nothing changes (a long gap is caught by MEGA_MAX_RUN_MIN).
+ */
+export function pauseMegaLearn(s: MegaLearn, ms: number): MegaLearn {
+  const p = s.pending;
+  if (!p || p.t == null || !(ms > 0)) return s;
+  return { lines: s.lines, pending: { ...p, t: p.t + ms } };
+}
+
 /** Estimated MVP-win rate of a line: the prior counts like MEGA_LEARN_K runs. */
 export function megaRate(prior: number, line: MegaLearnLine | undefined): number {
   const runs = line?.runs ?? 0;
@@ -120,7 +130,10 @@ export function megaPerHour(prior: number, line: MegaLearnLine | undefined): num
 
 /** D-076: a stone counts for the token tip once its line has this many own runs */
 export const MEGA_TIP_MIN_RUNS = 8;
-/** D-076: prior MVP rate of the tip (about the share of target-line MVP wins per run in chal32/chal33) */
+/**
+ * D-076: prior MVP rate of the tip. Target-line MVP wins per run on level 1 were 5 to 7 % in chal32/chal33; the
+ * mild 10 % keeps a line with few runs from looking hopeless, after 8 own runs the line's own count dominates.
+ */
 export const MEGA_TIP_PRIOR = 0.1;
 /** MVP wins of one mega token (MEGA_TOKEN_MVP, v3.9) */
 export const MEGA_TOKEN_MVP = 5;

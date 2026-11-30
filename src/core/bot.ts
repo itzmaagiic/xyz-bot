@@ -16,6 +16,7 @@ import { isPokeMart, megaStatusFor, megaStoneFor, readPcCards, type MegaProgress
 import {
   megaTokenTip,
   normalizeMegaLearn,
+  pauseMegaLearn,
   settleMegaLearn,
   startMegaLearn,
   type MegaLearn,
@@ -262,6 +263,15 @@ export class BotController {
     this.failCount = 0;
     this.failKey = null;
     this.pendingPause = null;
+    // R-265: the paused minutes are no play time of the mega run in progress
+    if (this.pausedAt != null) {
+      const shifted = pauseMegaLearn(this.megaLearn, Date.now() - this.pausedAt);
+      this.pausedAt = null;
+      if (shifted !== this.megaLearn) {
+        this.megaLearn = shifted;
+        noteRejection('bot:megaLearn', this.persist(MEGA_LEARN_KEY, shifted));
+      }
+    }
     this.log.info('bot started');
     this.emit();
     noteRejection('bot:loop', this.loop());
@@ -269,6 +279,7 @@ export class BotController {
 
   pause(reason: string | null = null, notify = false, kind: PauseKind = 'user'): void {
     const wasRunning = this.view.status === 'running';
+    if (wasRunning) this.pausedAt = Date.now();
     this.epoch++;
     this.view.status = 'paused';
     this.watchdog.reset();
@@ -417,6 +428,10 @@ export class BotController {
   private mvpLine: { stone: string; line: number[] } | null = null;
   private catchKey: string | null = null;
   private catchCache: GameState['catchSim'] = null;
+  /** D-073: the ladder level of the last play click, counted as an attempt once the run began */
+  private ladderPlay: number | null = null;
+  /** R-265: when the bot was paused (null while running) */
+  private pausedAt: number | null = null;
   private swapKey: string | null = null;
   private swapCache: GameState['swapSim'] = null;
 
@@ -700,17 +715,23 @@ export class BotController {
     }
     await this.attachSim(st, live);
     if (!live()) return paused; // a pause during a long simulation: no "last" action (R-011)
+    // D-073: a ladder run counts as an attempt once it began – at the first starter screen after its play click,
+    // so a repeated click counts once; a run on another level (the game's own badge) counts nothing
+    if (st.screen.kind === 'starter' && this.ladderPlay != null) {
+      const level = this.ladderPlay;
+      this.ladderPlay = null;
+      const badge = st.run?.challenge?.badge;
+      if (badge == null || badge === level) {
+        this.ladder = noteLadderStart(this.ladder, level);
+        await this.persist(LADDER_KEY, this.ladder);
+      }
+    }
     const d = decide(st, this.doc, this.view.settings, this.mem);
     this.trackRun(st, d);
-    // D-073: a run started on a ladder level counts as an attempt there
     if (st.screen.kind === 'challenge-level' && d.kind === 'click' && d.selector === '#weekly-select .gym-play') {
       const cfg = this.view.settings;
       const farm = cfg.chalLevel == null && cfg.chalKind === 'arena';
-      const l = farm ? ladderLevel(readGymPicks(this.doc), cfg.megaGoal, st.pcMega, this.ladder).level : null;
-      if (l != null) {
-        this.ladder = noteLadderStart(this.ladder, l);
-        await this.persist(LADDER_KEY, this.ladder);
-      }
+      this.ladderPlay = farm ? ladderLevel(readGymPicks(this.doc), cfg.megaGoal, st.pcMega, this.ladder).level : null;
     }
     if (st.screen.kind === 'starter' && d.kind === 'click' && d.selector === '#starter-choices .dex-card') {
       // R-262: the overlay shows the stone this carry works toward

@@ -124,4 +124,17 @@ describe('bot → mega learning (D-070)', () => {
     expect(b.view.megaTokens).toBe(2);
     expect(b.view.megaTokenTip).toBeNull();
   });
+
+  it('a pause of the bot moves the run start on: paused minutes are no play time (R-265)', async () => {
+    const { b, internals } = setup(() => 0);
+    let now = 1_000_000;
+    vi.spyOn(Date, 'now').mockImplementation(() => now);
+    await b.tick(); // the starter is clicked, the run noted at `now`
+    expect(internals.megaLearn.pending).toMatchObject({ stone: 'tyranitarite', t: 1_000_000 });
+    b.pause('paused by user');
+    now += 10 * 60_000;
+    b.start();
+    b.pause('paused by user'); // stop the loop again
+    expect(internals.megaLearn.pending.t).toBe(1_000_000 + 10 * 60_000);
+  });
 });
