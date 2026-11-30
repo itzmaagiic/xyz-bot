@@ -242,6 +242,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal30b` | A/B: Level wie im Spiel (60 min) | 3 / 13 |
 | `chal30c` | A/B: Level +2 je Sieg wie bisher (60 min) | 4 / 13 |
 | `chal30d` | A/B: Level +2 je Sieg wie bisher (60 min) | 4 / 14 |
+| `chal31a` | Mega-Ziel lernt (D-070), Untergrenze 10 % (120 min) | 6 / 26 |
+| `chal31b` | Mega-Ziel lernt (D-070), Untergrenze 10 % (120 min) | 8 / 31 |
+| `chal31c` | Mega-Ziel lernt (D-070), Untergrenze 10 % (120 min) | 5 / 24 |
+| `chal31d` | Mega-Ziel lernt (D-070), Untergrenze 10 % (120 min) | 6 / 32 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -271,7 +275,7 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 4. Challenges/Battle Tower: Traits, Augments und Relics (`buildTraitsConfig` speist die Kampf-Engine, die Simulation lässt
    sich dort weiterverwenden).
 5. **Mega-Ziel, Steine der Stufe 1** (Befund 2026-11-30): Im Spielstand vom 25.11. fehlen acht Steine, für die ein einziger MVP-Sieg reicht und deren Linie im PC ist: Ampharos, Stolloss, Lohgock, Rexblisar, Banette, Voltenso, Flunkifer, Meditalis. Ihre Carrys liegen bei 11 bis 33 % von Regigigas und fallen unter `MEGA_MIN_CARRY`. Nach der Formel (Stärke² ÷ fehlende Siege) wären Ampharos (0,11) und Stolloss (0,09) schneller als Despotarit (0,05). Der Nutzer will aber vor allem die Steine, für die man viele Siege braucht. Deshalb bleibt es vorerst so. Offen ist die Siegquote eines so schwachen Carrys auf Stufe 1. Eine Messung mit festem Ziel (etwa „ampharosite“) würde das klären. Bis dahin kann der Nutzer einen solchen Stein unter „Mega-Ziel“ selbst wählen.
-6. **Larvitar als Carry:** 1 von 8 Runs gewonnen und dabei nicht MVP (`chal28`, `chal29`). Ob das Zufall ist oder die Frühphase, zeigt erst eine größere Stichprobe.
+6. **Larvitar als Carry:** 1 von 8 Runs gewonnen und dabei nicht MVP (`chal28`, `chal29`). Ob das Zufall ist oder die Frühphase, zeigt erst eine größere Stichprobe. Nachtrag `chal31`: 2 MVP-Siege in 33 Runs, Karpador 3 in 29, Latios 1 in 10. Nach dem ersten Stein tragen die übrigen Linien im Spielstand vom 25.11. alle schwach (etwa 1 MVP-Gutschrift pro Instanz-Stunde). Die Siegquote dieser Linien zu heben ist der nächste große Hebel, etwa durch Schutz des Carrys in der Frühphase (Larvitar lag mehrmals bei Lv 6 bis 7, das übrige Team bei Lv 12).
 
 ## Meta aus Guides und Videos (Recherche 2026-11-28)
 Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/traits/`, `/en/challenge/passive-items/`, `/en/tutos-youtube/`), sie fasst YouTube-Videos von „Les Tutos de Lead“, „DeMoxGaMing“ und „JaggerGrimm“ zusammen. Dazu pokelike.wiki (`/guides/elite-four/`, `/traits/`). Fandom-Wiki, pokelike.site und pokelikeguide.cc waren aus der Umgebung nicht lesbar.
@@ -626,4 +630,9 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Die Carry-Formel bewertet die Endform. Larvitar und Karpador sehen dort brauchbar aus, sterben aber auf dem Weg. Das Spiel führt keine Bilanz pro Starter, also zählt der Bot selbst: pro Stein Runs als Carry und MVP-Siege daraus.
 - Geschätzte MVP-Quote = (MVP-Siege + 4 · Vorwert) ÷ (Runs + 4), Vorwert = (Stärke ÷ bester Carry)². Unter 10 % fällt eine Linie aus dem automatischen Ziel, bei Larvitar nach 7 Runs ohne MVP-Sieg. Eine Linie, die oft gewinnt, steigt dafür im Rang.
 - Im Spielstand des Nutzers lernt der Bot so, welche Linien bei ihm wirklich tragen. Das hängt auch von Vitaminen und Shinys ab, die die Formel nur grob kennt.
+- Ergebnis `chal31` (vier Instanzen je 120 min, Spielstand vom 25.11.): 25 von 113 Siegen. Knakrackit war in jeder Instanz nach etwa 6 bis 12 Runs fertig, 16 MVP-Gutschriften in etwa 35 Runs. Danach: Larvitar 2 MVP-Siege in 33 Runs, Karpador 3 in 29, Latios 1 in 10, Latias 0 in 4. Das Lernen läuft live, die Begründungen zählen mit und nennen herausgefallene Linien. Fehler: Die Untergrenze von 10 % sortierte Larvitar nach 7 Runs aus. Zwei Instanzen spielten danach Latios und Latias (50 Siege bis zum Stein). Siehe Änderung 26.
 
+### Änderung 26: Untergrenze des Mega-Lernens 5 % (2026-11-30, D-071, R-264)
+- Die schwachen Linien liegen bei 6 bis 10 % MVP-Quote, die Grenze von 10 % schnitt mitten hinein. Der Rangwert (Quote ÷ fehlende Siege) hielt Larvitar noch vorn: 5 Siege bei etwa 6 % sind etwa 80 Runs, 50 Siege bei 8 % etwa 600.
+- Neue Grenze 5 %: Larvitar fällt erst nach 18 Runs ohne MVP-Sieg heraus, Karpador nach 10, Latios nach 21. Die Grenze sortiert nur noch hoffnungslose Linien aus, damit der Bot ab und zu gewinnt.
+- Messung `chal32`: vier Instanzen je 120 min mit einem privaten Testspielstand, in dem Knakrackit schon fertig ist. So misst sie direkt die Phase nach dem ersten Stein.

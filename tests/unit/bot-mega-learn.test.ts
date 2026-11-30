@@ -96,9 +96,9 @@ describe('bot → mega learning (D-070)', () => {
 
   it('a line that failed many runs is dropped: the strongest carry again, with the reason', async () => {
     const { b, internals } = setup(() => 0);
-    internals.megaLearn = { lines: { tyranitarite: { runs: 18, mvp: 0 } }, pending: null };
+    internals.megaLearn = { lines: { tyranitarite: { runs: 30, mvp: 0 } }, pending: null };
     await b.tick();
     expect(b.view.lastDecision).toMatch(/#486/);
-    expect(b.view.lastDecision).toMatch(/dropped Despotar \(MVP in 0 of 18 runs\)/);
+    expect(b.view.lastDecision).toMatch(/dropped Despotar \(MVP in 0 of 30 runs\)/);
   });
 });

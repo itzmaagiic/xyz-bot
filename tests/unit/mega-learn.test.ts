@@ -78,7 +78,7 @@ describe('mega learning store (D-070)', () => {
     expect(megaRate(0.27, undefined)).toBeCloseTo(0.27);
     expect(megaRate(0.27, { runs: 18, mvp: 0 })).toBeCloseTo((MEGA_LEARN_K * 0.27) / (18 + MEGA_LEARN_K));
     expect(megaRate(0.37, { runs: 20, mvp: 10 })).toBeGreaterThan(0.45);
-    expect(MEGA_MIN_RATE).toBe(0.1);
+    expect(MEGA_MIN_RATE).toBe(0.05);
   });
 });
 
@@ -124,11 +124,11 @@ describe('the mega goal weighs what its lines achieved (D-070)', () => {
     expect(pc[pick(null).index]!.speciesId).toBe(443);
   });
 
-  it('a line that never brought an MVP in many runs drops out (Larvitar 0 of 18)', () => {
+  it('a line that never brought an MVP in many runs drops out (Larvitar 0 of 30)', () => {
     const only = progress({ tyranitarite: 0 });
-    const c = pick({ tyranitarite: { runs: 18, mvp: 0 } }, only);
+    const c = pick({ tyranitarite: { runs: 30, mvp: 0 } }, only);
     expect(pc[c.index]!.speciesId).toBe(486);
-    expect(c.why).toMatch(/Despotar.*0 of 18/);
+    expect(c.why).toMatch(/Despotar.*0 of 30/);
   });
 
   it('a few failed runs are not enough to drop it', () => {
@@ -143,6 +143,32 @@ describe('the mega goal weighs what its lines achieved (D-070)', () => {
     expect(pc[pick(null, two).index]!.speciesId).toBe(246); // 8 wins left for Garchomp, 5 for Tyranitar
     const c = pick({ tyranitarite: { runs: 6, mvp: 0 }, garchompite: { runs: 10, mvp: 6 } }, two);
     expect(pc[c.index]!.speciesId).toBe(443);
+  });
+
+  // D-071: chal31a/c dropped Larvitar (Despotarit, 5 to go) after 7 runs without an MVP win and played Latios for
+  // Latiosite (50 to go): 1 MVP win in 13 Latios and Latias runs. By the rank value Larvitar was still ahead.
+  it('7 failed runs do not drop the line closest to its stone in favour of a 50-win stone (chal31)', () => {
+    const latios: SpeciesStats = {
+      bst: 600,
+      types: ['Dragon', 'Psychic'],
+      stats: st(80, 90, 80, 110, 130, 110),
+    };
+    const pc3 = [...pc, card(381, { buff: 50 })];
+    const s3 = { ...stats, 381: latios };
+    const p3: MegaProgress = {
+      ...progress({ tyranitarite: 0 }),
+      stones: [
+        ...progress({ tyranitarite: 0 }).stones,
+        { id: 'latiosite', tier: 50, mvp: 0, owned: false, oras: false, line: [381] },
+      ],
+    };
+    const c = choosePcStarter(pc3, s3, null, null, {
+      goal: 'auto',
+      progress: p3,
+      learned: { tyranitarite: { runs: 7, mvp: 0 } },
+    });
+    expect(pc3[c.index]!.speciesId).toBe(246);
+    expect(c.why).toMatch(/Despotar 0\/5.*MVP in 0 of 7 runs/);
   });
 
   it('a stone the user chose stays, whatever the evidence', () => {

@@ -19,8 +19,12 @@ export interface MegaLearn {
 
 /** weight of the prior (carry strength²) in runs */
 export const MEGA_LEARN_K = 4;
-/** below this estimated MVP rate a line drops out of the auto goal once it has played (D-070) */
-export const MEGA_MIN_RATE = 0.1;
+/**
+ * Below this estimated MVP rate a line drops out of the auto goal once it has played (D-070). 5 % (D-071): at 10 %
+ * chal31 dropped Larvitar (5 MVP wins to go, about 6 % over all chal31 runs) after 7 runs and moved on to Latios, 50 to go.
+ * The rank value (rate ÷ wins to go) still favoured Larvitar; the floor only keeps hopeless lines out.
+ */
+export const MEGA_MIN_RATE = 0.05;
 
 const count = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : null);
 
