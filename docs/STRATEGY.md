@@ -266,6 +266,8 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 3. Mehr Stichproben auf der Endmap (die Kettenwahrscheinlichkeit ist dort klein und verrauscht).
 4. Challenges/Battle Tower: Traits, Augments und Relics (`buildTraitsConfig` speist die Kampf-Engine, die Simulation lässt
    sich dort weiterverwenden).
+5. **Mega-Ziel, Steine der Stufe 1** (Befund 2026-11-30): Im Spielstand vom 25.11. fehlen acht Steine, für die ein einziger MVP-Sieg reicht und deren Linie im PC ist: Ampharos, Stolloss, Lohgock, Rexblisar, Banette, Voltenso, Flunkifer, Meditalis. Ihre Carrys liegen bei 11 bis 33 % von Regigigas und fallen unter `MEGA_MIN_CARRY`. Nach der Formel (Stärke² ÷ fehlende Siege) wären Ampharos (0,11) und Stolloss (0,09) schneller als Despotarit (0,05). Der Nutzer will aber vor allem die Steine, für die man viele Siege braucht. Deshalb bleibt es vorerst so. Offen ist die Siegquote eines so schwachen Carrys auf Stufe 1. Eine Messung mit festem Ziel (etwa „ampharosite“) würde das klären. Bis dahin kann der Nutzer einen solchen Stein unter „Mega-Ziel“ selbst wählen.
+6. **Larvitar als Carry:** 1 von 8 Runs gewonnen und dabei nicht MVP (`chal28`, `chal29`). Ob das Zufall ist oder die Frühphase, zeigt erst eine größere Stichprobe.
 
 ## Meta aus Guides und Videos (Recherche 2026-11-28)
 Quellen: pokelike-guide.fr (`/en/challenge/`, `/en/challenge/strategy/`, `/en/traits/`, `/en/challenge/passive-items/`, `/en/tutos-youtube/`), sie fasst YouTube-Videos von „Les Tutos de Lead“, „DeMoxGaMing“ und „JaggerGrimm“ zusammen. Dazu pokelike.wiki (`/guides/elite-four/`, `/traits/`). Fandom-Wiki, pokelike.site und pokelikeguide.cc waren aus der Umgebung nicht lesbar.
