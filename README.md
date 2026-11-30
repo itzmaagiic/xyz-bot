@@ -9,7 +9,8 @@ Die Kämpfe laufen im Spiel automatisch. Eine Codebasis liefert zwei Ziele:
 | Ziel | Datei | Für |
 |---|---|---|
 | Chrome-Erweiterung (Manifest V3) | `dist/chrome/` (entpackt) und `dist/pokelike-bot-chrome-<version>.zip` | Chrome, Edge, Opera, Brave |
-| Userscript | `dist/pokelike-bot.user.js` (+ `.meta.js`) | „Userscripts“ (Safari iOS/iPadOS/macOS), Tampermonkey, Violentmonkey |
+| Userscript für iPhone/iPad | `dist/pokelike-bot.page.user.js` (+ `.page.meta.js`) | „Userscripts“ (Safari iOS/iPadOS) |
+| Userscript für Desktop | `dist/pokelike-bot.user.js` (+ `.meta.js`) | Tampermonkey, Violentmonkey, „Userscripts“ (Safari macOS) |
 
 > Fan-Projekt, nicht mit Nintendo/Game Freak/The Pokémon Company oder pokelike verbunden. Nutzung auf eigene Verantwortung.
 
@@ -38,10 +39,14 @@ npm run build:userscript   # nur dist/pokelike-bot.user.js + .meta.js
 ### iPhone / iPad (Safari) mit der App „Userscripts“
 1. Die kostenlose App **Userscripts** (Justin Wasack) aus dem App Store installieren.
 2. Unter Einstellungen → Safari → Erweiterungen „Userscripts“ einschalten und **für pokelike.xyz erlauben**.
-3. Die Datei `dist/pokelike-bot.user.js` in den Userscripts-Ordner legen (z. B. über die Dateien-App/iCloud). Alternativ
-   die `.user.js` in Safari öffnen und über das Userscripts-Symbol in der Adressleiste installieren.
-4. pokelike.xyz in Safari öffnen. Das Overlay erscheint. Auf dem Handy wird es über die Overlay-Buttons bedient,
-   Tastenkürzel gibt es dort nur mit Hardware-Tastatur.
+3. Die Datei **`dist/pokelike-bot.page.user.js`** („Pokelike Bot (iPhone)“) in den Userscripts-Ordner legen (z. B. über
+   die Dateien-App/iCloud). Sie läuft direkt in der Seite und braucht keine Zusatz-Rechte. Die Variante
+   `pokelike-bot.user.js` startet in dieser App auf dem iPhone nicht (D-066).
+4. pokelike.xyz in Safari öffnen, den Tab nach dem Installieren einmal ganz schließen und neu öffnen. Oben erscheint kurz
+   „Pokelike Bot startet …“, danach unten das Overlay mit **Start**. Erscheint oben gar nichts, läuft das Skript nicht:
+   im Safari-Menü links in der Adressleiste unter „Userscripts“ prüfen, ob es eingeschaltet ist. Auf dem Handy wird
+   der Bot über die Overlay-Buttons bedient, Tastenkürzel gibt es dort nur mit Hardware-Tastatur.
+5. Bot-Einstellungen liegen in dieser Variante im Speicher der Seite unter `pkbot.*`, die Spieldaten bleiben unberührt.
 
 ### Tampermonkey / Violentmonkey (Desktop)
 Im Dashboard **Neues Skript** wählen, den Inhalt von `dist/pokelike-bot.user.js` einfügen und speichern, oder die Datei

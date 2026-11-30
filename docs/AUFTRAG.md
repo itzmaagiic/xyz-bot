@@ -167,6 +167,12 @@ Einordnung: siehe D-040. Bezug: „R4.2 **Challenges (Schwerpunkt)**“ in den f
 
 Einordnung: siehe D-063 und R-262.
 
+## Vorgabe des Nutzers (2026-11-30, wörtlich)
+
+> Startet alles gut, mach die nächsten Schritte alleine und benachrichtige mich wirklich nur wenn es wirklich nötig ist
+
+Einordnung: bezieht sich auf die iPhone-Variante des Userscripts (D-066). Arbeitsweise: selbstständig weiter, Meldungen an den Nutzer nur, wenn sie wirklich nötig sind.
+
 ## Frühere Anforderungen aus dem Vorgänger-Branch (wörtlich, `claude/pokelike-bot-extension-skalzp:docs/REQUIREMENTS.md`, Stand 2026-11-25)
 
 _Das ist kein Originaltext des Nutzers, sondern die Anforderungsliste früherer Sessions, abgeleitet aus Gesprächen mit dem Nutzer. Sie ist hier unverändert gesichert, damit nichts verloren geht. Die Zuordnung zu den R-IDs steht am Ende von REQUIREMENTS.md, die Konflikte mit dem Hauptauftrag regeln D-017 bis D-020._

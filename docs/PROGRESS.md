@@ -1,6 +1,6 @@
 # Fortschritt
 
-**Stand:** 2026-11-29
+**Stand:** 2026-11-30
 **Aktuelle Phase:** P3
 _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt Phase 3: Kern, Zustand, Bildschirme, Aktionen, Logs und Baseline-Run, siehe `docs/PLAN.md`.)_
 
@@ -10,7 +10,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Änderung 19 (D-061), gemessen:** Jedes Mitglied gibt dem ganzen Team seinen Typ-Bonus (Kalos mit Unlicht-Mitglied: 10 von 10). Bei Fang-Gleichstand entscheidet jetzt die Reichweite in der Liga. `chal24`: mit 13 von 18, ohne 11 von 19, aber die Regel griff nur 2-mal, also Zufall. Seit D-060 zusammen 49 von 74 (66 %); Kanto 9 von 14, Kalos 9 von 12.
   - **Änderung 20 (D-063, R-262), Vorgabe des Nutzers:** Mega-Steine. Ein Stein kommt über MVP-Siege seiner Linie, der Carry ist der MVP. Einstellung „Mega-Ziel“ (Standard automatisch). `chal26`: Kaumalat für Knakrackit, 22 von 48 Siegen, 11 MVP-Gutschriften in vier Instanz-Stunden, danach automatisch das nächste Ziel. Offen: Fortschritt im Overlay, frühe Niederlagen schwacher Carrys.
   - **Änderung 21 (D-064):** „?“-Knoten sind in Challenges zu etwa 75 % Kämpfe, die Simulation rechnete mit 42 %. Behoben. `chal27`: 22 von 43, frühe Niederlagen mit Kaumalat 8 von 22 statt 14 von 30.
-  - **iPhone (D-065, D-066):** Beim Nutzer startete das Userscript nicht, ein Seiten-Skript läuft dort. Neu: Startanzeige und Seiten-Variante `pokelike-bot.page.user.js`. Rückmeldung des Nutzers steht aus.
+  - **iPhone (D-065, D-066):** Die Content-Variante startete beim Nutzer nicht. Die Seiten-Variante `pokelike-bot.page.user.js` läuft dort, vom Nutzer bestätigt am 2026-11-30, README angepasst. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054). Verlauf aller Änderungen: „Erledigt“ und STRATEGY.md.
 
 ## Nächster Schritt

@@ -677,3 +677,4 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - `npm run check:userscript` prüft beide Varianten. Die Seiten-Variante darf keine GM-Rechte haben.
 - Offen: Bestätigung durch den Nutzer auf dem echten iPhone. Läuft die Seiten-Variante dort, wird sie die empfohlene Datei fürs iPhone. R-103 bleibt dann für Tampermonkey und Violentmonkey stehen, mit Nachtrag.
 - Prüfung: `tests/e2e/userscript.spec.ts` „page variant“ (Desktop und drei iPhone-Viewports, ohne GM in der Hauptwelt).
+- Nachtrag (2026-11-30): Der Nutzer bestätigt auf seinem iPhone: „Startet alles gut“ mit `pokelike-bot.page.user.js`. Die Seiten-Variante ist damit die empfohlene Datei für die App „Userscripts“ auf iPhone und iPad. Die Content-Variante bleibt für Tampermonkey und Violentmonkey. R-103 gilt weiter für sie, mit Verweis auf D-066.
