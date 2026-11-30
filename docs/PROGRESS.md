@@ -6,12 +6,8 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 
 ## In Arbeit
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
-  - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf der Änderungen 12–24 unter „Erledigt“ und in STRATEGY.md.
-  - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-070, R-262 bis R-264):** Carry aus einer Linie, deren Stein fehlt. „Automatisch“ spielt dafür Stufe 1 (D-067), auch gegen Steven und Lance (D-068). Stufe 1 mit Mega-Ziel: 36 von 69 Siegen, je Instanz-Stunde etwa 2 bis 4 MVP für die Ziel-Linie.
-  - **Orden-Leiter (D-073, R-266 ✅):** Der stärkste Hebel für die Steine: In `chal33` holten beide Leiter-Instanzen Stufe 7 und damit 2 Mega-Token (10 MVP-Siege) in 35 bzw. 54 Minuten. Stufe 1 bringt nur etwa 0,8 MVP-Siege pro Instanz-Stunde.
-  - **Generalprobe `chal35` (erledigt):** vier Instanzen mit dem Spielstand vom 25.11. und allen Standards. In jeder Instanz war die Leiter nach 42 bis 72 Minuten fertig (Token 1 → 3, direkt gelesen), danach Knakrackit nach 83 bis 114 Minuten. 39 Siege in 92 Runs.
-  - **Orden-Leiter im Overlay (D-077, R-269):** Zeile „Stufe 5, Ziel 7 (2 Mega-Token) / Versuch 2/12, Mega-Linie wartet“, damit klar ist, warum während der Leiter nicht die Mega-Linie spielt. UI-Review gemacht, Funde behoben (kürzere Texte, 14 px auf dem iPhone, Farbfehler), E2E auf 4 Viewports bestanden, R-269 ✅.
-  - **Token-Tipp (D-076, R-268):** Bei freien Token nennt das Overlay den Stein, bei dem ein Token dem Bot die meiste Farm-Zeit spart („Tipp: auf Despotar, spart etwa 4 h Farmen“). UI-Review, E2E und Live-Beleg (`chal35a`: „Despotar … etwa 7 h“) erledigt, R-268 ✅.
+  - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf unter „Erledigt“ und in STRATEGY.md.
+  - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-077, R-262 bis R-269 ✅):** „Automatisch“ holt erst mit dem stärksten Carry die Orden bis Stufe 7 (2 Mega-Token), dann farmt es Stufe 1 mit der Linie eines fehlenden Steins, lenkt den MVP auf sie und zeigt, wo ein Token am meisten spart. Generalprobe `chal35` mit dem Spielstand des Nutzers: Leiter nach 42 bis 72 min, Knakrackit nach 83 bis 114 min.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 
@@ -135,6 +131,10 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-11-30 · Generalprobe `chal35` und Overlay-Zeilen (D-076, D-077, R-268 ✅, R-269 ✅):
+  - **Generalprobe:** vier Instanzen mit dem Spielstand vom 25.11. und allen Standards, 39 Siege in 92 Runs. In jeder Instanz war die Leiter nach 42 bis 72 Minuten fertig (Token 1 → 3, direkt gelesen), danach Knakrackit nach 83 bis 114 Minuten.
+  - **Orden-Leiter im Overlay (D-077):** „Stufe 5, Ziel 7 (2 Mega-Token) / Versuch 2/12, Mega-Linie wartet“. **Token-Tipp (D-076):** „Tipp: auf Despotar, spart etwa 4 h Farmen“, live gesehen in `chal35a`.
+  - UI-Review gemacht, Funde behoben: kürzere Texte, 14 px auf dem iPhone, Farbfehler der Wertzeilen. E2E auf 4 Viewports bestanden.
 - 2026-11-30 · MVP-Lenkung, Änderung 29 (D-074, D-075, R-267 ✅), Messung `chal34` (A/B, 4 × 120 min, Leiter aus):
   - Mit Lenkung 7 von 8 Siegen mit MVP der Ziel-Linie (etwa 1,75 pro Instanz-Stunde), ohne 2 von 5 (etwa 0,5). Ohne Lenkung lag der Anteil über `chal32` bis `chal34` bei 14 von 32. Die Siegquote sank nicht (8 von 58 gegen 5 von 60).
   - Beim Liga-Eintritt lag die Linie mit Führung auf der Karte in 19 von 21 Fällen im Schaden vorn, ohne in 9 von 18.
