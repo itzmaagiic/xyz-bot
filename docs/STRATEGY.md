@@ -238,6 +238,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal29b` | A/B: Mega-Linie gegen jeden Champion, Stufe 1 automatisch (60 min) | 6 / 10 |
 | `chal29c` | A/B: ohne, Stufe 1 automatisch (60 min) | **8 / 10** |
 | `chal29d` | A/B: ohne, Stufe 1 automatisch (60 min) | 3 / 10 |
+| `chal30a` | A/B: Level wie im Spiel (60 min) | 6 / 13 |
+| `chal30b` | A/B: Level wie im Spiel (60 min) | 3 / 13 |
+| `chal30c` | A/B: Level +2 je Sieg wie bisher (60 min) | 4 / 13 |
+| `chal30d` | A/B: Level +2 je Sieg wie bisher (60 min) | 4 / 14 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -615,4 +619,6 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 
 - Folge: Routen mit vielen wilden Kämpfen sahen zu gut aus, Fang-Knoten zu schlecht. Das trifft vor allem schwache Carrys am Anfang, also genau das Mega-Ziel.
 - Neu: `winLevels` bildet `applyLevelGain` samt Boni nach (Glücks-Ei, Relikte `post_combat_lvl`, `exp_share`, `bug_relevel`, Metamorphose, Challenge-eigener Level-Gewinn). Schalter `winLevels`. A/B `chal30` folgt nach `chal29`.
+- Ergebnis `chal30` (je zwei Instanzen 60 min, Stufe 1): mit 9 von 26 Siegen, 6 MVP, 6 frühe Niederlagen; ohne 8 von 27, 8 MVP, 6 frühe Niederlagen. Neutral, die Korrektur bleibt an.
+- Auffällig in `chal30`: Nach Knakrackit wählte das Mega-Ziel Larvitar (Despotarit) und, gegen Steven, Karpador (Garados). Larvitar steht über `chal28` bis `chal30` bei 2 von 18 Siegen und war dabei nie MVP, Karpador bei 0 von 7, meist tot vor Lv 15. Siehe Änderung 25.
 

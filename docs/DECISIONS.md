@@ -707,4 +707,5 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Folge des Fehlers: Routen mit vielen wilden Kämpfen sahen besser aus, als sie sind. Ein Fang-Knoten verlor gegen einen wilden Kampf, auch mit nur einem Mitglied im Team.
 - Entscheidung: `winLevels` im Simulator bildet `applyLevelGain` nach, mit dem Zufall der Simulation (eigene Seeds, R-239). Die Routenwahl ohne Pfad-Simulation rechnet mit +1 für wild, +2 für Trainer und dem Mittel für „?“. Schalter `FLAGS.winLevels`, Standard an.
 - Prüfung: `tests/unit/sim-levels.test.ts`, `tests/unit/sim-route.test.ts`. Live: A/B `chal30` nach dem Ende von `chal29`.
+- Nachtrag nach `chal30` (2026-11-30, je zwei Instanzen 60 min, Stufe 1, Mega-Ziel): mit der Korrektur 9 von 26 Siegen, 6 MVP für die Kaumalat-Linie, 6 frühe Niederlagen unter Lv 30; ohne 8 von 27, 8 MVP, 6 frühe Niederlagen. Kein messbarer Unterschied. Die Korrektur bleibt an, weil sie das Spiel richtig abbildet.
 
