@@ -13,7 +13,14 @@ import { decide, newMemory, type EngineMemory } from './strategy/engine';
 import { enumeratePaths, evaluatePath, routeContext } from './strategy/sim-route';
 import { FLAGS } from './flags';
 import { isPokeMart, megaStatusFor, megaStoneFor, readPcCards, type MegaProgress } from './strategy/challenge';
-import { normalizeMegaLearn, settleMegaLearn, startMegaLearn, type MegaLearn } from './strategy/mega-learn';
+import {
+  megaTokenTip,
+  normalizeMegaLearn,
+  settleMegaLearn,
+  startMegaLearn,
+  type MegaLearn,
+} from './strategy/mega-learn';
+import { MEGA_STONE_NAME } from './data/mega';
 import { ladderLevel, noteLadderStart, normalizeLadder, readGymPicks, type LadderState } from './strategy/ladder';
 import type { Decision, GameState } from './types';
 import type { Platform } from '../platform/types';
@@ -59,6 +66,8 @@ export interface BotView {
   mega: { name: string; mvp: number; tier: number } | null;
   /** D-073: unused mega tokens in the save (the player sets them), null while unknown */
   megaTokens: number | null;
+  /** D-076: the stone where one token saves the bot the most farming time (own runs), null without enough data */
+  megaTokenTip: { name: string; mvp: number; hours: number } | null;
 }
 
 const STATS_KEY = 'pkbot.stats';
@@ -111,6 +120,7 @@ export class BotController {
     speedSuggestions: [],
     mega: null,
     megaTokens: null,
+    megaTokenTip: null,
   };
 
   constructor(
@@ -415,6 +425,15 @@ export class BotController {
     return `${this.session}:${this.starterVisit}`;
   }
 
+  /** D-073/D-076: free mega tokens in the save and where one saves the most farming time (overlay only) */
+  private showTokens(p: MegaProgress): void {
+    this.view.megaTokens = p.tokens ?? null;
+    const tip = megaTokenTip(p, this.megaLearn);
+    this.view.megaTokenTip = tip
+      ? { name: MEGA_STONE_NAME[tip.stone] ?? tip.stone, mvp: tip.mvp, hours: tip.hours }
+      : null;
+  }
+
   /** Adds simulation data (game's own battle engine, sampled enemies) for map and boss-prep decisions. */
   private async attachSim(st: GameState, live: () => boolean = () => true): Promise<void> {
     const run = st.run;
@@ -439,7 +458,7 @@ export class BotController {
         this.log.warn('mega progress unavailable', String(e));
       }
       st.badgeLadder = this.ladder;
-      if (st.pcMega) this.view.megaTokens = st.pcMega.tokens ?? null;
+      if (st.pcMega) this.showTokens(st.pcMega);
     }
     if (this.bridge && st.screen.kind === 'starter' && this.doc.querySelector('#starter-choices .dex-card')) {
       try {
@@ -447,7 +466,6 @@ export class BotController {
         st.pcStats = await ask('speciesStats', { ids }, 5000);
         st.pcLeague = await ask('leagueChampion', {}, 3000);
         if (this.view.settings.megaGoal !== 'off') st.pcMega = await ask('megaProgress', {}, 3000);
-        if (st.pcMega) this.view.megaTokens = st.pcMega.tokens ?? null;
       } catch (e) {
         if (e instanceof PausedDuringSim) return;
         this.log.warn('PC stats unavailable', String(e));
@@ -458,6 +476,8 @@ export class BotController {
         this.megaLearn = settled;
         await this.persist(MEGA_LEARN_KEY, settled);
       }
+      // after settling, so the tip already counts the run that just ended (D-076)
+      if (st.pcMega) this.showTokens(st.pcMega);
       st.pcMegaLearn = this.megaLearn.lines;
     }
     if (!this.bridge || !run || (run.mode !== 'story' && run.mode !== 'challenge')) return;

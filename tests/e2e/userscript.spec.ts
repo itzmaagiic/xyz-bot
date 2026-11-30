@@ -28,16 +28,23 @@ test.describe('Userscript (GM shim)', () => {
       const app = await (window as any).__pkbotApp;
       app.bot.view.mega = { name: 'Despotar', mvp: 2, tier: 5 };
       app.bot.view.megaTokens = 1;
+      app.bot.view.megaTokenTip = { name: 'Despotar', mvp: 5, hours: 3.7 }; // D-076
       app.bot.emit();
     });
     const row = page.locator('#pk-megatokens');
     await expect(row).toHaveText('1 frei, im Spiel einlösen (je 5 MVP-Siege)');
     await expect(page.locator('#pk-mega')).toHaveText('Despotar 2/5');
+    const tip = page.locator('#pk-megatip');
+    await expect(tip).toHaveText('Despotar: Der Bot bräuchte dort etwa 4 h für 5 MVP-Siege');
     await row.scrollIntoViewIfNeeded();
     const box = (await row.boundingBox())!;
     const vw = page.viewportSize()!.width;
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.x + box.width).toBeLessThanOrEqual(vw);
+    await tip.scrollIntoViewIfNeeded();
+    const tb = (await tip.boundingBox())!;
+    expect(tb.x).toBeGreaterThanOrEqual(0);
+    expect(tb.x + tb.width).toBeLessThanOrEqual(vw);
     await page.screenshot({ path: `artifacts/screenshots/overlay/mega-tokens--${info.project.name}.png` });
   });
 

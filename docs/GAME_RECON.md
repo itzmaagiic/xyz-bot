@@ -204,6 +204,11 @@ Der Simulator bildet das alles nach, daher wirken Relikte und Talente in den sim
   - Der Stand steht in `state._erGauntlet = { nodeId: bossPrepKey('gauntlet'), idx }`.
   - Ab Ordensregel 7 kommt ein zweiter Champion dazu (`wtSecondChampPick`, 6 Kämpfe).
   - Eine Niederlage beendet den Run.
+- **Mega-Token, Quellen (v3.9, Spielcode nur gelesen, 2026-11-30):** Ein Token gibt einer Linie 5 MVP-Siege (`useMegaTokenOn`, Knopf `.mega-token-buy` auf der Mega-Karte, der Bot klickt ihn nie, D-073).
+  - Arena-Challenge: Der erste Sieg auf Orden-Stufe 7 zahlt 2 Token. Markierung und Zahlung passieren in derselben Funktion (`markChallengeComplete("badge:6")`, `addMegaTokens(2)`).
+  - Erfolgs-Leiste (`ACHX_TRACK`): Rang 30 bringt 2 Token, Rang 45 drei. Abholen muss der Spieler (`achxTrackClaim`). Der Spielstand vom 25.11. steht auf Rang 12, bereit ist nichts (`achxTrackReady()` leer).
+  - Tower Hardcore, Etappe 6: 1 Token. Im Spielstand vom 25.11. schon abgeholt.
+  - Für die Steine bleibt damit kurzfristig nur die Orden-Leiter. Hinweis für Messungen: Der Live-Test lädt Schlüssel mit „token“ im Namen nicht, also auch nicht `poke_mega_tokens`. Er startet deshalb mit 0 Token.
 
 ## 10. Ergänzungen aus der Einrichtungs-Session (2026-11-25)
 

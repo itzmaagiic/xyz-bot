@@ -795,3 +795,13 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Die Siegquote kann etwas sinken. Für die Steine zählt aber nur „gewonnen und MVP“.
   - Die Messung `chal34` vergleicht D-074 und D-075 zusammen mit dem Stand davor.
 - Prüfung: `tests/unit/mvp-steer.test.ts` („mega lead on the map (D-075)“: echte Basiswerte, Schwellen, KP, Engine mit und ohne Linie, Schalter; Bot reicht die Linie an die Engine).
+
+**D-076 – Token-Tipp im Overlay** (2026-11-30, [eigene Idee], ergänzt D-073)
+- Anlass: Die Token setzt der Spieler selbst ein (D-073). Wo ein Token am meisten bringt, hängt davon ab, wie schnell der Bot die Linie farmt. In `chal32` und `chal33` brauchte Larvitar etwa 15 Runs für einen MVP-Sieg, Karpador/Garados mit kurzen Runs deutlich weniger Zeit. Ein Token auf einer schnell gefarmten Linie verschenkt Zeit.
+- Entscheidung:
+  - Hat der Spielstand freie Token, zeigt das Overlay eine Zeile „Token-Tipp“, etwa „Despotar: Der Bot bräuchte dort etwa 4 h für 5 MVP-Siege“.
+  - Gewählt wird der offene, erreichbare Stein, für den der Bot die meiste Zeit bräuchte: MVP-Siege, die der Token abdeckt (5 oder der Rest), geteilt durch die geschätzten MVP-Siege pro Stunde aus den eigenen Runs (D-072, Vorwert 10 %, am Wochenende doppelt).
+  - Nur Steine, deren Linie mindestens 8 eigene Runs hat. Ohne solche Daten gibt es keinen Tipp, nur die Zeile mit der Anzahl.
+  - Der Bot setzt die Token weiter nie ein, der Knopf ist gesperrt (D-073).
+- Abwägung: Steine von Linien, die der Bot nicht farmt (nicht im PC), kennt der Tipp nicht. Ob ein Token dort mehr nützt, entscheidet der Spieler. Der Tipp nennt nur die eingesparte Farm-Zeit.
+- Prüfung: `tests/unit/mega-learn.test.ts` („token tip (D-076)“), `tests/unit/bot-mega-learn.test.ts` (Tipp nach dem Abrechnen, kein Tipp ohne Daten), `tests/unit/overlay.test.ts` („token tip“), E2E „mega goal and token rows fit the screen“ (Zeile passt auf alle Viewports).

@@ -154,4 +154,25 @@ describe('overlay: mega goal progress (R-262, D-063)', () => {
     emit();
     expect(root.getElementById('pk-megatokens')).toBeNull();
   });
+  // D-076: where a token saves the bot the most time, from its own runs; only while tokens are free
+  it('token tip: the stone and the time the bot would need, only with free tokens', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.megaTokens = 2;
+    bot.view.megaTokenTip = { name: 'Despotar', mvp: 5, hours: 3.7 };
+    emit();
+    expect(root.getElementById('pk-megatip')?.textContent).toBe(
+      'Despotar: Der Bot bräuchte dort etwa 4 h für 5 MVP-Siege',
+    );
+    bot.view.megaTokenTip = { name: 'Garados', mvp: 2, hours: 0.4 };
+    emit();
+    expect(root.getElementById('pk-megatip')?.textContent).toBe(
+      'Garados: Der Bot bräuchte dort unter 1 h für die letzten 2 MVP-Siege',
+    );
+    bot.view.megaTokenTip = { name: 'Despotar', mvp: 5, hours: 80 };
+    emit();
+    expect(root.getElementById('pk-megatip')?.textContent).toMatch(/über 50 h/);
+    bot.view.megaTokens = 0;
+    emit();
+    expect(root.getElementById('pk-megatip')).toBeNull();
+  });
 });

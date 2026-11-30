@@ -28,7 +28,7 @@ const regigigas = {
   stats: { hp: 110, atk: 160, def: 110, speed: 100, special: 80, spdef: 110 },
 };
 
-function setup(mvp: () => number) {
+function setup(mvp: () => number, tokens = 0) {
   const store = new Map<string, unknown>();
   const platform: Platform = {
     name: 'userscript',
@@ -45,6 +45,7 @@ function setup(mvp: () => number) {
     bracelet: true,
     oras: false,
     weekend: false,
+    tokens,
     stones: [{ id: 'tyranitarite', tier: 5, mvp: mvp(), owned: false, oras: false, line: [246, 247, 248] }],
   });
   const bridge = {
@@ -105,5 +106,22 @@ describe('bot → mega learning (D-070)', () => {
     await b.tick();
     expect(b.view.lastDecision).toMatch(/#486/);
     expect(b.view.lastDecision).toMatch(/dropped Despotar \(MVP in 0 of 30 runs\)/);
+  });
+
+  it('free tokens: the overlay names where one saves the most time, from the runs settled so far (D-076)', async () => {
+    const { b, internals } = setup(() => 0, 2);
+    internals.megaLearn = { lines: { tyranitarite: { runs: 9, mvp: 1, timed: 9, min: 27 } }, pending: null };
+    await b.tick();
+    expect(b.view.megaTokens).toBe(2);
+    expect(b.view.megaTokenTip).toMatchObject({ name: 'Despotar', mvp: 5 });
+    expect(b.view.megaTokenTip!.hours).toBeGreaterThan(1);
+  });
+
+  it('without enough own runs there is no tip', async () => {
+    const { b, internals } = setup(() => 0, 2);
+    internals.megaLearn = { lines: { tyranitarite: { runs: 3, mvp: 0 } }, pending: null };
+    await b.tick();
+    expect(b.view.megaTokens).toBe(2);
+    expect(b.view.megaTokenTip).toBeNull();
   });
 });

@@ -274,6 +274,16 @@ export class Overlay {
         this.h('span', {}, 'Mega-Token'),
         this.h('span', { id: 'pk-megatokens' }, `${v.megaTokens} frei, im Spiel einlösen (je 5 MVP-Siege)`),
       );
+    // D-076: where one token saves the bot the most farming time (its own runs); the player decides
+    if (v.megaTokens && v.megaTokenTip) {
+      const t = v.megaTokenTip;
+      const time = t.hours < 1 ? 'unter 1 h' : t.hours > 50 ? 'über 50 h' : `etwa ${Math.round(t.hours)} h`;
+      const what = t.mvp >= 5 ? '5 MVP-Siege' : `die letzten ${t.mvp} MVP-Siege`;
+      kv.append(
+        this.h('span', {}, 'Token-Tipp'),
+        this.h('span', { id: 'pk-megatip' }, `${t.name}: Der Bot bräuchte dort ${time} für ${what}`),
+      );
+    }
     body.appendChild(kv);
 
     // keep the settings block (and anything typed into it) unless the settings themselves changed

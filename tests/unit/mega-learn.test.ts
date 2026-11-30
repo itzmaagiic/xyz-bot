@@ -255,3 +255,53 @@ describe('mega learning: time per run (D-072)', () => {
     expect(go({ gyaradosite: { runs: 12, mvp: 0, timed: 12, min: 17 } }).why).toMatch(/dropped Garados/);
   });
 });
+
+// D-076 [eigene Idee]: the player sets the mega tokens (D-073). The overlay names the stone where a token saves the
+// bot the most farming time, from the bot's own runs: Larvitar wins rarely (chal32/chal33 about 1 MVP win in 15
+// runs), Magikarp runs are short and win more often.
+import { MEGA_TIP_MIN_RUNS, megaTokenTip } from '../../src/core/strategy/mega-learn';
+
+describe('token tip (D-076)', () => {
+  const learn = (lines: Record<string, { runs: number; mvp: number; timed?: number; min?: number }>) => ({
+    lines,
+    pending: null,
+  });
+  const ty = { runs: 15, mvp: 1, timed: 15, min: 42 }; // 2.8 min a run
+  const gy = { runs: 20, mvp: 4, timed: 20, min: 28 }; // 1.4 min a run
+
+  it('names the stone that would take the bot the longest for one token’s 5 MVP wins', () => {
+    const tip = megaTokenTip(
+      progress({ tyranitarite: 0, gyaradosite: 2 }),
+      learn({ tyranitarite: ty, gyaradosite: gy }),
+    );
+    expect(tip?.stone).toBe('tyranitarite');
+    expect(tip?.mvp).toBe(5);
+    // rate (1 + 4·0.1) ÷ 19, 3.26 min a run → about 1.36 MVP wins an hour → 5 of them take about 3.7 h
+    expect(tip?.hours).toBeGreaterThan(3.4);
+    expect(tip?.hours).toBeLessThan(4);
+  });
+
+  it('only stones the bot has played often enough, never owned or locked ones', () => {
+    expect(MEGA_TIP_MIN_RUNS).toBe(8);
+    const few = { ...ty, runs: MEGA_TIP_MIN_RUNS - 1, timed: MEGA_TIP_MIN_RUNS - 1 };
+    expect(
+      megaTokenTip(progress({ tyranitarite: 0, gyaradosite: 2 }), learn({ tyranitarite: few, gyaradosite: gy }))?.stone,
+    ).toBe('gyaradosite');
+    expect(megaTokenTip(progress({ tyranitarite: 0 }, ['tyranitarite']), learn({ tyranitarite: ty }))).toBeNull();
+    const oras = progress({ tyranitarite: 0 });
+    oras.stones[0]!.oras = true;
+    expect(megaTokenTip(oras, learn({ tyranitarite: ty }))).toBeNull();
+    expect(megaTokenTip(progress({ tyranitarite: 0 }), learn({}))).toBeNull();
+    expect(megaTokenTip(null, learn({ tyranitarite: ty }))).toBeNull();
+    expect(megaTokenTip({ ...progress({ tyranitarite: 0 }), bracelet: false }, learn({ tyranitarite: ty }))).toBeNull();
+  });
+
+  it('a stone close to done only needs what is left; the weekend counts each win twice', () => {
+    const near = megaTokenTip(progress({ tyranitarite: 3 }), learn({ tyranitarite: ty }));
+    expect(near?.mvp).toBe(2);
+    const full = megaTokenTip(progress({ tyranitarite: 0 }), learn({ tyranitarite: ty }))!;
+    expect(near!.hours).toBeCloseTo((full.hours * 2) / 5, 5);
+    const weekend = megaTokenTip({ ...progress({ tyranitarite: 0 }), weekend: true }, learn({ tyranitarite: ty }))!;
+    expect(weekend.hours).toBeCloseTo(full.hours / 2, 5);
+  });
+});

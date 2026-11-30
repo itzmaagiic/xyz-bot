@@ -117,3 +117,34 @@ export function megaMinutes(line: MegaLearnLine | undefined): number {
 export function megaPerHour(prior: number, line: MegaLearnLine | undefined): number {
   return (megaRate(prior, line) * 60) / megaMinutes(line);
 }
+
+/** D-076: a stone counts for the token tip once its line has this many own runs */
+export const MEGA_TIP_MIN_RUNS = 8;
+/** D-076: prior MVP rate of the tip (about the share of target-line MVP wins per run in chal32/chal33) */
+export const MEGA_TIP_PRIOR = 0.1;
+/** MVP wins of one mega token (MEGA_TOKEN_MVP, v3.9) */
+export const MEGA_TOKEN_MVP = 5;
+
+/**
+ * D-076 [eigene Idee]: the stone where one token (5 MVP wins, set by the player, D-073) saves the bot the most
+ * farming time, from the bot's own runs: hours = MVP wins the token covers ÷ (estimated wins an hour × MVP per win).
+ * Only reachable open stones whose line played at least MEGA_TIP_MIN_RUNS runs; null without such a stone.
+ */
+export function megaTokenTip(
+  progress: MegaProgress | null | undefined,
+  learn: MegaLearn,
+): { stone: string; mvp: number; hours: number } | null {
+  if (!progress?.bracelet) return null;
+  let best: { stone: string; mvp: number; hours: number } | null = null;
+  for (const s of progress.stones) {
+    if (s.owned || (s.oras && !progress.oras)) continue;
+    const l = learn.lines[s.id];
+    if (!l || l.runs < MEGA_TIP_MIN_RUNS) continue;
+    const mvp = Math.min(MEGA_TOKEN_MVP, Math.max(0, s.tier - s.mvp));
+    if (mvp <= 0) continue;
+    const perHour = megaPerHour(MEGA_TIP_PRIOR, l) * (progress.weekend ? 2 : 1);
+    const hours = perHour > 0 ? mvp / perHour : Infinity;
+    if (!best || hours > best.hours) best = { stone: s.id, mvp, hours };
+  }
+  return best;
+}
