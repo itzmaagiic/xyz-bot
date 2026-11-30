@@ -63,6 +63,11 @@ const DEFAULT_FLAGS = {
    * run is won AND the mega line is its MVP (most damage, like the game's pickRunMVP). Off: win chance only (D-043).
    */
   mvpSteer: true,
+  /**
+   * D-075 (Änderung 29): in a run toward a mega stone the line leads on the map once it reaches half the strongest
+   * member's score (and 40 % HP), so it collects the damage for the MVP. Off: the strongest leads (D-049).
+   */
+  megaLead: true,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {

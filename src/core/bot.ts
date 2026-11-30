@@ -463,6 +463,16 @@ export class BotController {
     if (!this.bridge || !run || (run.mode !== 'story' && run.mode !== 'challenge')) return;
     const teamSig = run.team.map((m) => `${m.speciesId}:${m.level}:${m.currentHp}`).join(',');
     try {
+      // D-074/D-075: the line of the run's mega stone (pkbot.megaLearn.pending), read once per stone
+      const pend = this.megaLearn.pending;
+      const wants =
+        (FLAGS.mvpSteer || FLAGS.megaLead) && run.mode === 'challenge' && this.view.settings.megaGoal !== 'off';
+      if (wants && pend && this.mvpLine?.stone !== pend.stone) {
+        const prog = await ask<MegaProgress | null>('megaProgress', {}, 3000);
+        const line = prog?.stones.find((x) => x.id === pend.stone)?.line ?? [];
+        this.mvpLine = line.length ? { stone: pend.stone, line: [...line] } : null;
+      }
+      st.megaLine = wants && pend && this.mvpLine?.stone === pend.stone ? this.mvpLine.line : null;
       if (st.screen.kind === 'map' && !st.screen.overlay && run.map) {
         const key = `${run.gen}|${run.currentMap}|${run.currentNodeId}|${teamSig}`;
         if (key !== this.simKey) {
@@ -611,14 +621,7 @@ export class BotController {
           add([...ident].sort((a, b) => run.team[a]!.level - run.team[b]!.level));
           add([...ident].sort((a, b) => run.team[b]!.currentHp - run.team[a]!.currentHp));
           // D-074: in a run toward a mega stone the simulation also rates "won AND the line is MVP" (last chain only)
-          const pend = this.megaLearn.pending;
-          const steer = FLAGS.mvpSteer && run.mode === 'challenge' && this.view.settings.megaGoal !== 'off' && !!pend;
-          if (steer && this.mvpLine?.stone !== pend!.stone) {
-            const prog = await ask<MegaProgress | null>('megaProgress', {}, 3000);
-            const line = prog?.stones.find((x) => x.id === pend!.stone)?.line ?? [];
-            this.mvpLine = line.length ? { stone: pend!.stone, line: [...line] } : null;
-          }
-          const mvpLine = steer && this.mvpLine?.stone === pend!.stone ? this.mvpLine.line : null;
+          const mvpLine = FLAGS.mvpSteer ? st.megaLine : null;
           const r = await ask<{
             scenarios: { order: number[]; winRate: number; avgAlive: number; progress?: number; mvpRate?: number }[];
           }>('simulateBoss', { orders: [...cands.values()], n: 40, ...(mvpLine ? { mvpLine } : {}) }, 20000);

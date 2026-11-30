@@ -182,6 +182,8 @@ export interface GameState {
   sim?: import('./strategy/sim-route').SimData | null;
   /** evaluated battle orders for the upcoming boss (elite-prep screen) */
   /** lead orders tried at the boss prep: full-chain win rate, survivors, share of the chain won (D-043) */
+  /** D-074/D-075: species of the current run's mega-stone line (null: the run works toward no stone) */
+  megaLine?: number[] | null;
   orderSim?:
     | {
         order: number[];

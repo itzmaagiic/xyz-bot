@@ -234,6 +234,7 @@ describe('bot → the run mega line goes to the boss simulation (D-074)', () => 
     await internals.attachSim(st);
     expect(sent.find((x) => x.cmd === 'simulateBoss')!.args.mvpLine).toEqual([246, 247, 248]);
     expect(st.orderSim![0]!.mvpRate).toBe(0.2);
+    expect(st.megaLine).toEqual([246, 247, 248]); // D-075: the engine sees the line on every screen of the run
     const st2 = elitePrep('challenge');
     st2.run!.eliteIndex = 1; // the next league fight: same run, no second progress read
     await internals.attachSim(st2);
@@ -258,9 +259,98 @@ describe('bot → the run mega line goes to the boss simulation (D-074)', () => 
       const c = setup();
       c.internals.megaLearn = { lines: {}, pending: { stone: 'tyranitarite', mvp: 1, visit: 'v1' } };
       await c.internals.attachSim(elitePrep('challenge'));
-      expect(c.sent[0]!.args.mvpLine).toBeUndefined();
+      expect(c.sent.find((x) => x.cmd === 'simulateBoss')!.args.mvpLine).toBeUndefined();
     } finally {
       FLAGS.mvpSteer = keep;
     }
+  });
+});
+
+import { MEGA_LEAD_MIN, megaLead } from '../../src/core/strategy/choices';
+
+describe('mega lead on the map (D-075)', () => {
+  // real base stats (dex): at the league entries of chal31/chal32 a caught Slaking often had 94–98 % of the damage
+  const SLAKING = { hp: 150, atk: 160, def: 100, speed: 100, special: 95, spdef: 65 };
+  const TYRANITAR = { hp: 100, atk: 134, def: 110, speed: 61, special: 95, spdef: 100 };
+  const LARVITAR = { hp: 50, atk: 64, def: 50, speed: 41, special: 45, spdef: 50 };
+  const MAGIKARP = { hp: 20, atk: 10, def: 55, speed: 80, special: 15, spdef: 20 };
+  const VIGOROTH = { hp: 80, atk: 80, def: 80, speed: 90, special: 55, spdef: 55 };
+  const m = (speciesId: number, name: string, baseStats: typeof SLAKING, level = 60, hp = 1) =>
+    mon({ speciesId, name, level, baseStats, currentHp: Math.round(200 * hp), maxHp: 200 });
+  const TYR = [246, 247, 248];
+
+  it('Tyranitar leads instead of a caught Slaking; Magikarp and a weak Larvitar do not', () => {
+    expect(megaLead([m(289, 'Slaking', SLAKING), m(248, 'Tyranitar', TYRANITAR)], TYR)).toMatchObject({
+      from: 1,
+      to: 0,
+    });
+    expect(megaLead([m(289, 'Slaking', SLAKING), m(246, 'Larvitar', LARVITAR)], TYR)).toBeNull();
+    expect(megaLead([m(289, 'Slaking', SLAKING), m(129, 'Magikarp', MAGIKARP)], [129, 130])).toBeNull();
+    expect(MEGA_LEAD_MIN).toBe(0.5);
+  });
+
+  it('Larvitar leads next to a Vigoroth; already in front it stays (from 0)', () => {
+    expect(megaLead([m(288, 'Vigoroth', VIGOROTH), m(246, 'Larvitar', LARVITAR)], TYR)).toMatchObject({ from: 1 });
+    expect(megaLead([m(248, 'Tyranitar', TYRANITAR), m(289, 'Slaking', SLAKING)], TYR)).toMatchObject({ from: 0 });
+  });
+
+  it('fainted or battered (under 40 % HP) it does not lead', () => {
+    expect(megaLead([m(289, 'Slaking', SLAKING), m(248, 'Tyranitar', TYRANITAR, 60, 0)], TYR)).toBeNull();
+    expect(megaLead([m(289, 'Slaking', SLAKING), m(248, 'Tyranitar', TYRANITAR, 60, 0.3)], TYR)).toBeNull();
+  });
+
+  const s = { ...DEFAULT_SETTINGS, mode: 'challenge' as const, reorderTeam: true };
+  const onMap = (team: RunState['team'], megaLine: number[] | null): [GameState, Document] => {
+    const doc = loadFixture('map');
+    const run: RunState = {
+      team,
+      items: [],
+      bag: [],
+      badges: 2,
+      maxTeamSize: 6,
+      currentMap: 3,
+      eliteIndex: 0,
+      nuzlocke: false,
+      mode: 'challenge',
+      gen: 1,
+      map: null,
+      currentNodeId: 'n3_0',
+      catchOffer: null,
+    };
+    return [
+      {
+        screen: detectScreen(doc),
+        run,
+        version: '3.9',
+        settings: null,
+        bridge: true,
+        sim: { nodeRates: {}, bossNoHeal: {}, bossHeal: {}, bossName: 'X' },
+        megaLine,
+      },
+      doc,
+    ];
+  };
+  const keepLead = FLAGS.megaLead;
+  afterEach(() => {
+    FLAGS.megaLead = keepLead;
+  });
+
+  it('engine: on the map the line moves to the front with the reason; without a line the strongest leads', () => {
+    const team = [m(289, 'Slaking', SLAKING), m(248, 'Tyranitar', TYRANITAR)];
+    const [st, doc] = onMap(team, TYR);
+    const d = decide(st, doc, s, newMemory());
+    expect(d).toMatchObject({ kind: 'swapTeam', from: 1, to: 0, where: 'map' });
+    expect(d.why).toMatch(/mega lead: Tyranitar leads for the MVP/);
+    const [st2, doc2] = onMap([team[1]!, team[0]!], null);
+    expect(decide(st2, doc2, s, newMemory())).toMatchObject({ kind: 'swapTeam', from: 1, to: 0 }); // Slaking first
+  });
+
+  it('engine: a line in front is not pushed back by a stronger member; switched off it is', () => {
+    const team = [m(248, 'Tyranitar', TYRANITAR), m(289, 'Slaking', SLAKING)];
+    const [st, doc] = onMap(team, TYR);
+    expect(decide(st, doc, s, newMemory()).kind).not.toBe('swapTeam');
+    FLAGS.megaLead = false;
+    const [st2, doc2] = onMap(team, TYR);
+    expect(decide(st2, doc2, s, newMemory())).toMatchObject({ kind: 'swapTeam', from: 1, to: 0 });
   });
 });

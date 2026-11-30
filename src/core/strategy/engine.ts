@@ -14,6 +14,7 @@ import {
   chooseRelease,
   chooseStarter,
   leadSwap,
+  megaLead,
   nextBossTypes,
   teamWeakness,
 } from './choices';
@@ -535,7 +536,9 @@ function decideMap(state: GameState, doc: Document, s: BotSettings, mem: EngineM
     // D-049 (chal10b): every member that is still standing gains the levels, so a carry that is not yet the
     // strongest (Slakoth) is safer behind a stronger lead; once it is the strongest it leads. Also after a boss
     // prep moved someone else to the front – before, nothing restored the order while simulations ran.
-    const sw = leadSwap(run.team, []);
+    // D-075: in a run toward a mega stone its line leads once it is strong enough (the MVP needs its damage)
+    const ml = FLAGS.megaLead && state.megaLine?.length ? megaLead(run.team, state.megaLine) : null;
+    const sw = ml ? (ml.from === 0 ? null : ml) : leadSwap(run.team, []);
     const key = `map|${run.currentNodeId}|${run.team.map((m) => m.speciesId).join(',')}`;
     if (sw && !mem.reorderTried.has(key)) {
       mem.reorderTried.add(key);

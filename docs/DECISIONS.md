@@ -770,3 +770,19 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Schalter `FLAGS.mvpSteer`, Standard an.
 - Abwägung: Der Bot nimmt in der Liga etwas weniger Siegchance in Kauf, wenn die Chance auf einen MVP-Sieg deutlich steigt. Bei 60 % gegen 55 % Siegchance und 10 % gegen 45 % MVP-Chance wählt er die zweite Reihenfolge. Bei 80 % gegen 30 % und gleicher MVP-Chance bleibt er bei der ersten. Echte Zufallsergebnisse sagt er nie vorher, die Simulation nutzt eigene Seeds (R-239).
 - Prüfung: `tests/unit/mvp-steer.test.ts` (Schadensbilanz, MVP-Prüfung, `orderStats` über Seeds, Wert in der Engine, Schalter, Verdrahtung im Bot). Live: Messung `chal34` (A/B).
+
+**D-075 – Mega-Linie führt auf der Karte** (2026-11-30, Änderung 29, ergänzt D-074)
+- Anlass: Die Spielstände beim Liga-Eintritt (`league-states` aus `chal29` bis `chal32`, `state.runStats.contrib`) zeigen, wo der MVP verloren geht. Larvitar lag in 36 Liga-Eintritten nur 16-mal im Schaden vorn, im Schnitt mit 36 % des Run-Schadens. Lag die Linie hinten, fehlten meist 50 bis 97 Prozentpunkte. Oft hatte ein gefangenes Letarking oder Muntier 94 bis 98 % des Schadens und Despotar 1 %. Karpador/Garados lag in 21 von 28 Eintritten vorn, Kaumalat/Knakrack in 68 von 75. So große Lücken kann die Liga allein (D-074) nicht schließen. Grund: Auf der Karte führt immer das stärkste Mitglied (D-049), und der Führende macht den Schaden.
+- Entscheidung:
+  - In einem Run für einen Mega-Stein führt auf der Karte das Mitglied der Stein-Linie, sobald es stark genug ist: nicht besiegt, mindestens 40 % KP und mindestens die Hälfte der Bewertung des stärksten Mitglieds (`monScore`).
+  - Bei gleichem Level ist das für Despotar gegen Letarking gegeben (etwa 80 %) und für Garados (etwa 75 %). Pupitar gegen Letarking liegt an der Grenze (etwa 50 %). Larvitar gegen Muntier reicht (etwa 75 %), gegen Letarking nicht (etwa 40 %). Karpador führt nie (etwa 20 %).
+  - Steht die Linie schon vorn, schiebt die übliche Regel sie nicht mehr zurück. Ist sie zu schwach, gilt die übliche Regel (D-049).
+  - Begründung im Log, etwa „mega lead: Tyranitar leads for the MVP (82 % of the strongest, D-075)“.
+  - Die Simulationen der Route rechnen mit der Reihenfolge, die tatsächlich gilt. Ein riskanter Weg fällt also weiter auf.
+  - Vor Arena-Bossen entscheidet wie bisher die simulierte Siegchance. In der Liga gilt D-074.
+  - Schalter `FLAGS.megaLead`, Standard an.
+- Abwägung:
+  - Die Linie bekommt mehr Treffer ab. Fällt sie, kämpft der Nächste weiter. Sie bleibt dann besiegt bis zum nächsten Pokémon-Center, die Level bekommt sie als Teilnehmer trotzdem.
+  - Die Siegquote kann etwas sinken. Für die Steine zählt aber nur „gewonnen und MVP“.
+  - Die Messung `chal34` vergleicht D-074 und D-075 zusammen mit dem Stand davor.
+- Prüfung: `tests/unit/mvp-steer.test.ts` („mega lead on the map (D-075)“: echte Basiswerte, Schwellen, KP, Engine mit und ohne Linie, Schalter; Bot reicht die Linie an die Engine).

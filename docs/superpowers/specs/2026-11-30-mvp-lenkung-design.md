@@ -20,6 +20,7 @@ Der Nutzer will Mega-Steine. Ein Stein zählt nur gewonnene Runs, in denen ein P
    - Je Reihenfolge entsteht so die Chance „Liga gewonnen **und** die Linie hat den meisten Schaden“.
    - Das ist genau dort, wo der Run endet. Der Bot kennt dort den vollen Stand, und die Kämpfe auf hohem Level bringen viel Schaden.
 3. **Wie 2, dazu Führung auf der Route:** Die Mega-Linie führt auch in normalen Kämpfen. Ob das nötig ist, zeigen erst Daten. Eine schwache Linie, die vorne fällt, bekommt keine Level (applyLevelGain). Zurückgestellt bis zur Messung.
+   - **Nachtrag (gleicher Tag, D-075):** Die Daten liegen schon vor. Die Spielstände beim Liga-Eintritt aus `chal29` bis `chal32` zeigen: Larvitar lag nur in 16 von 36 Fällen vorn, oft hatte ein Letarking 94 bis 98 % des Schadens. Die Liga allein schließt solche Lücken nicht. Deshalb gilt Ansatz 3 jetzt auch: Die Linie führt auf der Karte, sobald sie mindestens die Hälfte des stärksten Mitglieds erreicht und 40 % KP hat. Fällt sie im Kampf, bekommt sie die Level als Teilnehmer trotzdem.
 
 ## Entscheidung (Ansatz 2)
 - **Wann:** Nur auf dem Vorbereitungs-Bildschirm eines Bosses, dessen Kette den Run beendet. In der Arena-Challenge ist das die Liga im dritten Gebiet. Außerdem nur, wenn der Run einen Ziel-Stein hat (`pkbot.megaLearn.pending`) und `FLAGS.mvpSteer` an ist.
@@ -41,4 +42,4 @@ Der Nutzer will Mega-Steine. Ein Stein zählt nur gewonnene Runs, in denen ein P
 ## Prüfung
 - Unit-Tests für die Schadensbilanz (Angriffe nach `attackerIdx`, Startstand aus `contrib`, MVP-Prüfung) und für `simulateBoss` mit `mvpLine` (nur bei einer Kette, die den Run beendet).
 - Unit-Test für die Engine: Bei gleicher Siegchance gewinnt die Reihenfolge mit der höheren MVP-Chance. Ohne `mvpRate` bleibt alles wie bisher.
-- Live: Messung `chal34` (A/B, Leiter aus): MVP-Siege der Ziel-Linie je gewonnenem Run und je Stunde, mit und ohne Schalter.
+- Live: Messung `chal34` (A/B, Leiter aus): MVP-Siege der Ziel-Linie je gewonnenem Run und je Stunde, mit beiden Schaltern (`mvpSteer`, `megaLead`) gegen ohne.

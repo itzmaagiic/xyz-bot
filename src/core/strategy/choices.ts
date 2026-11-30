@@ -197,6 +197,37 @@ export function leadSwap(
   return { from: lead, to: 0, why: `${cand.name} (${fmt(sNew)}) leads instead of ${cur.name} (${fmt(sCur)})` };
 }
 
+/** D-075: the mega line leads on the map once it reaches this share of the strongest member's score */
+export const MEGA_LEAD_MIN = 0.5;
+/** …and only with at least this share of its HP, so a battered lead does not faint at once */
+export const MEGA_LEAD_HP = 0.4;
+
+/**
+ * D-075 (Änderung 29): in a run toward a mega stone the stone's line should end the run with the most damage (the
+ * game's MVP). On the map the strongest member led every fight, so a caught Slaking dealt up to 98 % of a run's
+ * damage and Tyranitar 1 % (league entries chal31/chal32). The line leads instead once it is strong enough:
+ * alive, at least MEGA_LEAD_HP of its HP, and MEGA_LEAD_MIN of the best score. `from === 0` means it leads already
+ * (keep it there), null means the usual lead rule applies.
+ */
+export function megaLead(team: readonly Mon[], line: readonly number[]): { from: number; to: 0; why: string } | null {
+  if (team.length < 2 || !line.length) return null;
+  const best = Math.max(...team.map((m) => (isFainted(m) ? 0 : monScore(m))));
+  let pick = -1;
+  team.forEach((m, i) => {
+    if (!line.includes(m.speciesId) || isFainted(m) || m.maxHp <= 0) return;
+    if (m.currentHp / m.maxHp < MEGA_LEAD_HP || monScore(m) < MEGA_LEAD_MIN * best) return;
+    if (pick < 0 || monScore(m) > monScore(team[pick]!)) pick = i;
+  });
+  if (pick < 0) return null;
+  const m = team[pick]!;
+  const ratio = best > 0 ? monScore(m) / best : 1;
+  return {
+    from: pick,
+    to: 0,
+    why: `mega lead: ${m.name} leads for the MVP (${Math.round(ratio * 100)} % of the strongest, D-075)`,
+  };
+}
+
 export function nextBossTypes(gen: number, badges: number, eliteIndex: number): string[] {
   return badges >= 8 ? bossTypesFor(gen, 8 + eliteIndex) : bossTypesFor(gen, badges);
 }
