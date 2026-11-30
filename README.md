@@ -65,6 +65,12 @@ Das Userscript nutzt nur die GM-Funktionen, die alle drei Manager gemeinsam habe
   Starter-Dropdown im Overlay listet deinen PC (nur gelesen aus dem Spielstand, stärkste zuerst, ★ = Shiny); gewählt
   wird das stärkste Exemplar dieser Art (Shiny/Vitamine/Mega). „Auto“ nimmt das insgesamt stärkste. Auf der
   Chrome-Optionsseite gibt man stattdessen die Dex-Nr. ein. Relikte wählt der Bot per Kampfsimulation.
+- **Mega-Ziel:** Ein Mega-Stein gehört dir, wenn seine Pokémon-Linie oft genug MVP eines gewonnenen Challenge-Runs war.
+  Unter „Mega-Ziel“ wählst du einen Stein oder „Automatisch“ (der am schnellsten erreichbare). Der Bot nimmt dann einen
+  Starter aus dieser Linie, auch gegen einen ungünstigen Champion. Steht die Orden-Stufe auf „Automatisch“, spielt er
+  dafür Stufe 1: Ein MVP zählt auf jeder Stufe gleich, dort gewinnt er am häufigsten (D-067). Willst du lieber die
+  Belohnungen höherer Stufen (zum Beispiel 2 Mega-Token auf Stufe 7), stell die Orden-Stufe fest ein. „Aus“ spielt wie
+  früher den stärksten Starter und die Vorauswahl des Spiels.
 - **Tastenkürzel auf der Spielseite:** `Alt+Shift+P` Start/Pause · `Alt+Shift+S` Schritt · `Alt+Shift+O` Overlay ein/aus.
 - **Spieleinstellungen** (z. B. Kämpfe automatisch überspringen) ändert der Bot **nur nach deiner zweistufigen Bestätigung**
   im Overlay („Einschalten …“ → „Ja, ändern“).
@@ -72,7 +78,7 @@ Das Userscript nutzt nur die GM-Funktionen, die alle drei Manager gemeinsam habe
   des Spiels (`poke_*`, `pkrl_*`); der Userscript-Fallback nutzt eigene `pkbot.*`-Schlüssel. Die Ausnahmen regelt D-018:
   Spieleinstellungen ändert er nur nach zweistufiger Bestätigung über die Funktion `saveSettings` des Spiels, und für
   Simulationen setzt er Zufalls-Seed und ID-Zähler vorübergehend und stellt beide exakt wieder her (D-019). Unbekannte Bildschirme oder Dialoge pausieren ihn mit Hinweis. Ändert sich die Spielversion
-  (bekannt: v3.8), zeigt er eine Warnung und pausiert schon beim ersten Fehlschlag.
+  (bekannt: v3.9), zeigt er eine Warnung und pausiert schon beim ersten Fehlschlag.
 
 ## Architektur
 
