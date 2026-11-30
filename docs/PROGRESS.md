@@ -8,9 +8,8 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf der Änderungen 12–24 unter „Erledigt“ und in STRATEGY.md.
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-070, R-262 bis R-264):** Carry aus einer Linie, deren Stein fehlt. „Automatisch“ spielt dafür Stufe 1 (D-067), auch gegen Steven und Lance (D-068). Stufe 1 mit Mega-Ziel: 36 von 69 Siegen, je Instanz-Stunde etwa 2 bis 4 MVP für die Ziel-Linie.
-  - **Änderung 27 (D-072, R-265):** Rangwert in Steinen pro Stunde: Der Bot misst die Minuten pro Run je Stein, Karpador-Runs dauern 1,4 min, Larvitar 2,8. Messung `chal33` (zwei Instanzen ohne Leiter) läuft.
-  - **Änderung 28 (D-073, R-266):** Orden-Leiter: „Automatisch“ holt mit dem stärksten Carry zuerst die fehlenden Orden bis Stufe 7 (2 Mega-Token = 10 MVP-Siege), dann farmt er Stufe 1. Messung `chal33`: zwei Instanzen Leiter, zwei Instanzen D-072.
-  - **Änderung 29 (D-074, R-267):** MVP-Lenkung in der Liga. `chal32` hatte 16 Siege, aber nur 7 mit MVP der Ziel-Linie. Vor jedem Liga-Kampf zählt die Simulation jetzt den Schaden wie das Spiel und wählt die Reihenfolge nach „gewonnen und MVP der Linie“ (D-074). Auf der Karte führt die Linie, sobald sie stark genug ist (D-075). Beim Liga-Eintritt hatte ein gefangenes Letarking oft 94 bis 98 % des Schadens. Umgesetzt und getestet, Messung `chal34` (beide an gegen beide aus) startet automatisch nach `chal33`.
+  - **Orden-Leiter (D-073, R-266 ✅):** Der stärkste Hebel für die Steine: In `chal33` holten beide Leiter-Instanzen Stufe 7 und damit 2 Mega-Token (10 MVP-Siege) in 35 bzw. 54 Minuten. Stufe 1 bringt nur etwa 1 MVP-Sieg pro Instanz-Stunde.
+  - **Änderung 29 (D-074, R-267):** MVP-Lenkung in der Liga. `chal32` hatte 16 Siege, aber nur 7 mit MVP der Ziel-Linie. Vor jedem Liga-Kampf zählt die Simulation jetzt den Schaden wie das Spiel und wählt die Reihenfolge nach „gewonnen und MVP der Linie“ (D-074). Auf der Karte führt die Linie, sobald sie stark genug ist (D-075). Beim Liga-Eintritt hatte ein gefangenes Letarking oft 94 bis 98 % des Schadens. Umgesetzt und getestet, Messung `chal34` (beide an gegen beide aus) läuft seit 16:23 UTC bis etwa 18:25 UTC.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 
@@ -130,6 +129,10 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-11-30 · Mega-Token und Steine pro Stunde, Änderungen 27 und 28, Messung `chal33` (4 × 120 min, Testspielstand nach Knakrackit):
+  - **Änderung 28 (D-073, R-266 ✅):** Orden-Leiter. `chal33a`: Stufen 3 bis 7 in fünf gewonnenen Runs hintereinander (35 min), `chal33b`: Stufe 7 im fünften Versuch (54 min). Danach spielten beide Stufe 1. Das Spiel markiert die Stufe und zahlt die 2 Token in derselben Funktion. Zusammen 20 MVP-Siege in gut anderthalb Instanz-Stunden. Der Actor sperrt jetzt zusätzlich den Knopf, der einen Token ausgibt.
+  - **Änderung 27 (D-072, R-265 ✅):** Die Schätzung pro Stunde läuft live („~1.1/h“ in den Begründungen). Ohne Leiter 11 von 46 Siegen und 5 MVP-Siege für Ziel-Linien in vier Instanz-Stunden (`chal32`: knapp 0,9 pro Stunde), kein belegter Unterschied.
+  - Nach der Leiter gewannen `chal33a`/`chal33b` auf Stufe 1 keinen Run mehr (0 von 33). Verdiente Orden machen Stufe 1 nicht schwerer (Spielcode), das ist Streuung bei vielen Despotar-Runs.
 - 2026-11-30 · Mega-Ziel und Simulation, Änderungen 19–25, Messungen `chal24`–`chal31`:
   - **Änderung 19 (D-061):** Bei Fang-Gleichstand entscheidet die Reichweite in der Liga. `chal24`: mit 13 von 18, ohne 11 von 19, die Regel griff nur 2-mal. Seit D-060 zusammen 49 von 74 (66 %), Kanto 9 von 14, Kalos 9 von 12.
   - **Änderung 20 (D-063, R-262):** Mega-Ziel. `chal26`: Kaumalat für Knakrackit, 22 von 48 Siegen, 11 MVP-Gutschriften in vier Instanz-Stunden, danach automatisch das nächste Ziel. Fortschritt im Overlay.

@@ -36,6 +36,17 @@ describe('actor guard (R-147)', () => {
     expect(isForbiddenTarget(vitamin)).not.toBeNull();
   });
 
+  it('never spends a mega token: the "+5 MVP" button of a mega card is blocked (D-073, R-266)', () => {
+    const card = doc.createElement('div');
+    card.className = 'mega-card';
+    card.dataset.stone = 'tyranitarite';
+    card.innerHTML = '<button type="button" class="mega-token-buy">+5 MVP</button>';
+    doc.body.appendChild(card);
+    const buy = card.querySelector('.mega-token-buy')!;
+    expect(isForbiddenTarget(buy)).toBe('.mega-token-buy');
+    expect(isForbiddenTarget(card)).toBeNull(); // the card itself is only shown, the bot never opens it anyway
+  });
+
   it('keeps navigation allowed: home and map buttons', () => {
     expect(isForbiddenTarget(doc.querySelector('[data-menu="home"]') as Element)).toBeNull();
     expect(isForbiddenTarget(doc.querySelector('[onclick="showLeagueModal()"]') as Element)).toBeNull();

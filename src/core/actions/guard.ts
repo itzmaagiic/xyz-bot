@@ -19,6 +19,8 @@ export const FORBIDDEN_TARGETS: readonly string[] = [
   '[onclick*="openShopModal"]',
   '#btn-mart-nav',
   '[onclick*="buyVitamin"]',
+  // never spend a mega token: the player picks the stone (D-073, R-266)
+  '.mega-token-buy',
   '[onclick*="installApp"]',
   '#btn-install-app',
   // fair play (v3.9 Ranked, D-054): never open Ranked, never touch the embedded Ranked view or its match overlay

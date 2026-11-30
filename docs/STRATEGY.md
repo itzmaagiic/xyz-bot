@@ -250,6 +250,10 @@ Die Stichproben sind klein; die Rangfolge A > {B…E} war aber über die ganze L
 | `chal32b` | Untergrenze 5 % (D-071), Testspielstand nach Knakrackit (120 min) | 3 / 30 |
 | `chal32c` | Untergrenze 5 % (D-071), Testspielstand nach Knakrackit (120 min) | 2 / 32 |
 | `chal32d` | Untergrenze 5 % (D-071), Testspielstand nach Knakrackit (120 min) | 4 / 35 |
+| `chal33a` | Orden-Leiter (D-073), danach Stufe 1, Testspielstand nach Knakrackit (120 min) | 5 / 26 |
+| `chal33b` | Orden-Leiter (D-073), danach Stufe 1, Testspielstand nach Knakrackit (120 min) | 5 / 23 |
+| `chal33c` | Steine pro Stunde (D-072), ohne Leiter (120 min) | 3 / 19 |
+| `chal33d` | Steine pro Stunde (D-072), ohne Leiter (120 min) | 8 / 27 |
 - Bei 4 bis 5 Runs pro Messung sind die Unterschiede noch Zufall. Belegt sind vor allem die gefundenen Fehler, jeweils aus den Run-Logs. Für eine belastbare Quote braucht es längere Messungen.
 
 ## Run-Logs lesen (P3b, D-005, D-038)
@@ -649,12 +653,22 @@ Alle Niederlagen dieser Runs fielen in der Liga. Ausgewertet ist die erste Boss-
 - Pro Stunde: Karpador etwa 2,8 MVP-Siege (3 in 36 Runs), Larvitar etwa 0,8 (2 in 51), Latios etwa 1 (1 in 10). Pro Run sah Larvitar besser aus, weil sein Stein nur 5 statt 8 Siege braucht.
 - Der Bot misst jetzt die Minuten pro Run je Stein und teilt den Rangwert dadurch. Die Untergrenze gilt pro Stunde (0,5 MVP-Siege), so fliegt eine Linie mit kurzen Runs nicht nach 10 schnellen Niederlagen heraus. Schalter `FLAGS.megaPerHour`.
 - Messung `chal33` (wie `chal32`: vier Instanzen je 120 min, Testspielstand mit fertigem Knakrackit).
+- Ergebnis `chal33c` und `chal33d` (ohne Leiter): 11 von 46 Siegen, 5 MVP-Siege für Ziel-Linien in vier Instanz-Stunden (Larvitar 1 in 15 Runs, Karpador/Garados 4). Das sind etwa 1,25 pro Stunde gegen knapp 0,9 in `chal32`, bei so kleinen Zahlen kein belegter Unterschied.
+  - Die Rechnung läuft live: Die Begründungen zeigen die Schätzung, etwa „MVP in 1 of 15 runs, ~1.1/h“, und die Laufzeit jedes Runs geht in `pkbot.megaLearn` ein. Aussortiert wurde keine Linie, beide lagen über 0,5 pro Stunde.
+  - Larvitar erreichte die Liga oft, gewann dort aber selten. Von 34 Liga-Eintritten auf Stufe 1 in `chal33` endeten 11 mit dem Sieg, `chal33d` mit mehr Garados-Runs gewann 8 von 11, `chal33c` mit fast nur Despotar 3 von 11.
 
 ### Änderung 28: Orden-Leiter bis Stufe 7 für die Mega-Token (2026-11-30, D-073, R-266)
 - Der erste Sieg jeder Orden-Stufe zahlt einmal eine Belohnung. Stufe 7 bringt 2 Mega-Token, je 5 MVP-Siege für einen Stein nach Wahl. Das sind 10 MVP-Siege auf einmal, mit Mega-Linien nach dem ersten Stein 3 bis 10 Stunden Arbeit.
 - „Automatisch“ klettert deshalb zuerst mit dem stärksten Carry (auf Stufe 3 71 % Siege, `chal23` bis `chal25`) bis Stufe 7 und farmt dann Stufe 1. Nach 12 Fehlversuchen auf einer Stufe ruht die Leiter.
 - Im Spielstand vom 25.11. sind Stufe 1 und 2 verdient, es fehlen 3 bis 7. Außerdem liegt dort 1 Mega-Token ungenutzt. Der reicht allein für Despotarit (Stufe 5, 0 von 5).
 - Offen: die Siegquote auf Stufe 4 bis 7. Messung `chal33` (zwei Instanzen).
+- Ergebnis `chal33a` und `chal33b`: Beide Instanzen holten Stufe 7 und damit die 2 Mega-Token.
+  - `chal33a`: Stufen 3 bis 7 in fünf Runs hintereinander, alle gewonnen, nach 35 Minuten (Regigigas, einmal Reshiram).
+  - `chal33b`: Stufen 3 bis 6 jeweils im ersten Versuch, Stufe 7 im fünften, nach 54 Minuten.
+  - Belegt aus den Liga-Ständen (`challengeBadge` 2 bis 6, alle gewonnen) und dem Ende der Leiter: Danach spielten beide nur noch Stufe 1 (Run-Export `badge: 0`). Das Ende kommt nur, wenn Stufe 7 im Stufen-Bildschirm als verdient markiert ist. Das Spiel setzt diese Markierung und zahlt die Token in derselben Funktion (`markChallengeComplete("badge:6")`, danach `addMegaTokens(2)`, Spielcode v3.9). Der Live-Test liest die Token inzwischen zusätzlich direkt aus (`getMegaTokens`, nur gelesen, in `mvp.json`), die nächste Messung mit Leiter belegt so auch die Zahl.
+  - Wert: zwei Instanzen holten zusammen 4 Token, also 20 MVP-Siege, in gut anderthalb Instanz-Stunden. Stufe 1 brachte im selben Lauf etwa 0,8 MVP-Siege pro Instanz-Stunde. Die Leiter ist damit der mit Abstand stärkste Hebel für die Steine.
+  - Nach der Leiter gewannen `chal33a` und `chal33b` auf Stufe 1 keinen Run mehr (0 von 33, 0 von 12 Liga-Eintritten). Die Orden-Regeln gelten nur für die gewählte Stufe (`chalBadgeLevel` = `state.challengeBadge`), verdiente Orden machen Stufe 1 nicht schwerer. Das ist also Streuung, dazu kamen viele Despotar-Runs.
+  - Der Bot gibt die Token nie aus. Der Knopf „+5 MVP“ auf den Mega-Karten (`.mega-token-buy`) steht dafür jetzt auch in der Sperrliste des Actors.
 
 ### Änderung 29: MVP-Lenkung in der Liga (2026-11-30, D-074, R-267)
 - Befund `chal32`: 16 Siege, aber nur 7 MVP-Siege für die Ziel-Linie. Das Spiel nimmt als MVP das Mitglied mit dem meisten Schaden im ganzen Run. In den übrigen 9 Siegen lag ein Fang oder ein Legendäres vorne (Muntier, Letarking, Groudon, Mewtu …).
