@@ -18,7 +18,8 @@ const gs = (doc: Document, extra: Partial<GameState> = {}): GameState => ({
 
 describe('screens of all challenges (R-271, R-274)', () => {
   it('detects the gift screen in all three phases and the endless menu', () => {
-    for (const f of ['gift-options', 'gift-types', 'gift-birds']) expect(detectScreen(loadFixture(f)).kind).toBe('gift');
+    for (const f of ['gift-options', 'gift-types', 'gift-birds'])
+      expect(detectScreen(loadFixture(f)).kind).toBe('gift');
     expect(detectScreen(loadFixture('endless-menu')).kind).toBe('endless-menu');
     expect(detectScreen(loadFixture('weekly-delibird')).kind).toBe('challenge-level');
     expect(detectScreen(loadFixture('chal-select-dec')).kind).toBe('challenge-select');
