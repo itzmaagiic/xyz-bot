@@ -173,6 +173,12 @@ Einordnung: siehe D-063 und R-262.
 
 Einordnung: bezieht sich auf die iPhone-Variante des Userscripts (D-066). Arbeitsweise: selbstständig weiter, Meldungen an den Nutzer nur, wenn sie wirklich nötig sind.
 
+## Vorgabe des Nutzers (2026-12-07, wörtlich)
+
+> Guck dir die Challenge bitte alle an und ergänze alle was dir dazu einfällt.
+
+Einordnung: Änderung 30, D-078, R-270 bis R-275. Aufklärung in GAME_RECON §9a, Design in `docs/superpowers/specs/2026-12-07-alle-challenges-design.md`.
+
 ## Frühere Anforderungen aus dem Vorgänger-Branch (wörtlich, `claude/pokelike-bot-extension-skalzp:docs/REQUIREMENTS.md`, Stand 2026-11-25)
 
 _Das ist kein Originaltext des Nutzers, sondern die Anforderungsliste früherer Sessions, abgeleitet aus Gesprächen mit dem Nutzer. Sie ist hier unverändert gesichert, damit nichts verloren geht. Die Zuordnung zu den R-IDs steht am Ende von REQUIREMENTS.md, die Konflikte mit dem Hauptauftrag regeln D-017 bis D-020._

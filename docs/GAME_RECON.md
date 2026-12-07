@@ -210,6 +210,43 @@ Der Simulator bildet das alles nach, daher wirken Relikte und Talente in den sim
   - Tower Hardcore, Etappe 6: 1 Token. Im Spielstand vom 25.11. schon abgeholt.
   - Für die Steine bleibt damit kurzfristig nur die Orden-Leiter. Hinweis für Messungen: Der Live-Test lädt Schlüssel mit „token“ im Namen nicht, also auch nicht `poke_mega_tokens`. Er startete deshalb bis `chal34` mit 0 Token. Ab `chal35` lässt er genau diesen Schlüssel zu, er enthält nur eine Zahl.
 
+### 9a. Alle Challenge-Arten (Stand 2026-12-07, Bundle `bundle.8c80af04e4.js`, Patch-Notes v3.9, Spielcode nur gelesen)
+
+Die Auswahl `challenge-select` bietet vier Karten und die Rekordhalle. Alle Texte gibt es in 8 Sprachen, deshalb erkennt der Bot sie über IDs und Attribute (D-020).
+
+| Karte | ID | Was | Belohnung | Zählt für Mega-MVP |
+| --- | --- | --- | --- | --- |
+| Arena-Challenge | `#chal-intro` | 9 Karten, Liga, Orden-Stufen 1–8 (`weekly-select--gym`) | 1.000 ₽ + 100 ₽ je Stufe pro Sieg, erster Sieg je Stufe einmalig (Stufe 7: 2 Mega-Token) | ja |
+| Tages-Challenge | `#chal-daily` | Arena-Challenge mit nur einem Typ. Der Typ wechselt täglich (`DAILY_CHALLENGE_TYPES[Tag % 18]`, Trainer je Typ `DAILY_TYPE_TRAINER`) | 2.000 ₽ für den ersten Sieg am Tag, danach 500 ₽ (`renderDailyChallengeCard`), gespeichert in `poke_daily` | ja |
+| Wochen-Challenge | `#chal-weekly` | wechselt wöchentlich (`WEEKLY_CHALLENGES`, höchste `seq` mit erreichtem `availableFrom`), eine bis fünf Teilstufen | je Teilstufe erster Sieg `reward` (2.000–10.000 ₽), danach `repeat`. Dazu eine Serie (`getWeeklyStreak`), manchmal ein Geschenk zum Abholen | ja, außer bei `challengeNoRecords` |
+| Endlos-Modus | `#chal-endless2` | Untermenü `ENDLESS_MODES`: „Normal“ (Endless 2.0, alle 5 Karten Top 4 + Champion, 100 ₽ je Karte, +20 je Top 4 bis 200) und „Hardcore“ (5-Karten-Regionen, volle Challenge-Kurve, Signatur-Items, Mutanten). Ein Run läuft bis zur Niederlage, geparkte Runs lassen sich fortsetzen | Pokédollar je Karte, Bestwerte | nein, Endlos-Runs schreiben keine Run-Statistik (`!state.challengeEndless`) |
+| Rekordhalle | `#chal-records-btn` | nur Anzeige der Rekorde | – | – |
+
+- **MVP für Mega-Steine:** `recordChallengeRunStats` schreibt den MVP bei jedem gewerteten Challenge-Sieg gut, also auch in der Tages- und Wochen-Challenge (am Stufenende über `isChallengeStage` und `state.challengeId`). Ausnahmen sind `state.challengeNoRecords` und Endlos-Runs. Am Mega-Wochenende zählt ein MVP doppelt (`megaWeekendDoubles`).
+- **Tages-Challenge im Detail:** Der PC zeigt nur Pokémon des Tages-Typs, gefangen werden nur Pokémon dieses Typs. Ein erledigter Tag zeigt `.chal-weekly-card--done` auf `#chal-daily`. Live gespielt in `chal11b` (Geist, Giratina, 5 von 8).
+- **Wochen-Challenge im Detail:**
+  - Bildschirm `weekly-select` (ohne `--gym`): Teilstufen als `.chal-intro.weekly-sub[data-sub=<id>]`, erledigte mit `.done`. Pflicht sind alle ohne `optional` (`weeklyRequiredSubs`). Der Fortschritt steht im Text „0 / 1 geschafft · Serie 0“.
+  - Geschenk zum Abholen: `.weekly-gift-btn` (`claimWeeklyGift`, schreibt Pokédollar gut). Der Bot klickt es nicht, das bleibt dem Spieler.
+  - Nach der Wahl einer Teilstufe folgt wie in der Arena das Start-Relikt (`passive-screen`). Starter-Bildschirm und Karte sind je nach Woche anders.
+  - Fahrplan und Merkmale der Teilstufen:
+
+    | seq | ab | ID | Teilstufen (Level-Faktor, Belohnung erst/danach) | Merkmale |
+    | --- | --- | --- | --- | --- |
+    | 24 | 28.11. | kanto-fusion | spliced (1, 2.000/1.000), unstable (1,1, 5.000/1.500) | `fusion` |
+    | 25 | 04.12. | trick-room | trickroom (1), tr-hard (1,15), tr-impossible (1,35), 2.000–10.000 | `trickRoom` (langsamere greifen zuerst an, Initiative-EVs aus) |
+    | 26 | 04.12. | delibird-delivery | delivery (0,9) | `delibird`, `starter` 225, `presents` |
+    | 27 | 11.12. | unova-abilities | medium (1), difficult (1,1), impossible (1,2), 2.000–10.000 | `gen5` (Fähigkeiten) |
+    | 28 | 18.12. | deck-master | deck (1,3, 5.000/2.000) | `deck`, `deckPressure` (Spire-Karten) |
+    | frühere | – | hoenn/sinnoh-abilities, tm-overdrive, nuzlocke-randomizer, baby-cup, aurora-hunt, checklist, halloween-1/2, soul-link, mega-johto, mega-hoenn, endless | | u. a. `soulLink`, `slParallel`, `slPartner` (Koop-Partner), `randomizer`, `baby`, `doubleShiny`, `checklist`, `darkMap`, `endless` |
+    | dauerhaft | – | spire-ascension | intro, challenge, endless (optional) | `deck` (SpireMon) |
+- **Botogels Bescherung (`delibird-delivery`, ab 04.12.):**
+  - Kein Starter: Das Team beginnt mit Botogel Lv5 (`starter: 225`), Level-Faktor 0,9. Item-, Fang-, Tausch-, Lehrer- und „?“-Knoten sind Geschenk-Knoten (`doGiftNode`).
+  - Bildschirm `gift-screen`: drei Karten `#gift-choices .gift-card[data-gift=<Art>]` aus `DELIBIRD_GIFTS`: `get` (ein weiteres Botogel auf Team-Schnitt-Level, bis `DELIBIRD_TEAM_MAX`), `retype` (neuer Typ, bleibt Flug, Attacke folgt dem Typ), `levels3` (ein Botogel +3), `levels1` (alle +1), `attack` (Attackenstufe +1, höchstens 2), `item` (passendes getragenes Item), `transform` (nur auf der letzten Karte: wird zu einem anderen Pokémon seines Typs), `shiny`, `aurora` (nur für Shinys). Gewichtete Ziehung `_giftWeightedDraw`.
+  - Unterauswahl auf demselben Bildschirm, mit sichtbarem `#btn-gift-back`: Typwahl (3 Karten mit `.gift-types` und `.type-badge.type-<typ>`) und Botogel-Wahl (Reihenfolge wie `giftTargets(Art)`). Beide Karten tragen kein `data-gift`.
+  - Ein Sieg bringt Nikolausgeschenke (Pokédollar, mit Glück ein Legendäres, Schillernd- oder Aurora-Ei): 3 beim ersten Sieg, danach 1. Einmalig 500 ₽ im „Stiefel“ (`gift.amount`). Erfolge sind aus, Geschenk-Shinys zählen nicht für Pokédex und PC.
+  - Live (2026-12-07): Der bisherige Bot pausiert am `weekly-select` mit „challenge setup screen without a play button“, die Wochen-Challenge war also nicht automatisiert.
+- **Story-Challenges `CHALLENGES`** (Monotype, Wish Upon a Star, Trick Room, Nuzlocke, Inverse, Legendary, Arena Floors, Ride or Die, Little League, Walk It Off, Wanted, Ultimate): Sie stehen nicht im Challenge-Menü. Das Spiel nutzt die Liste für Rekord-Namen älterer Etappen-Challenges. Nicht Teil von D-040.
+
 ## 10. Ergänzungen aus der Einrichtungs-Session (2026-11-25)
 
 Dieser Abschnitt kam in der Einrichtungs-Session hinzu, als der Hauptauftrag zerlegt wurde. Die Abschnitte 1 bis 9 stammen aus dem Vorgänger-Branch (D-016) und wurden live geprüft.

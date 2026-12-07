@@ -817,3 +817,20 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Zurückgestellt: ein Knopf, der eine ruhende Leiter neu startet. Nach `chal33` (Stufen 3 bis 7 mit dem stärksten Carry in 5 bzw. 9 Runs) ist ein Ruhen nach 12 Niederlagen unwahrscheinlich.
 - Prüfung: `tests/unit/ladder.test.ts` (Stand der Leiter, Zeile im Bot), `tests/unit/overlay.test.ts` („badge ladder“), E2E „mega goal and token rows fit the screen“ (4 Viewports, auch ruhend).
 - Nachtrag UI-Review (2026-11-30, ui-reviewer): Die ersten Texte waren ganze Sätze in 12 px (auf dem iPhone 3 Zeilen), „Stufe 5 von 7“ widersprach den 8 Stufen in den Einstellungen, „von 12“ wirkte wie eine Spielregel, und die Testdaten waren unmöglich (Despotar 2/5 neben „5 MVP-Siege“). Jetzt gibt es kurze Datenzeilen mit festen Umbrüchen. Zahl und Wort bleiben zusammen (geschütztes Leerzeichen, ohne Lookbehind wegen Safari 15). Der Schlüssel-Wert-Block hat auf dem iPhone 14 px. Die Farbe der Wertzeilen ist korrigiert: Die Regel für die Beschriftung traf auch die inneren Zeilen, der E2E-Test prüft das jetzt. Offen und älter: Das aufgeklappte Panel verdeckt auf dem Desktop Teile der Startseite (R-002, P5), die neuen Zeilen machen es etwas höher.
+
+**D-078 – Alle Challenges: Wochen-Challenge, Botogels Bescherung und der Plan „Automatisch“** (2026-12-07, Änderung 30, Auftrag des Nutzers vom selben Tag)
+- Anlass: Laut der Aufklärung vom 2026-12-07 (GAME_RECON §9a) gibt es fünf Bereiche. Diese Fakten waren neu:
+  - MVP-Siege zählen in jeder gewerteten Challenge, auch in der Tages- und Wochen-Challenge.
+  - Die Tages-Challenge zahlt 2.000 ₽ pro Tag. Jede Teilstufe der Woche zahlt beim ersten Sieg 2.000 bis 10.000 ₽.
+  - Die Wochen-Challenge konnte der Bot nicht starten.
+  - Diese Woche läuft Botogels Bescherung mit eigenen Geschenk-Bildschirmen.
+- Ansätze und Abwägung: Design `docs/superpowers/specs/2026-12-07-alle-challenges-design.md`.
+  - Geschenke: Simulation je Geschenk statt fester Rangfolge.
+  - Ablauf: Plan „Automatisch“ statt rein manueller Wahl.
+- Entscheidung:
+  - **Neue Wahl „Automatisch (alle)“, auch als Voreinstellung.** Erst die Tages-Challenge, solange sie heute offen ist (höchstens 3 Versuche am Tag). Dann offene Pflicht-Teilstufen der Woche (höchstens 4 Versuche je Teilstufe und Woche, nur unterstützte Wochen). Dann die Arena wie bisher (Leiter, Mega-Farm). Ein gespeichertes „arena“ aus der alten Voreinstellung wird einmalig umgestellt.
+  - **Wochen-Challenge:** Der Bot wählt die erste offene Pflicht-Teilstufe. Wochen mit Koop- oder Deck-Merkmalen (`soulLink`, `slParallel`, `slPartner`, `slSolo`, `deck`, `spEndless`) spielt er nicht. Bei manueller Wahl pausiert er dann mit Begründung (R-041).
+  - **Botogels Bescherung:** Jedes Geschenk wird als Team-Variante gegen die nächsten Bosse und die Liga simuliert (Wertung wie beim Tausch). Typwahl und Botogel-Wahl folgen dem Ergebnis. Ohne Bridge gilt eine feste Rangfolge. Ein unbekanntes Geschenk führt zur Pause.
+  - **Endlos-Modus:** wird nie gestartet oder fortgesetzt. Er bringt keinen MVP, und ein geparkter Run gehört dem Nutzer.
+  - **Geschenk im Stiefel** (`.weekly-gift-btn`): holt der Spieler selbst ab, das Overlay weist darauf hin.
+- Prüfung: siehe Design, Abschnitt Prüfung. Live: `wk2` (Bescherung), `auto1` (Plan).
