@@ -1,6 +1,6 @@
 // Änderung 30 (D-078, R-271): Delibird's Delivery – the gift screen (options, type pick, bird pick) from real snapshots.
 import { describe, expect, it } from 'vitest';
-import { expectedBestOf, giftVariant, type GiftDeps } from '../../src/core/bridge/gift-sim';
+import { expectedBestOf, giftNodeVariant, giftVariant, type GiftDeps } from '../../src/core/bridge/gift-sim';
 import { chooseGift, GIFT_RANK, KNOWN_GIFTS, readGiftScreen, type GiftSim } from '../../src/core/strategy/gift';
 import { loadFixture } from './helpers';
 
@@ -45,6 +45,18 @@ describe('gift screen (R-271)', () => {
     expect(chooseGift({ ...scr, kinds: ['get', 'mystery'] }, null, null)).toMatchObject({
       pause: expect.stringMatching(/mystery/),
     });
+  });
+
+  it('a tie in the simulation (e.g. all at 100 %) goes by the fixed rank', () => {
+    const scr = { phase: 'options' as const, kinds: ['item', 'attack', 'get'], types: [], cards: 3 };
+    const tie = opts({
+      options: [
+        { kind: 'item', value: 1, targetIndex: 0, uid: 1 },
+        { kind: 'attack', value: 1, targetIndex: 0, uid: 1 },
+        { kind: 'get', value: 1, targetIndex: -1, uid: null },
+      ],
+    });
+    expect(chooseGift(scr, tie, null)).toMatchObject({ selector: expect.stringContaining('"get"') });
   });
 
   it('type pick: the best simulated type among the cards, else the first card (Review Focus 4)', () => {
@@ -102,6 +114,17 @@ describe('gift simulation helpers (R-271)', () => {
     isShiny: false,
     currentHp: 10,
     maxHp: 30,
+  });
+
+  it('a gift node on the route: another Delibird while the team has room, else +3 levels for the weakest', () => {
+    const two = [bird(1, 10), bird(2, 14)];
+    const a = giftNodeVariant(two, deps())!;
+    expect(a).toHaveLength(3);
+    expect(a[2]).toMatchObject({ speciesId: 225, level: 12 });
+    const six = [10, 14, 9, 11, 12, 13].map((l, i) => bird(i + 1, l));
+    const b = giftNodeVariant(six, deps())!;
+    expect(b.map((m) => m.level)).toEqual([10, 14, 12, 11, 12, 13]);
+    expect(giftNodeVariant([{ ...bird(1, 10), speciesId: 1 }], deps())).toBeNull(); // no Delibird: not this week
   });
 
   it('builds each gift as a copy of the team, never touching the original', () => {

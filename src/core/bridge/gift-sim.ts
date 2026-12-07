@@ -100,3 +100,19 @@ export function expectedBestOf(values: number[], k: number): number {
   for (let i = kk - 1; i < n; i++) e += (v[i]! * choose(i, kk - 1)) / total;
   return e;
 }
+
+/**
+ * D-078: a gift node on the route (path simulation). Its gift is drawn later; the most frequent strong one is another
+ * Delibird while the team has room (DELIBIRD_TEAM_MAX 6), else +3 levels for the weakest Delibird. Null outside
+ * Delibird's Delivery (no Delibird in the team).
+ */
+export function giftNodeVariant(team: any[], deps: GiftDeps): any[] | null {
+  const birds = team.map((m, i) => ({ m, i })).filter((x) => x.m?.speciesId === DELIBIRD || x.m?._giftType != null);
+  if (!birds.length) return null;
+  if (team.length < 6) {
+    const avg = Math.round(team.reduce((a, m) => a + (m?.level ?? 1), 0) / team.length);
+    return giftVariant(team, 'get', -1, { ...deps, joinLevel: () => avg });
+  }
+  const weakest = birds.reduce((a, b) => ((a.m.level ?? 0) <= (b.m.level ?? 0) ? a : b));
+  return giftVariant(team, 'levels3', weakest.i, deps);
+}

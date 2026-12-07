@@ -92,7 +92,12 @@ export function chooseGift(
     let pick: string;
     let why: string;
     if (screen.kinds.every((k) => vals.has(k))) {
-      pick = [...screen.kinds].sort((a, b) => vals.get(b)!.value - vals.get(a)!.value)[0]!;
+      // a tie (rates often saturate at 100 %) goes by the fixed rank
+      const rank = (k: string) => GIFT_RANK.indexOf(k);
+      pick = [...screen.kinds].sort((a, b) => {
+        const d = vals.get(b)!.value - vals.get(a)!.value;
+        return Math.abs(d) > 0.005 || !Number.isFinite(d) ? d || 0 : rank(a) - rank(b);
+      })[0]!;
       why = `gift ${pick} (sim ${screen.kinds.map((k) => `${k} ${fmt(vals.get(k)!.value)}`).join(', ')}, D-078)`;
     } else {
       pick = [...screen.kinds].sort((a, b) => GIFT_RANK.indexOf(a) - GIFT_RANK.indexOf(b))[0]!;

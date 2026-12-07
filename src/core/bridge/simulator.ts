@@ -17,7 +17,7 @@ import { noteError } from '../log/note';
 import { arenaLeagueSpecs, leagueBoost } from './league';
 import { questionOutcome } from '../data/question';
 import { releaseIndex } from './release';
-import { expectedBestOf, giftVariant, type GiftDeps } from './gift-sim';
+import { expectedBestOf, giftNodeVariant, giftVariant, type GiftDeps } from './gift-sim';
 import type { GiftSim } from '../strategy/gift';
 declare const state: any;
 declare function runBattle(p: any[], e: any[], items: any[], eItems: any[], log: any, cfg: any, passives: any[]): any;
@@ -1029,6 +1029,24 @@ function giftPhase(): GiftSim['phase'] {
  * the expected best of the 3 types the game will offer (only for the highest Delibird, fewer seeds); transform has
  * a random result and always wins. On the type pick the offered types are valued for the retyped Delibird.
  */
+/** D-078: the team after a gift node of the route, with the game's own level rule; null without the gift functions */
+function giftNodeTeam(team: any[]): any[] | null {
+  if (typeof delibirdGiftLevels !== 'function' || typeof delibirdFittingItem !== 'function') return null;
+  let neg = -100;
+  try {
+    return giftNodeVariant(team, {
+      levels: (m, k) => delibirdGiftLevels(m, k),
+      fittingItem: (m) => delibirdFittingItem(m),
+      typeOk: () => false,
+      joinLevel: () => 1,
+      newUid: () => neg--,
+    });
+  } catch (e) {
+    noteError('simulator:gift-node', e);
+    return null;
+  }
+}
+
 export async function simulateGifts(req: GiftSimRequest): Promise<GiftSim> {
   const seed0 = getRngSeed();
   const sb = simBase(typeof state !== 'undefined' ? state : null);
@@ -1533,6 +1551,10 @@ export async function simulatePaths(req: PathSimRequest): Promise<PathSimResult>
           } else if (kind === 'catch' && team.length < 6) {
             const mon = await sampleCatch(node);
             if (mon) team.push(mon);
+          } else if (kind === 'gift') {
+            // D-078: Delibird's Delivery – another Delibird while there is room, else +3 levels
+            const g = giftNodeTeam(team);
+            if (g) team.splice(0, team.length, ...g);
           } else if (kind === 'legendary') {
             const leg = await legendaryEnemy(node, team).catch((e: unknown) => {
               noteError('simulator:legendary', e);
