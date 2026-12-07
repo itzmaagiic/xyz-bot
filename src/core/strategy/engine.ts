@@ -2,6 +2,7 @@
  * DecisionEngine: GameState + DOM (read-only) + settings → exactly one Decision.
  * Never guesses: unrecognised screens/modals or inconsistent data → { kind: 'pause' }.
  */
+import { chooseGift, readGiftScreen } from './gift';
 import { chooseWeeklySub, readWeeklySubs } from './weekly';
 import { bossTypesFor } from '../data/bosses';
 import { arenaKind, type BotSettings } from '../settings';
@@ -233,6 +234,12 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
         why: 'challenge setup screen without a play button (not automated yet)',
         cause: 'unsupported',
       };
+    }
+    case 'gift': {
+      // D-078, R-271: Delibird's Delivery – options, type pick, bird pick
+      const g = chooseGift(readGiftScreen(doc), state.giftSim ?? null, state.giftMemo ?? null);
+      if ('pause' in g) return { kind: 'pause', why: g.pause, cause: 'unsupported' };
+      return { kind: 'click', selector: g.selector, ...(g.index != null ? { index: g.index } : {}), why: g.why };
     }
     case 'endless-menu':
       // D-078, R-274: no MVP, no one-time reward, and a parked endless run belongs to the player

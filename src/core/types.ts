@@ -221,6 +221,9 @@ export interface GameState {
   challengePlan?: import('./strategy/plan').PlanDecision | null;
   /** D-078: daily and weekly state from the bridge (read only), on the challenge and weekly screens */
   challengeInfo?: import('./bridge/challenge-info').ChallengeInfo | null;
+  /** D-078: Delibird's Delivery – gift values from the bridge and the gift chosen on the options screen */
+  giftSim?: import('./strategy/gift').GiftSim | null;
+  giftMemo?: import('./strategy/gift').GiftMemo | null;
   /** simulated value of each catch option (index -1 = skip) */
   catchSim?:
     | {

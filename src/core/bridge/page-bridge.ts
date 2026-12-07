@@ -10,6 +10,8 @@ import {
   simulateBoss,
   simulateCatch,
   simulateSwap,
+  simulateGifts,
+  type GiftSimRequest,
   simulateNodes,
   simulatePaths,
   simulateRelics,
@@ -420,6 +422,8 @@ export async function handle(req: BridgeRequest): Promise<BridgeResponse> {
         return { id: req.id, ok: true, result: await simulatePaths((req.args ?? {}) as unknown as PathSimRequest) };
       case 'simulateCatch':
         return { id: req.id, ok: true, result: await simulateCatch((req.args ?? {}) as CatchSimRequest) };
+      case 'simulateGifts':
+        return { id: req.id, ok: true, result: await simulateGifts((req.args ?? {}) as unknown as GiftSimRequest) };
       case 'simulateSwap':
         return { id: req.id, ok: true, result: await simulateSwap((req.args ?? {}) as unknown as SwapSimRequest) };
       case 'simulateNodes':

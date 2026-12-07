@@ -29,6 +29,7 @@ describe('no silent failures outside catch blocks (R-199)', () => {
       'src/core/strategy/challenge.ts': ['@typescript-eslint/no-explicit-any'],
       'src/core/bridge/page-bridge.ts': ['@typescript-eslint/no-explicit-any'],
       'src/core/bridge/simulator.ts': ['@typescript-eslint/no-explicit-any'],
+      'src/core/bridge/gift-sim.ts': ['@typescript-eslint/no-explicit-any'],
     };
     const bad: string[] = [];
     const walk = (d: string) => {

@@ -68,6 +68,11 @@ const DEFAULT_FLAGS = {
    * member's score (and 40 % HP), so it collects the damage for the MVP. Off: the strongest leads (D-049).
    */
   megaLead: true,
+  /**
+   * D-078 (Änderung 30): Delibird's Delivery – each gift is simulated as a team variant against the next bosses and
+   * the league. Off: a fixed rank (transform, get, attack, levels3, item, retype, levels1, shiny, aurora).
+   */
+  weeklyGiftSim: true,
 };
 
 export const FLAGS: typeof DEFAULT_FLAGS = {

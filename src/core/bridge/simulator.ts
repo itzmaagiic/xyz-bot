@@ -17,6 +17,8 @@ import { noteError } from '../log/note';
 import { arenaLeagueSpecs, leagueBoost } from './league';
 import { questionOutcome } from '../data/question';
 import { releaseIndex } from './release';
+import { expectedBestOf, giftVariant, type GiftDeps } from './gift-sim';
+import type { GiftSim } from '../strategy/gift';
 declare const state: any;
 declare function runBattle(p: any[], e: any[], items: any[], eItems: any[], log: any, cfg: any, passives: any[]): any;
 declare function getRngSeed(): number;
@@ -983,6 +985,157 @@ export async function simulateSwap(req: SwapSimRequest): Promise<SwapSimResult> 
         _pokeUidCounter = uid0;
       } catch (e) {
         noteError('simulator:uid-restore', e); // ids only grow, harmless
+      }
+    }
+    out.restored = getRngSeed() === seed0 && (uid0 === null || _pokeUidCounter === uid0);
+  }
+}
+
+export interface GiftSimRequest {
+  /** the gifts on the options screen (data-gift) */
+  kinds?: string[];
+  /** type pick: the retyped Delibird (from the options choice) and the offered types in card order */
+  uid?: number | null;
+  types?: string[];
+  n?: number;
+  boost?: number;
+}
+
+declare function delibirdGiftLevels(m: any, n: number): void;
+declare function delibirdFittingItem(m: any): any;
+declare function giftTypeOk(m: any, t: string): boolean;
+declare function giftJoinLevel(): number;
+declare function giftTargets(kind: string): any[];
+declare function t(key: string, args?: any): string;
+declare const TYPE_CHART: Record<string, unknown> | undefined;
+
+/** The gift screen's phase; type and bird pick only differ in the (translated) title, so it is compared with t(). */
+function giftPhase(): GiftSim['phase'] {
+  if (document.querySelector('#gift-screen #gift-choices [data-gift]')) return 'options';
+  const title = document.getElementById('gift-title')?.textContent?.trim() ?? '';
+  if (typeof t !== 'function' || !title) return 'unknown';
+  try {
+    if (title === String(t('delibird.pickType')).trim()) return 'types';
+    if (title === String(t('delibird.pickBird')).trim()) return 'birds';
+  } catch (e) {
+    noteError('simulator:gift-phase', e);
+  }
+  return 'unknown';
+}
+
+/**
+ * D-078, R-271: Delibird's Delivery – each offered gift as a team variant (copies only) against the current and the
+ * next boss chain and the league, valued like the swap: current + 0.6 × next + league term. A new type counts with
+ * the expected best of the 3 types the game will offer (only for the highest Delibird, fewer seeds); transform has
+ * a random result and always wins. On the type pick the offered types are valued for the retyped Delibird.
+ */
+export async function simulateGifts(req: GiftSimRequest): Promise<GiftSim> {
+  const seed0 = getRngSeed();
+  const sb = simBase(typeof state !== 'undefined' ? state : null);
+  let uid0: number | null = null;
+  try {
+    uid0 = _pokeUidCounter;
+  } catch (e) {
+    noteError('simulator:uid-read', e);
+    uid0 = null;
+  }
+  const out: GiftSim = { phase: giftPhase(), options: [], restored: false };
+  try {
+    if (out.phase !== 'options' && out.phase !== 'types') return out;
+    if (
+      typeof delibirdGiftLevels !== 'function' ||
+      typeof delibirdFittingItem !== 'function' ||
+      typeof giftTypeOk !== 'function' ||
+      typeof giftJoinLevel !== 'function' ||
+      typeof giftTargets !== 'function'
+    )
+      return out;
+    const team: any[] = state?.team ?? [];
+    const cur = await bossChain(0);
+    if (!cur || !team.length) return out;
+    const next = await bossChain(1);
+    const league = await arenaLeague();
+    const boost = req.boost ?? 4;
+    const n = Math.max(4, Math.min(40, req.n ?? 12));
+    let neg = -1;
+    const deps: GiftDeps = {
+      levels: (m, k) => delibirdGiftLevels(m, k),
+      fittingItem: (m) => delibirdFittingItem(m),
+      typeOk: (m, ty) => !!giftTypeOk(m, ty),
+      joinLevel: () => Number(giftJoinLevel()) || 1,
+      newUid: () => neg--,
+    };
+    const value = (t2: any[] | null, nn = n): number => {
+      if (!t2) return -Infinity;
+      const c = chainRate(sb, projectTeam(t2, boost, false), cur.teams, nn, 11, cur.metas);
+      const nx = next ? chainRate(sb, projectTeam(t2, boost + 8, true), next.teams, nn, 101, next.metas) : 0;
+      const lg = league ? leagueStats(sb, towardLeague(t2), league, nn, 201) : null;
+      return c + 0.6 * nx + leagueTerm(lg);
+    };
+    const allTypes = Object.keys(typeof TYPE_CHART !== 'undefined' && TYPE_CHART ? TYPE_CHART : {});
+    if (out.phase === 'types') {
+      let idx = team.findIndex((m) => m && req.uid != null && m._uid === req.uid);
+      if (idx < 0) {
+        // the Delibird whose offered types are the cards (state.giftOffer.types: uid → types)
+        const offer: Record<string, string[]> = state?.giftOffer?.types ?? {};
+        const want = (req.types ?? []).join(',');
+        const uid = Object.keys(offer).find((u) => (offer[u] ?? []).join(',') === want);
+        idx = team.findIndex((m) => m && String(m._uid) === uid);
+      }
+      if (idx < 0) return out;
+      out.types = (req.types ?? []).map((ty) => ({
+        type: ty,
+        value: value(giftVariant(team, 'retype', idx, deps, ty)),
+      }));
+      return out;
+    }
+    for (const kind of req.kinds ?? []) {
+      if (kind === 'transform') {
+        out.options.push({ kind, value: Infinity, targetIndex: 0, uid: null });
+        continue;
+      }
+      if (kind === 'get' || kind === 'levels1') {
+        out.options.push({ kind, value: value(giftVariant(team, kind, -1, deps)), targetIndex: -1, uid: null });
+        continue;
+      }
+      let targets: any[] = [];
+      try {
+        targets = Array.isArray(giftTargets(kind)) ? giftTargets(kind) : [];
+      } catch (e) {
+        noteError('simulator:gift-targets', e);
+      }
+      let best: GiftSim['options'][number] = { kind, value: -Infinity, targetIndex: -1, uid: null };
+      const pool =
+        kind === 'retype' && targets.length
+          ? [targets.reduce((a, b) => ((a.level ?? 0) >= (b.level ?? 0) ? a : b))]
+          : targets;
+      for (const tm of pool) {
+        const idx = team.indexOf(tm);
+        if (idx < 0) continue;
+        let v: number;
+        let type: string | undefined;
+        if (kind === 'retype') {
+          const vals = allTypes
+            .filter((ty) => deps.typeOk(tm, ty))
+            .map((ty) => ({ ty, v: value(giftVariant(team, 'retype', idx, deps, ty), 6) }));
+          v = expectedBestOf(
+            vals.map((x) => x.v).filter((x) => Number.isFinite(x)),
+            3,
+          );
+          type = vals.sort((a, b) => b.v - a.v)[0]?.ty;
+        } else v = value(giftVariant(team, kind, idx, deps));
+        if (v > best.value) best = { kind, value: v, targetIndex: targets.indexOf(tm), uid: tm._uid ?? null, type };
+      }
+      out.options.push(best);
+    }
+    return out;
+  } finally {
+    seedRng(seed0);
+    if (uid0 !== null) {
+      try {
+        _pokeUidCounter = uid0;
+      } catch (e) {
+        noteError('simulator:uid-restore', e);
       }
     }
     out.restored = getRngSeed() === seed0 && (uid0 === null || _pokeUidCounter === uid0);

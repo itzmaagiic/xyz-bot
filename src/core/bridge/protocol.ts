@@ -21,6 +21,8 @@ export type BridgeCommand =
   | 'megaProgress'
   /** D-078: daily and weekly challenge state, read only */
   | 'challengeInfo'
+  /** D-078: Delibird's Delivery gift values (own seeds, state restored) */
+  | 'simulateGifts'
   | 'simulateRelics';
 
 export interface BridgeRequest {

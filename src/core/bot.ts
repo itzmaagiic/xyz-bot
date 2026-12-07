@@ -1,4 +1,5 @@
 /** BotController: read → detect → decide → act → verify, with backoff and pause-on-unknown. */
+import { readGiftScreen, type GiftMemo, type GiftSim } from './strategy/gift';
 import { localDay, nextChallenge, normalizePlanTries, notePlanStart, type PlanDecision } from './strategy/plan';
 import type { ChallengeInfo } from './bridge/challenge-info';
 import { ForbiddenActionError } from './actions/guard';
@@ -436,6 +437,10 @@ export class BotController {
   private mvpLine: { stone: string; line: number[] } | null = null;
   private catchKey: string | null = null;
   private catchCache: GameState['catchSim'] = null;
+  /** D-078: the gift simulation of the current gift screen and the gift chosen on its options screen */
+  private giftKey: string | null = null;
+  private giftCache: GiftSim | null = null;
+  private giftMemo: GiftMemo | null = null;
   /** D-078: stored tries of the plan (normalized when used, per day and week) */
   private planTries: unknown = null;
   /** D-078: the plan chosen at the challenge screen and the daily/weekly run it started, counted at its start */
@@ -549,8 +554,33 @@ export class BotController {
       if (st.pcMega) this.showTokens(st.pcMega);
       st.pcMegaLearn = this.megaLearn.lines;
     }
+    st.giftMemo = this.giftMemo;
     if (!this.bridge || !run || (run.mode !== 'story' && run.mode !== 'challenge')) return;
     const teamSig = run.team.map((m) => `${m.speciesId}:${m.level}:${m.currentHp}`).join(',');
+    // D-078, R-271: Delibird's Delivery – the gifts (or the offered types) valued by the simulation, once per screen
+    if (st.screen.kind === 'gift' && FLAGS.weeklyGiftSim) {
+      const scr = readGiftScreen(this.doc);
+      const key = `gift|${scr.phase}|${scr.kinds.join(',')}|${scr.types.join(',')}|${teamSig}`;
+      if (key !== this.giftKey) {
+        const t0 = Date.now();
+        try {
+          this.giftCache = await ask<GiftSim>(
+            'simulateGifts',
+            scr.phase === 'options'
+              ? { kinds: scr.kinds, n: 12 }
+              : { uid: this.giftMemo?.uid ?? null, types: scr.types, n: 12 },
+            45000,
+          );
+        } catch (e) {
+          if (e instanceof PausedDuringSim) return;
+          this.log.warn('gift simulation unavailable – fixed rank', String(e));
+          this.giftCache = null;
+        }
+        this.giftKey = key;
+        this.log.debug(`gift simulation (${this.giftCache?.phase ?? 'none'}) in ${Date.now() - t0} ms`);
+      }
+      st.giftSim = this.giftCache;
+    }
     // D-074/D-075: the line of the run's mega stone (pkbot.megaLearn.pending), read once per stone. A failed read
     // only turns the MVP steering off for this stone – the simulations below still run (review D-074)
     const pend = this.megaLearn.pending;
@@ -789,6 +819,14 @@ export class BotController {
     }
     const d = decide(st, this.doc, this.view.settings, this.mem);
     this.trackRun(st, d);
+    // D-078: the gift chosen on the options screen leads the bird and type picks that follow
+    if (st.screen.kind === 'gift' && d.kind === 'click') {
+      const kind = /data-gift="([^"]+)"/.exec(d.selector ?? '')?.[1];
+      if (kind) {
+        const o = st.giftSim?.options.find((x) => x.kind === kind);
+        this.giftMemo = { kind, targetIndex: o?.targetIndex ?? 0, uid: o?.uid ?? null };
+      }
+    }
     if (st.screen.kind === 'challenge-select' && d.kind === 'click' && st.challengePlan)
       this.planStart = st.challengePlan.kind === 'arena' ? null : { ...st.challengePlan };
     if (st.screen.kind === 'challenge-level' && d.kind === 'click' && this.planStart?.kind === 'weekly') {
