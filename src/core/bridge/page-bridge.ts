@@ -5,6 +5,7 @@
  * D-019): `saveSettings` restricted to WRITABLE_SETTINGS (after confirmation), the documented UI openers, and the
  * simulations, which temporarily set the RNG seed and `_pokeUidCounter` and restore both exactly afterwards.
  */
+import { readChallengeInfo, type GameGlobals } from './challenge-info';
 import {
   simulateBoss,
   simulateCatch,
@@ -62,6 +63,12 @@ declare function ownsMegaStone(s: any): boolean;
 declare function megaLineMvpCount(s: any): number;
 declare function megaTokenMvp(s: any): number;
 declare function _megaLineSpecies(id: any): Set<any>;
+declare function getDailyChallengeType(): unknown;
+declare function isDailyChallengeCleared(): unknown;
+declare function getCurrentWeeklyChallenge(): unknown;
+declare function isWeeklySubCleared(subId: string, weekId?: string): unknown;
+declare function isWeeklyBeaten(): unknown;
+declare function weeklyGiftClaimable(week: unknown): unknown;
 declare function applyDarkMode(...a: any[]): void;
 
 function g<T>(read: () => T): T | null {
@@ -338,6 +345,20 @@ export function leagueChampion(): { name: string; champion: string; type: string
  * Mega stone progress (D-063), read only with the game's own functions: a stone belongs to the player once its line
  * was MVP in `tier` won challenge runs (megaLineMvpCount + megaTokenMvp >= tier) and the Mega Bracelet is unlocked.
  */
+/** D-078: the game's daily/weekly functions that exist in this version (read only) */
+function challengeGlobals(): GameGlobals {
+  const f = <T>(fn: T): T | undefined => (typeof fn === 'function' ? fn : undefined);
+  return {
+    getDailyChallengeType: typeof getDailyChallengeType === 'function' ? f(getDailyChallengeType) : undefined,
+    isDailyChallengeCleared: typeof isDailyChallengeCleared === 'function' ? f(isDailyChallengeCleared) : undefined,
+    getCurrentWeeklyChallenge:
+      typeof getCurrentWeeklyChallenge === 'function' ? f(getCurrentWeeklyChallenge) : undefined,
+    isWeeklySubCleared: typeof isWeeklySubCleared === 'function' ? f(isWeeklySubCleared) : undefined,
+    isWeeklyBeaten: typeof isWeeklyBeaten === 'function' ? f(isWeeklyBeaten) : undefined,
+    weeklyGiftClaimable: typeof weeklyGiftClaimable === 'function' ? f(weeklyGiftClaimable) : undefined,
+  };
+}
+
 export function megaProgress(): {
   bracelet: boolean;
   oras: boolean;
@@ -415,6 +436,8 @@ export async function handle(req: BridgeRequest): Promise<BridgeResponse> {
         return { id: req.id, ok: true, result: speciesStats((req.args?.ids as number[]) ?? []) };
       case 'megaProgress':
         return { id: req.id, ok: true, result: megaProgress() };
+      case 'challengeInfo':
+        return { id: req.id, ok: true, result: readChallengeInfo(challengeGlobals()) };
       case 'leagueChampion':
         return { id: req.id, ok: true, result: leagueChampion() };
       case 'openBagItem':

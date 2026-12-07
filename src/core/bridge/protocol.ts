@@ -19,6 +19,8 @@ export type BridgeCommand =
   | 'speciesStats'
   | 'leagueChampion'
   | 'megaProgress'
+  /** D-078: daily and weekly challenge state, read only */
+  | 'challengeInfo'
   | 'simulateRelics';
 
 export interface BridgeRequest {
