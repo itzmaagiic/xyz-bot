@@ -47,6 +47,12 @@ describe('actor guard (R-147)', () => {
     expect(isForbiddenTarget(card)).toBeNull(); // the card itself is only shown, the bot never opens it anyway
   });
 
+  it('never claims the weekly gift: the player collects it (D-078)', () => {
+    const w = loadFixture('weekly-delibird');
+    expect(isForbiddenTarget(w.querySelector('.weekly-gift-btn'))).toBe('.weekly-gift-btn');
+    expect(isForbiddenTarget(w.querySelector('.weekly-sub[data-sub="delivery"]'))).toBeNull();
+  });
+
   it('keeps navigation allowed: home and map buttons', () => {
     expect(isForbiddenTarget(doc.querySelector('[data-menu="home"]') as Element)).toBeNull();
     expect(isForbiddenTarget(doc.querySelector('[onclick="showLeagueModal()"]') as Element)).toBeNull();

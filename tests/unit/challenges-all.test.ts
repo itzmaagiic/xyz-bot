@@ -32,3 +32,49 @@ describe('screens of all challenges (R-271, R-274)', () => {
     expect(d.why).toMatch(/endless mode is never played automatically/);
   });
 });
+
+import { chooseWeeklySub, readWeeklySubs } from '../../src/core/strategy/weekly';
+import type { ChallengeInfo } from '../../src/core/bridge/challenge-info';
+
+describe('weekly stage (R-270)', () => {
+  const week = (flags: string[], cleared = false): NonNullable<ChallengeInfo['weekly']> => ({
+    id: 'w',
+    seq: 1,
+    beaten: false,
+    giftClaimable: true,
+    giftAmount: 500,
+    subs: [{ id: 'delivery', optional: false, cleared, flags, reward: null, repeat: null }],
+  });
+
+  it('reads the stages of the weekly screen, never the gift button', () => {
+    const doc = loadFixture('weekly-delibird');
+    expect(readWeeklySubs(doc)).toEqual([{ id: 'delivery', done: false }]);
+    expect(doc.querySelector('.weekly-gift-btn')).not.toBeNull();
+  });
+
+  it('the planned stage, else the first open supported one, else a repeat; unsupported pauses when chosen by hand', () => {
+    const subs = [
+      { id: 'a', done: true },
+      { id: 'b', done: false },
+    ];
+    expect(chooseWeeklySub(subs, null, 'a', false).sub).toBe('a');
+    expect(chooseWeeklySub(subs, null, null, true).sub).toBe('b');
+    expect(chooseWeeklySub([{ id: 'a', done: true }], null, null, true)).toMatchObject({ sub: 'a' });
+    expect(chooseWeeklySub([{ id: 'a', done: true }], null, null, true).why).toMatch(/repeat/);
+    expect(chooseWeeklySub([{ id: 'delivery', done: false }], week(['delibird']), null, true).sub).toBe('delivery');
+    expect(chooseWeeklySub([{ id: 'delivery', done: false }], week(['deck']), null, true)).toMatchObject({
+      sub: null,
+      unsupported: true,
+    });
+  });
+
+  it('the engine clicks the stage on the weekly screen (Delibird), and pauses for an unsupported week', () => {
+    const doc = loadFixture('weekly-delibird');
+    const s = { ...DEFAULT_SETTINGS, chalKind: 'weekly' as const };
+    const d = decide(gs(doc, { challengeInfo: { daily: null, weekly: week(['delibird']) } }), doc, s, newMemory());
+    expect(d).toMatchObject({ kind: 'click', selector: '#weekly-select .weekly-sub[data-sub="delivery"]' });
+    const p = decide(gs(doc, { challengeInfo: { daily: null, weekly: week(['soulLink']) } }), doc, s, newMemory());
+    expect(p).toMatchObject({ kind: 'pause', cause: 'unsupported' });
+    expect(p.why).toMatch(/soulLink/);
+  });
+});

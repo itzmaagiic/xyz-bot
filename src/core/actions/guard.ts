@@ -21,6 +21,8 @@ export const FORBIDDEN_TARGETS: readonly string[] = [
   '[onclick*="buyVitamin"]',
   // never spend a mega token: the player picks the stone (D-073, R-266)
   '.mega-token-buy',
+  // the weekly gift (Pokédollar) is the player's to collect (D-078)
+  '.weekly-gift-btn',
   '[onclick*="installApp"]',
   '#btn-install-app',
   // fair play (v3.9 Ranked, D-054): never open Ranked, never touch the embedded Ranked view or its match overlay

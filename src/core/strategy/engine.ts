@@ -2,6 +2,7 @@
  * DecisionEngine: GameState + DOM (read-only) + settings → exactly one Decision.
  * Never guesses: unrecognised screens/modals or inconsistent data → { kind: 'pause' }.
  */
+import { chooseWeeklySub, readWeeklySubs } from './weekly';
 import { bossTypesFor } from '../data/bosses';
 import { arenaKind, type BotSettings } from '../settings';
 import { isActionable, isShown } from '../screens/detector';
@@ -190,6 +191,14 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
       return { kind: 'click', selector: sel, why: plan ? plan.why : `start ${kind} challenge` };
     }
     case 'challenge-level': {
+      // D-078, R-270: the weekly challenge shows stages, not badge levels
+      const subs = readWeeklySubs(doc);
+      if (subs.length) {
+        const planned = state.challengePlan?.kind === 'weekly' ? (state.challengePlan.sub ?? null) : null;
+        const w = chooseWeeklySub(subs, state.challengeInfo?.weekly ?? null, planned, s.chalKind === 'weekly');
+        if (!w.sub) return { kind: 'pause', why: w.why, cause: 'unsupported' };
+        return { kind: 'click', selector: `#weekly-select .weekly-sub[data-sub="${w.sub}"]`, why: w.why };
+      }
       const picks = Array.from(doc.querySelectorAll('#weekly-select .gym-pick'));
       // D-067: "auto" with a missing mega stone plays level 1 – an MVP counts on every level
       const farm = s.chalLevel == null && arenaKind(s.chalKind) && megaFarmsLevelOne(s.megaGoal, state.pcMega);
