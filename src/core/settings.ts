@@ -1,8 +1,11 @@
 /** Bot settings – identical for overlay, Chrome popup/options and userscript. */
 export interface BotSettings {
   mode: 'story' | 'tower' | 'challenge';
-  /** which challenge to start from the challenge screen */
-  chalKind: 'arena' | 'daily' | 'weekly';
+  /**
+   * which challenge to start from the challenge screen; 'auto' (D-078) = open daily first, then open weekly stages,
+   * then the arena (ladder, mega farm)
+   */
+  chalKind: 'auto' | 'arena' | 'daily' | 'weekly';
   /** arena challenge badge level 0..7; null = the game's preselection (next badge to earn) */
   chalLevel: number | null;
   storyVariant: 'classic' | 'nuzlocke';
@@ -34,11 +37,16 @@ export interface BotSettings {
   overlayCollapsed: boolean;
   /** last game version the user acknowledged */
   knownGameVersion: string | null;
+  /** D-078: version of the stored settings (2 = "auto" is the default challenge) */
+  settingsVersion: number;
 }
+
+/** D-078: the current settings version; stored settings below it get the one-time switches */
+export const SETTINGS_VERSION = 2;
 
 export const DEFAULT_SETTINGS: BotSettings = {
   mode: 'challenge',
-  chalKind: 'arena',
+  chalKind: 'auto',
   chalLevel: null,
   storyVariant: 'classic',
   region: 1,
@@ -57,9 +65,15 @@ export const DEFAULT_SETTINGS: BotSettings = {
   overlayCollapsed: false,
   // verified live on 3.9 (chal14: 20 runs, 0 pauses, 0 clicks without effect)
   knownGameVersion: '3.9',
+  settingsVersion: SETTINGS_VERSION,
 };
 
 export const SETTINGS_KEY = 'pkbot.settings';
+
+/** D-078: "auto" plays the arena like "arena" once the plan chose it (badge level screen, ladder, mega farm) */
+export function arenaKind(k: BotSettings['chalKind']): boolean {
+  return k === 'arena' || k === 'auto';
+}
 
 /** Defensive merge of persisted data with defaults (unknown keys dropped, wrong types replaced). */
 export function normalizeSettings(raw: unknown): BotSettings {
@@ -75,7 +89,11 @@ export function normalizeSettings(raw: unknown): BotSettings {
   }
   // D-040 (user, 2026-11-27): only the challenge mode is played for now – story and tower code stay, but rest
   out.mode = 'challenge';
-  if (!['arena', 'daily', 'weekly'].includes(out.chalKind)) out.chalKind = 'arena';
+  if (!['auto', 'arena', 'daily', 'weekly'].includes(out.chalKind)) out.chalKind = 'auto';
+  // D-078: "arena" was the default before version 2 – switch it once to the new default "auto"
+  const stored = typeof r.settingsVersion === 'number' ? r.settingsVersion : 1;
+  if (stored < 2 && out.chalKind === 'arena') out.chalKind = 'auto';
+  out.settingsVersion = SETTINGS_VERSION;
   if (out.chalLevel !== null) out.chalLevel = Math.min(7, Math.max(0, Math.round(Number(out.chalLevel) || 0)));
   if (out.storyVariant !== 'classic' && out.storyVariant !== 'nuzlocke') out.storyVariant = 'classic';
   if (out.chalStarter !== null) out.chalStarter = Math.round(Number(out.chalStarter)) || null;

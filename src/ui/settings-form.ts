@@ -83,6 +83,7 @@ export function buildSettingsForm(
     'Challenge',
     s.chalKind,
     [
+      ['auto', 'Automatisch (alle)'],
       ['arena', 'Arena-Challenge'],
       ['daily', 'Tages-Challenge'],
       ['weekly', 'Wochen-Challenge'],
@@ -99,7 +100,7 @@ export function buildSettingsForm(
     ],
     (v) => ({ chalLevel: v === 'auto' ? null : Number(v) }),
   );
-  level.disabled = s.chalKind !== 'arena'; // only the arena challenge has badge levels
+  level.disabled = s.chalKind !== 'arena' && s.chalKind !== 'auto'; // only the arena challenge has badge levels
   // Starter from the PC: the list is read (never written) from the game's save when the form lives on the game page;
   // the Chrome options page has no access to it and falls back to a dex number.
   let roster: ReturnType<typeof readPcRoster> = [];

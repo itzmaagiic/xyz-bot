@@ -6,7 +6,7 @@ import type { BridgeClient } from './bridge/client';
 import type { BridgeCommand, WritableSetting } from './bridge/protocol';
 import { Logger } from './log/logger';
 import { detectScreen } from './screens/detector';
-import { DEFAULT_SETTINGS, normalizeSettings, SETTINGS_KEY, type BotSettings } from './settings';
+import { arenaKind, DEFAULT_SETTINGS, normalizeSettings, SETTINGS_KEY, type BotSettings } from './settings';
 import { parsePokeCard } from './state/dom-reader';
 import { StateReader } from './state/reader';
 import { decide, newMemory, type EngineMemory } from './strategy/engine';
@@ -479,10 +479,9 @@ export class BotController {
       if (st.pcMega) this.showTokens(st.pcMega);
       // R-269: the overlay shows the ladder (the strongest carry plays, not the mega line)
       const cfg = this.view.settings;
-      const l =
-        cfg.chalKind === 'arena'
-          ? ladderLevel(readGymPicks(this.doc), cfg.megaGoal, st.pcMega, this.ladder)
-          : { level: null, why: '' };
+      const l = arenaKind(cfg.chalKind)
+        ? ladderLevel(readGymPicks(this.doc), cfg.megaGoal, st.pcMega, this.ladder)
+        : { level: null, why: '' };
       this.view.ladder =
         l.next != null
           ? {
@@ -747,7 +746,7 @@ export class BotController {
     this.trackRun(st, d);
     if (st.screen.kind === 'challenge-level' && d.kind === 'click' && d.selector === '#weekly-select .gym-play') {
       const cfg = this.view.settings;
-      const farm = cfg.chalLevel == null && cfg.chalKind === 'arena';
+      const farm = cfg.chalLevel == null && arenaKind(cfg.chalKind);
       this.ladderPlay = farm ? ladderLevel(readGymPicks(this.doc), cfg.megaGoal, st.pcMega, this.ladder).level : null;
     }
     if (st.screen.kind === 'starter' && d.kind === 'click' && d.selector === '#starter-choices .dex-card') {

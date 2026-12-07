@@ -17,6 +17,7 @@ export interface RunView {
 }
 
 const KIND: Record<BotSettings['chalKind'], string> = {
+  auto: 'Challenge',
   arena: 'Arena-Challenge',
   daily: 'Tages-Challenge',
   weekly: 'Wochen-Challenge',
@@ -30,7 +31,15 @@ export function runView(
   if (!run || !run.team.length) return null;
   const ch = run.challenge ?? null;
   const arena = ch?.id === 'intro';
-  const name = arena ? KIND.arena : KIND[s.chalKind];
+  // the run's own challenge id (state.challengeId) names it; the setting only when the id is unknown (D-078)
+  const id = ch?.id ?? '';
+  const name = arena
+    ? KIND.arena
+    : id.startsWith('daily:')
+      ? KIND.daily
+      : id.startsWith('weekly:')
+        ? KIND.weekly
+        : KIND[s.chalKind];
   const badge = ch?.badge;
   return {
     title: arena && badge != null ? `${name} · Stufe ${badge + 1}` : name,

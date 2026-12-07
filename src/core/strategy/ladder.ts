@@ -89,18 +89,23 @@ export function ladderLevel(
   };
 }
 
-/** A run on a level above 1 that "auto" chose for the ladder: the strongest carry plays, not the mega line. */
+/**
+ * A run on a level above 1 that "auto" chose for the ladder: the strongest carry plays, not the mega line. Only the
+ * arena itself (challenge id "intro", or unknown): a daily or weekly run never climbs (D-078).
+ */
 export function isLadderRun(
   chalLevel: number | null,
   chalKind: string,
   badge: number | null | undefined,
   goal: string,
   progress: MegaProgress | null | undefined,
+  challengeId: string | null = null,
 ): boolean {
   return (
     FLAGS.badgeLadder &&
+    (challengeId == null || challengeId === 'intro') &&
     chalLevel == null &&
-    chalKind === 'arena' &&
+    (chalKind === 'arena' || chalKind === 'auto') &&
     (badge ?? 0) > 0 &&
     megaFarmsLevelOne(goal, progress ?? null)
   );

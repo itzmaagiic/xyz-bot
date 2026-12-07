@@ -111,6 +111,11 @@ describe('badge ladder (D-073)', () => {
     expect(isLadderRun(3, 'arena', 3, 'auto', open)).toBe(false); // a fixed level is the user's choice
     expect(isLadderRun(null, 'arena', 2, 'off', open)).toBe(false);
     expect(isLadderRun(null, 'arena', 2, 'auto', null)).toBe(false);
+    // D-078: "auto" climbs like "arena", but a daily or weekly run (its own challenge id) never climbs
+    expect(isLadderRun(null, 'auto', 2, 'auto', open)).toBe(true);
+    expect(isLadderRun(null, 'auto', 2, 'auto', open, 'intro')).toBe(true);
+    expect(isLadderRun(null, 'auto', 2, 'auto', open, 'daily:Grass')).toBe(false);
+    expect(isLadderRun(null, 'auto', 2, 'auto', open, 'weekly:delibird-delivery:delivery')).toBe(false);
   });
 });
 

@@ -3,7 +3,7 @@
  * Never guesses: unrecognised screens/modals or inconsistent data → { kind: 'pause' }.
  */
 import { bossTypesFor } from '../data/bosses';
-import type { BotSettings } from '../settings';
+import { arenaKind, type BotSettings } from '../settings';
 import { isActionable, isShown } from '../screens/detector';
 import { itemIdFromCard, parsePokeCard, readCards, readClickableMapNodes, typeFromClasses } from '../state/dom-reader';
 import type { Decision, DecisionOption, DecisionTrace, GameState, Mon, RunState } from '../types';
@@ -190,7 +190,7 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
     case 'challenge-level': {
       const picks = Array.from(doc.querySelectorAll('#weekly-select .gym-pick'));
       // D-067: "auto" with a missing mega stone plays level 1 – an MVP counts on every level
-      const farm = s.chalLevel == null && s.chalKind === 'arena' && megaFarmsLevelOne(s.megaGoal, state.pcMega);
+      const farm = s.chalLevel == null && arenaKind(s.chalKind) && megaFarmsLevelOne(s.megaGoal, state.pcMega);
       // D-073: before that, the levels not earned yet up to the 2 mega tokens of level 7
       const ladder = farm ? ladderLevel(readGymPicks(doc), s.megaGoal, state.pcMega, state.badgeLadder) : null;
       const level = s.chalLevel ?? (farm ? (ladder?.level ?? 0) : null);
@@ -228,7 +228,7 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
         const cards = readPcCards(doc);
         // D-073: a ladder run (level above 1 under "auto") is played by the strongest carry, not the mega line
         const badge = run?.challenge?.badge ?? null;
-        const climb = isLadderRun(s.chalLevel, s.chalKind, badge, s.megaGoal, state.pcMega);
+        const climb = isLadderRun(s.chalLevel, s.chalKind, badge, s.megaGoal, state.pcMega, run?.challenge?.id ?? null);
         const c = choosePcStarter(cards, state.pcStats ?? {}, s.chalStarter ?? s.preferredStarter, state.pcLeague, {
           goal: climb ? 'off' : s.megaGoal,
           progress: state.pcMega ?? null,
