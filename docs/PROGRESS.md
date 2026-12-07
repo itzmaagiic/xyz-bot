@@ -8,8 +8,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf unter „Erledigt“ und in STRATEGY.md.
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-077, R-262 bis R-269 ✅):** „Automatisch“ holt erst mit dem stärksten Carry die Orden bis Stufe 7 (2 Mega-Token), dann farmt es Stufe 1 mit der Linie eines fehlenden Steins, lenkt den MVP auf sie und zeigt, wo ein Token am meisten spart. Generalprobe `chal35` mit dem Spielstand des Nutzers: Leiter nach 42 bis 72 min, Knakrackit nach 83 bis 114 min.
-  - **Alle Challenges (Änderung 30, D-078, R-270 bis R-275, Auftrag 2026-12-07):** Aufklärung in GAME_RECON §9a. Umgesetzt mit Tests: „Automatisch (alle)“ (Tages-Challenge, dann Woche, dann Arena), Wochen-Teilstufe, Botogels Bescherung mit Geschenk-Simulation, Endlos-Modus nie, Overlay-Zeile „Heute“. Live laufen `wk2`, `wk3` (Bescherung) und `auto1` (Plan).
-  - **Overlay neu (D-079, R-276, R-277, Auftrag 2026-12-07):** schmale Leiste mit Orden-Etui, Boss und Chance, Blatt mit Reitern, Lage nach freien Spielknöpfen, auf dem iPhone beim Start zugeklappt. Umgesetzt und getestet, UI-Review folgt.
+  - **Aufträge vom 2026-12-07:** alle Challenges (Änderung 30, D-078, R-270 bis R-275, Messungen `wk2`, `wk3`, `auto1` laufen) und das neue Overlay (D-079, R-276, R-277, UI-Review folgt). Details unter „Erledigt“.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 
@@ -133,6 +132,9 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-12-07 · Alle Challenges und neues Overlay (Aufträge des Nutzers vom selben Tag):
+  - **Änderung 30 (D-078):** Aufklärung aller Challenge-Arten (GAME_RECON §9a). „Automatisch (alle)“ als Voreinstellung (Tages-Challenge, Woche, Arena), Wochen-Teilstufe, Botogels Bescherung mit Geschenk-Simulation und Geschenk-Knoten in der Route, Endlos-Modus nie, Overlay-Zeile „Heute“.
+  - **Overlay neu (D-079):** Leiste mit Orden-Etui, Boss und Chance, Blatt mit Reitern, Lage nach freien Spielknöpfen, auf dem iPhone beim Start zugeklappt, höchstens ein Neuzeichnen pro Frame.
 - 2026-11-30 · Generalprobe `chal35` und Overlay-Zeilen (D-076, D-077, R-268 ✅, R-269 ✅):
   - **Generalprobe:** vier Instanzen mit dem Spielstand vom 25.11. und allen Standards, 39 Siege in 92 Runs. In jeder Instanz war die Leiter nach 42 bis 72 Minuten fertig (Token 1 → 3, direkt gelesen), danach Knakrackit nach 83 bis 114 Minuten.
   - **Orden-Leiter im Overlay (D-077):** „Stufe 5, Ziel 7 (2 Mega-Token) / Versuch 2/12, Mega-Linie wartet“. **Token-Tipp (D-076):** „Tipp: auf Despotar, spart etwa 4 h Farmen“, live gesehen in `chal35a`.
