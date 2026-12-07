@@ -6,6 +6,10 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ### Geändert (Challenge-Fokus, D-040, D-041)
 
+- **Alle Challenges, „Automatisch (alle)“** (D-078, neue Voreinstellung): Der Bot spielt jetzt auch die Wochen-Challenge. Im Plan „Automatisch“ macht er zuerst die offene Tages-Challenge (2.000 ₽, höchstens 3 Versuche am Tag), dann die offenen Pflicht-Teilstufen der Woche (2.000 bis 10.000 ₽, höchstens 4 Versuche) und danach die Arena wie bisher. MVP-Siege zählen dort genauso für die Mega-Steine. Wer vorher nichts umgestellt hatte, bekommt „Automatisch (alle)“ einmalig gesetzt.
+- **Botogels Bescherung** (Wochen-Challenge ab 04.12.): Der Bot simuliert jedes Geschenk gegen die nächsten Bosse und die Liga und wählt danach, samt Typ und Botogel. In der Routenplanung zählen Geschenk-Knoten jetzt als weiteres Botogel bzw. +3 Level.
+- **Overlay-Zeile „Heute“**: zeigt, was der Plan vorhat, etwa „Tages-Challenge Pflanze (2.000 ₽) / Woche 0/1, dann Arena“, und erinnert an ein Wochen-Geschenk, das du selbst abholst.
+- **Endlos-Modus** wird nie automatisch gespielt. Im Endlos-Menü pausiert der Bot mit Begründung.
 - **Der Bot spielt nur noch Challenges.** Sind Challenges im Spielstand gesperrt, pausiert er mit einem Hinweis.
 - **Neues Overlay:**
   - Status in Wort und Farbe, ein großer Start/Pause-Knopf.

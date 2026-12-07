@@ -61,7 +61,13 @@ Das Userscript nutzt nur die GM-Funktionen, die alle drei Manager gemeinsam habe
   Datenquelle, Spielversion, Siege/Niederlagen), Einstellungen, Log (kopierbar). Es ist zusammenklappbar und verschiebbar.
 - **Chrome zusätzlich:** Popup (Start/Pause/Schritt/Status), Optionsseite (dieselben Einstellungen), System-Benachrichtigungen
   und Browser-Tastenkürzel über `commands`. Alles wird per Feature-Erkennung genutzt, sonst greifen In-Page-Toasts.
-- **Challenges:** Modus „Challenge“, Art (Arena/Täglich/Wöchentlich), Orden-Stufe und **Challenge-Starter**. Das
+- **Challenges:** Modus „Challenge“, Art, Orden-Stufe und **Challenge-Starter**. Die Art „Automatisch (alle)“ ist die
+  Voreinstellung (D-078). Damit spielt der Bot zuerst die Tages-Challenge, solange sie heute offen ist (2.000 ₽ für den
+  ersten Sieg, höchstens 3 Versuche). Danach kommen die offenen Pflicht-Teilstufen der Wochen-Challenge (höchstens 4
+  Versuche je Teilstufe) und zuletzt die Arena mit Leiter und Mega-Farm. Ein MVP zählt in jeder dieser Challenges für die
+  Mega-Steine. Das Overlay zeigt unter „Heute“, was ansteht. Ein Wochen-Geschenk holst du selbst ab, der Bot klickt es
+  nicht. Koop- und Deck-Wochen spielt er nicht. Botogels Bescherung spielt er: Jedes Geschenk wird vorher simuliert. Den
+  Endlos-Modus startet er nie und setzt auch keinen gespeicherten Endlos-Run fort. Das
   Starter-Dropdown im Overlay listet deinen PC (nur gelesen aus dem Spielstand, stärkste zuerst, ★ = Shiny); gewählt
   wird das stärkste Exemplar dieser Art (Shiny/Vitamine/Mega). „Auto“ nimmt das insgesamt stärkste. Auf der
   Chrome-Optionsseite gibt man stattdessen die Dex-Nr. ein. Relikte wählt der Bot per Kampfsimulation.
