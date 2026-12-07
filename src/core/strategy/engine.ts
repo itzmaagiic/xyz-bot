@@ -223,6 +223,13 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
         cause: 'unsupported',
       };
     }
+    case 'endless-menu':
+      // D-078, R-274: no MVP, no one-time reward, and a parked endless run belongs to the player
+      return {
+        kind: 'pause',
+        why: 'endless mode is never played automatically (D-078) – choose a challenge yourself or go back',
+        cause: 'unsupported',
+      };
     case 'starter': {
       if (doc.querySelector('#starter-choices .dex-card')) {
         const cards = readPcCards(doc);

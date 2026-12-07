@@ -153,6 +153,8 @@ export type ScreenKind =
   | 'stage-complete'
   | 'challenge-select'
   | 'challenge-level'
+  | 'gift'
+  | 'endless-menu'
   | 'unknown';
 
 export type OverlayKind =

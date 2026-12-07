@@ -27,6 +27,9 @@ export const SCREEN_IDS: Record<string, ScreenKind> = {
   'endless-stage-complete': 'stage-complete',
   'challenge-select': 'challenge-select',
   'weekly-select': 'challenge-level',
+  // D-078: Delibird's Delivery weekly (gift nodes) and the endless mode menu
+  'gift-screen': 'gift',
+  'endless-mode-select': 'endless-menu',
 };
 
 /** Fixed-position UI that never blocks the game flow. */
