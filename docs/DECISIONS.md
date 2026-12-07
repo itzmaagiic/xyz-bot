@@ -834,3 +834,48 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - **Endlos-Modus:** wird nie gestartet oder fortgesetzt. Er bringt keinen MVP, und ein geparkter Run gehört dem Nutzer.
   - **Geschenk im Stiefel** (`.weekly-gift-btn`): holt der Spieler selbst ab, das Overlay weist darauf hin.
 - Prüfung: siehe Design, Abschnitt Prüfung. Live: `wk2` (Bescherung), `auto1` (Plan).
+
+**D-079 – Overlay neu: Leiste mit Orden-Etui, Blatt mit Reitern, Lage nach freien Spielknöpfen** (2026-12-07, Auftrag des Nutzers „effizienter und schöner, erst iPhone, dann PC“)
+- Befund vorher (echtes Spiel, WebKit iPhone 13 mit Safari-Leisten, 390×664):
+  - Das aufgeklappte Overlay belegte rund 60 % der Höhe. Relikt-Karten, Kampf und Karte waren kaum zu sehen.
+  - Die eingeklappte Pille zeigte nur „Pausiert/Start“.
+  - Der Bot zeichnete bei jedem Ereignis alles neu. Dabei sprang das offene Blatt an den Anfang.
+  - Unten liegen auf dem iPhone je nach Bildschirm Spielknöpfe: „Überspringen“ bei der Relikt-Wahl, „Nochmal spielen“ bei Game Over, die Start-Knoten der Karte, die letzte PC-Reihe.
+- Entwürfe (HTML über einem echten Spielbildschirm, Screenshots in `artifacts/`, nicht eingecheckt, weil sie den privaten Spielstand zeigen):
+  - **A** Leiste unten, Tippen öffnet ein Blatt.
+  - **B** Leiste oben.
+  - **C** schwebender Ball am Rand.
+  - B verdeckt Titel und Spielleiste. C zeigt zu wenig und liegt mitten auf Karten und Karte.
+  - **Gewählt A**, ergänzt um eine automatische Lage.
+- Entscheidung:
+  - **Leiste**, immer sichtbar, etwa 64 px:
+    - Status in Wort und Farbe und die 9 Etappen als Orden-Etui (Liga als letztes, breiteres Feld).
+    - In der zweiten Zeile Etappe, nächster Boss und Chance in der Pixel-Schrift des Spiels („Pokemon BW“, die Seite lädt sie schon).
+    - Rechts die eine Hauptaktion Start/Pause und der Pfeil zum Aufklappen. Auf dem iPhone ist Start/Pause ein großer Symbolknopf, das Wort bleibt für Screenreader und Tests im DOM.
+    - Ein Antippen der Leiste klappt auf und zu.
+    - Bei einer Pause steht dort die Überschrift des Grundes: orange, wenn der Spieler dran ist, rot bei einem Problem.
+  - **Blatt** mit vier Reitern statt einer langen Liste:
+    - **Run:** Hinweise, Run-Karte mit Team und KP, die letzte Entscheidung auf 3 Zeilen gekürzt (Antippen zeigt alles), „Schritt“.
+    - **Ziele:** Heute, Runs, Mega-Ziel, Orden-Leiter, Mega-Token.
+    - **Einstellungen**
+    - **Mehr:** Log, Export, Technik.
+  - **iPhone:**
+    - Start klappt das Blatt zu, damit das Spiel sichtbar bleibt.
+    - Hält der Bot wegen eines Problems oder eines unbekannten Bildschirms, klappt es auf und zeigt den Grund.
+    - Am PC bleibt es, wie es ist.
+  - **Lage (`src/ui/dock.ts`):**
+    - Das Panel geht dorthin, wo es die wenigsten sichtbaren Spielknöpfe überdeckt.
+    - iPhone: unten (Daumenzone), oben oder direkt unter der Spielleiste.
+    - PC: eine der vier Ecken.
+    - Neu geprüft wird beim Bildschirmwechsel, höchstens alle 1,5 s. Bei Gleichstand bleibt die Lage.
+    - Am PC bleibt ein gezogenes Panel, wo der Nutzer es hingelegt hat. Auf dem iPhone gibt es kein Ziehen, also auch kein versehentliches Verschieben.
+  - **Effizienz:**
+    - Auf der Seite wird höchstens einmal pro Frame gezeichnet.
+    - Reiter und Scrollposition bleiben beim Neuzeichnen erhalten.
+    - Das Formular wird nur neu gebaut, wenn sich die Einstellungen ändern.
+  - Farben und Akzent bleiben (D-041). Neu sind die Pixel-Schrift für Zahlen des Spiels und eine doppelte Kante wie die Rahmen im Spiel.
+- Prüfung:
+  - Unit-Tests: `tests/unit/dock.test.ts` (Lage), `tests/unit/overlay.test.ts` („overlay redesign“: Leiste, Pause-Farben, Reiter, Zuklappen).
+  - E2E: alle 64 Tests auf 5 Projekten, die Reiter ersetzen die bisherigen Aufklapper.
+  - Screenshots über dem echten Spiel (iPhone 390×844, 390×664, Desktop 1440×900) in `artifacts/`.
+  - UI-Review folgt.

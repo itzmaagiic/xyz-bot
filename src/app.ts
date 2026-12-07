@@ -56,7 +56,7 @@ export async function startApp(platform: Platform, doc: Document = document): Pr
     // R-200: whatever no code handled in the bot's world is logged and reported (game errors are left alone)
     bot.onUnexpectedToast = (t) => toast(t, 6000, doc);
     if (w) installGlobalErrorHandlers(w, (where, e) => bot.reportUnexpected(where, e));
-    const overlay = new Overlay(bot, platform, doc);
+    const overlay = new Overlay(bot, platform, doc, { throttle: true });
     overlay.mount();
     await bot.init();
     bot.log.info(`pokelike bot ready (${platform.name}, ${ready ? 'bridge' : 'DOM fallback'})`);

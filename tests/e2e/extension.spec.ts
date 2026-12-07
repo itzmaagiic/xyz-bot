@@ -49,7 +49,7 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
     await page.locator('#pk-step').click();
     await expect(page.locator('#pk-screen')).toHaveText('trainer', { timeout: 5000 });
-    await page.locator('summary', { hasText: 'Mehr' }).click();
+    await page.locator('[data-tab="more"]').click();
     const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#pk-export-runs').click()]);
     const json = JSON.parse(readFileSync(await dl.path(), 'utf8'));
     expect(json).toMatchObject({ format: 'pkbot-runs/1' });
@@ -98,7 +98,7 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     await opts.goto(`chrome-extension://${extId}/options.html`);
     await opts.locator('#pk-chalkind').selectOption('weekly');
     await expect(opts.locator('#saved')).toHaveText(/Gespeichert/);
-    await page.locator('summary', { hasText: 'Einstellungen' }).click();
+    await page.locator('[data-tab="settings"]').click();
     await expect(page.locator('#pk-chalkind')).toHaveValue('weekly');
   });
 

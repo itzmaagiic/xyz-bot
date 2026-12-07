@@ -222,3 +222,74 @@ describe('overlay: mega goal progress (R-262, D-063)', () => {
     expect(row()).toBeNull();
   });
 });
+
+describe('overlay redesign: bar and tabs (D-079)', () => {
+  const run = {
+    title: 'Arena-Challenge · Stufe 1',
+    stage: 2,
+    stages: 9,
+    boss: 'Janine',
+    odds: 0.82,
+    relics: 2,
+    team: [{ name: 'Gible', level: 14, hp: 1 }],
+  };
+
+  it('the bar: state, the badge case of the run, the odds and the boss in one line, Pause as the one action', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.status = 'running';
+    bot.view.run = run;
+    emit();
+    const hud = root.querySelector('.hud')!;
+    expect(hud.querySelector('#pk-status')?.textContent).toBe('Läuft');
+    expect(hud.querySelectorAll('.case i')).toHaveLength(9);
+    expect(hud.querySelectorAll('.case i.done')).toHaveLength(2);
+    expect(hud.querySelector('.case i.now')).not.toBeNull();
+    expect(root.getElementById('pk-hud-odds')?.textContent).toBe('82%');
+    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Etappe 3/9 · Janine · 82%');
+    expect(hud.querySelector('#pk-toggle')?.textContent).toBe('Pause');
+  });
+
+  it("a pause shows its headline in the bar: orange when it is the player's turn, red for a problem", () => {
+    const { bot, root, emit } = mounted();
+    bot.view.status = 'paused';
+    bot.view.pauseReason = 'unsupported screen';
+    bot.view.pauseKind = 'unsupported';
+    emit();
+    const sub = () => root.getElementById('pk-hud-sub')!;
+    expect(sub().textContent).toMatch(/Unbekannter Bildschirm/);
+    expect(sub().className).toMatch(/warn/); // the player's turn, not a fault
+    bot.view.pauseReason = 'stalled: no progress';
+    bot.view.pauseKind = 'stalled';
+    emit();
+    expect(sub().textContent).toMatch(/Problem/);
+    expect(sub().className).toMatch(/bad/);
+    expect(root.querySelector('.dot.problem')).not.toBeNull();
+  });
+
+  it('tabs: Run first, a click shows another pane and keeps it across renders', () => {
+    const { bot, root, emit } = mounted();
+    emit();
+    const tabs = Array.from(root.querySelectorAll('.tabs [role="tab"]')).map((t) => t.textContent);
+    expect(tabs).toEqual(['Run', 'Ziele', 'Einstellungen', 'Mehr']);
+    expect((root.getElementById('pk-pane-run') as HTMLElement).hidden).toBe(false);
+    expect((root.getElementById('pk-pane-settings') as HTMLElement).hidden).toBe(true);
+    (root.querySelector('[data-tab="settings"]') as HTMLButtonElement).click();
+    expect((root.getElementById('pk-pane-settings') as HTMLElement).hidden).toBe(false);
+    expect(root.querySelector('[data-tab="settings"]')!.getAttribute('aria-selected')).toBe('true');
+    bot.view.status = 'running';
+    emit(); // the bot keeps emitting while running: the open tab stays
+    expect((root.getElementById('pk-pane-settings') as HTMLElement).hidden).toBe(false);
+    expect(root.querySelector('#pk-pane-settings #pk-chalkind')).not.toBeNull();
+  });
+
+  it('collapsed: only the bar, a tap on it opens the sheet', async () => {
+    const { bot, root, emit } = mounted();
+    bot.view.settings = { ...bot.view.settings, overlayCollapsed: true };
+    emit();
+    expect(root.querySelector('.sheet')).toBeNull();
+    expect(root.querySelector('.hud-main')!.getAttribute('aria-expanded')).toBe('false');
+    (root.querySelector('.hud-main') as HTMLElement).click();
+    await new Promise((r) => setTimeout(r, 0));
+    expect(bot.view.settings.overlayCollapsed).toBe(false);
+  });
+});

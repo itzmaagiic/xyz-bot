@@ -9,6 +9,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf unter „Erledigt“ und in STRATEGY.md.
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-077, R-262 bis R-269 ✅):** „Automatisch“ holt erst mit dem stärksten Carry die Orden bis Stufe 7 (2 Mega-Token), dann farmt es Stufe 1 mit der Linie eines fehlenden Steins, lenkt den MVP auf sie und zeigt, wo ein Token am meisten spart. Generalprobe `chal35` mit dem Spielstand des Nutzers: Leiter nach 42 bis 72 min, Knakrackit nach 83 bis 114 min.
   - **Alle Challenges (Änderung 30, D-078, R-270 bis R-275, Auftrag 2026-12-07):** Aufklärung in GAME_RECON §9a. Umgesetzt mit Tests: „Automatisch (alle)“ (Tages-Challenge, dann Woche, dann Arena), Wochen-Teilstufe, Botogels Bescherung mit Geschenk-Simulation, Endlos-Modus nie, Overlay-Zeile „Heute“. Live laufen `wk2`, `wk3` (Bescherung) und `auto1` (Plan).
+  - **Overlay neu (D-079, R-276, R-277, Auftrag 2026-12-07):** schmale Leiste mit Orden-Etui, Boss und Chance, Blatt mit Reitern, Lage nach freien Spielknöpfen, auf dem iPhone beim Start zugeklappt. Umgesetzt und getestet, UI-Review folgt.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 

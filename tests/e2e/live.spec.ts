@@ -48,7 +48,7 @@ test('bot plays the real game without getting stuck', async () => {
   console.log('[live] bridge ok');
 
   // bot settings through the overlay itself
-  await page.locator('summary', { hasText: 'Einstellungen' }).click();
+  await page.locator('[data-tab="settings"]').click();
   await page.locator('#pk-restart').check();
   await page.locator('summary', { hasText: 'Erweitert' }).click();
   await page.locator('#pk-delay').fill(process.env.LIVE_DELAY ?? '300');
@@ -258,7 +258,7 @@ test('bot plays the real game without getting stuck', async () => {
   const battleLog = await page.evaluate(() => (window as unknown as { __pkBattleLog?: unknown[] }).__pkBattleLog ?? []);
   writeFileSync(join(OUT, 'battle-buttons.json'), JSON.stringify(battleLog, null, 1));
   // R-006/R-007: the structured run logs through the overlay's own export (the same path a user takes)
-  await page.locator('summary', { hasText: 'Mehr' }).click();
+  await page.locator('[data-tab="more"]').click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#pk-export-runs').click()]);
   const bundle = JSON.parse(readFileSync(await dl.path(), 'utf8'));
   writeFileSync(join(OUT, 'runs-export.json'), JSON.stringify(bundle));

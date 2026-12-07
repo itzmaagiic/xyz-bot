@@ -4,6 +4,10 @@ import { join } from 'node:path';
 import { serveFixture } from './game-stub';
 import { evaluateInUserscriptWorld, injectUserscript } from './userscript-host';
 
+/** D-079: the overlay renders at most once per animation frame – wait for it after changing the view */
+const frame = (page: import('@playwright/test').Page) =>
+  page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
+
 test.describe('Userscript (GM shim)', () => {
   // D-066: the page variant runs in the page itself without GM (like scripts that the user's iPhone runs)
   test('page variant: starts without GM in the page world, overlay and bridge come up', async ({ page }) => {
@@ -34,6 +38,7 @@ test.describe('Userscript (GM shim)', () => {
       app.bot.view.plan = { line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche 0/1 · dann Arena', gift: 500 }; // R-273
       app.bot.emit();
     });
+    await frame(page); // D-079: the overlay renders once per frame
     const plain = (t: string | null) => (t ?? '').replace(/\u00a0/g, ' ').replace(/\u2011/g, '-');
     const vw = page.viewportSize()!.width;
     const fits = async (sel: string) => {
@@ -43,6 +48,7 @@ test.describe('Userscript (GM shim)', () => {
       expect(b.x).toBeGreaterThanOrEqual(0);
       expect(b.x + b.width).toBeLessThanOrEqual(vw);
     };
+    await page.locator('#pkbot-root [data-tab="goals"]').click(); // D-079: goals live in their own tab
     await expect(page.locator('#pk-mega')).toHaveText('Despotar 2/5');
     expect(plain(await page.locator('#pk-megatokens .ln').first().textContent())).toBe(
       '1 frei (je 5 MVP-Siege), im Spiel einlösen',
@@ -64,6 +70,7 @@ test.describe('Userscript (GM shim)', () => {
       app.bot.view.ladder = { level: 6, attempt: 12, resting: true };
       app.bot.emit();
     });
+    await frame(page);
     expect(plain(await page.locator('#pk-ladder').textContent())).toContain('Ruht nach 12 Niederlagen auf Stufe 6');
     await fits('#pk-ladder');
     await page.screenshot({ path: `artifacts/screenshots/overlay/mega-ladder-resting--${info.project.name}.png` });
@@ -76,7 +83,7 @@ test.describe('Userscript (GM shim)', () => {
     await injectUserscript(page, browserName);
     await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
     await expect(page.locator('#pkbot-boot')).toHaveCount(0); // D-065: the start badge is gone once the overlay is up
-    await page.locator('#pkbot-root summary', { hasText: 'Einstellungen' }).click();
+    await page.locator('#pkbot-root [data-tab="settings"]').click();
     const sel = page.locator('#pk-megagoal');
     await expect(sel).toBeVisible();
     await expect(sel).toHaveValue('auto');
@@ -128,7 +135,7 @@ test.describe('Userscript (GM shim)', () => {
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __savedSettings?: number }).__savedSettings))
       .toBe(1);
-    await page.locator('summary', { hasText: 'Mehr' }).click();
+    await page.locator('[data-tab="more"]').click();
     await page.locator('#pk-copy').click();
     await expect(page.locator('#pkbot-toasts')).toContainText('Log kopiert');
   });
@@ -147,10 +154,10 @@ test.describe('Userscript (GM shim)', () => {
       .poll(() => page.evaluate(() => (window as unknown as { __clicks: string[] }).__clicks))
       .toEqual(['btn-challenges-run']);
     if (isMobile) {
-      await page.locator('summary', { hasText: 'Mehr' }).click();
+      await page.locator('[data-tab="more"]').click();
       await page.locator('#pk-export-runs').click(); // iOS: download sheet or the copy fallback
     } else {
-      await page.locator('summary', { hasText: 'Mehr' }).click();
+      await page.locator('[data-tab="more"]').click();
       const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#pk-export-runs').click()]);
       expect(dl.suggestedFilename()).toMatch(/^pkbot-runs-\d{8}-\d{6}\.json$/);
       const json = JSON.parse(readFileSync(await dl.path(), 'utf8'));
@@ -206,7 +213,7 @@ test.describe('Userscript (GM shim)', () => {
     await injectUserscript(page, browserName, 'volatile');
     await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
     await expect(page.locator('#pk-storage')).toHaveCount(0);
-    await page.locator('summary', { hasText: 'Einstellungen' }).click();
+    await page.locator('[data-tab="settings"]').click();
     await page.locator('summary', { hasText: 'Erweitert' }).click();
     await page.locator('#pk-delay').fill('900');
     await page.locator('#pk-delay').dispatchEvent('change');
@@ -244,7 +251,7 @@ test.describe('Userscript (GM shim)', () => {
       await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
       await injectUserscript(page, browserName, gm);
       await expect(page.locator('#pk-toggle')).toBeVisible({ timeout: 10_000 });
-      await page.locator('summary', { hasText: 'Einstellungen' }).click();
+      await page.locator('[data-tab="settings"]').click();
       await page.locator('summary', { hasText: 'Erweitert' }).click();
       await page.locator('#pk-delay').fill('777');
       await page.locator('#pk-delay').dispatchEvent('change');
@@ -256,7 +263,7 @@ test.describe('Userscript (GM shim)', () => {
       await page.reload({ waitUntil: 'domcontentloaded' });
       await injectUserscript(page, browserName, gm);
       await expect(page.locator('#pk-toggle')).toBeVisible({ timeout: 10_000 });
-      await page.locator('summary', { hasText: 'Einstellungen' }).click();
+      await page.locator('[data-tab="settings"]').click();
       await page.locator('summary', { hasText: 'Erweitert' }).click();
       await expect(page.locator('#pk-delay')).toHaveValue('777');
     });
