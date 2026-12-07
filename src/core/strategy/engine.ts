@@ -182,10 +182,12 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
         why: `trainer ${s.trainer}`,
       };
     case 'challenge-select': {
-      const sel = s.chalKind === 'daily' ? '#chal-daily' : s.chalKind === 'weekly' ? '#chal-weekly' : '#chal-intro';
-      if (!doc.querySelector(sel))
-        return { kind: 'pause', why: `challenge "${s.chalKind}" not offered`, cause: 'config' };
-      return { kind: 'click', selector: sel, why: `start ${s.chalKind} challenge` };
+      // D-078: "auto" follows the plan (open daily, open weekly stages, then the arena)
+      const plan = s.chalKind === 'auto' ? (state.challengePlan ?? null) : null;
+      const kind = s.chalKind === 'auto' ? (plan?.kind ?? 'arena') : s.chalKind;
+      const sel = kind === 'daily' ? '#chal-daily' : kind === 'weekly' ? '#chal-weekly' : '#chal-intro';
+      if (!doc.querySelector(sel)) return { kind: 'pause', why: `challenge "${kind}" not offered`, cause: 'config' };
+      return { kind: 'click', selector: sel, why: plan ? plan.why : `start ${kind} challenge` };
     }
     case 'challenge-level': {
       const picks = Array.from(doc.querySelectorAll('#weekly-select .gym-pick'));

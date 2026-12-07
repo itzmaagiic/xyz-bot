@@ -217,6 +217,10 @@ export interface GameState {
   pcMegaLearn?: Record<string, import('./strategy/mega-learn').MegaLearnLine> | null;
   /** D-073: the bot's attempts on the badge ladder (pkbot.badgeLadder) */
   badgeLadder?: import('./strategy/ladder').LadderState | null;
+  /** D-078: the plan of "Automatisch (alle)" at the challenge screen (bot.ts) */
+  challengePlan?: import('./strategy/plan').PlanDecision | null;
+  /** D-078: daily and weekly state from the bridge (read only), on the challenge and weekly screens */
+  challengeInfo?: import('./bridge/challenge-info').ChallengeInfo | null;
   /** simulated value of each catch option (index -1 = skip) */
   catchSim?:
     | {

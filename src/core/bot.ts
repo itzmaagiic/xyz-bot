@@ -1,4 +1,6 @@
 /** BotController: read → detect → decide → act → verify, with backoff and pause-on-unknown. */
+import { localDay, nextChallenge, normalizePlanTries, notePlanStart, type PlanDecision } from './strategy/plan';
+import type { ChallengeInfo } from './bridge/challenge-info';
 import { ForbiddenActionError } from './actions/guard';
 import { Actor, humanDelay, resolve, sleep } from './actions/actor';
 import { clickPrecheck, waitForEffect } from './actions/effect';
@@ -78,6 +80,8 @@ const STATS_KEY = 'pkbot.stats';
 const MEGA_LEARN_KEY = 'pkbot.megaLearn';
 /** attempts on the badge ladder (D-073) – the bot's key, never the game's */
 const LADDER_KEY = 'pkbot.badgeLadder';
+/** D-078: tries of the plan "Automatisch (alle)" per day and weekly stage – the bot's key, never the game's */
+const PLAN_KEY = 'pkbot.challengePlan';
 const SPEED_SETTINGS: WritableSetting[] = ['autoSkipBattles', 'autoSkipAllBattles', 'autoSkipEvolve'];
 const VERIFY_TIMEOUT = 4000;
 const MAX_ATTEMPTS = 3;
@@ -167,6 +171,7 @@ export class BotController {
     if (st && typeof st === 'object') this.view.stats = { ...this.view.stats, ...st };
     this.megaLearn = normalizeMegaLearn(await this.platform.storage.get(MEGA_LEARN_KEY));
     this.ladder = normalizeLadder(await this.platform.storage.get(LADDER_KEY));
+    this.planTries = await this.platform.storage.get(PLAN_KEY);
     this.platform.storage.onChange?.(SETTINGS_KEY, (v) => {
       this.view.settings = normalizeSettings(v);
       this.emit();
@@ -431,6 +436,11 @@ export class BotController {
   private mvpLine: { stone: string; line: number[] } | null = null;
   private catchKey: string | null = null;
   private catchCache: GameState['catchSim'] = null;
+  /** D-078: stored tries of the plan (normalized when used, per day and week) */
+  private planTries: unknown = null;
+  /** D-078: the plan chosen at the challenge screen and the daily/weekly run it started, counted at its start */
+  private plan: PlanDecision | null = null;
+  private planStart: PlanDecision | null = null;
   /** D-073: the ladder level of the last play click, counted as an attempt once the run began */
   private ladderPlay: number | null = null;
   /** R-265: when the bot was paused (null while running) */
@@ -462,6 +472,34 @@ export class BotController {
       if (!live()) throw new PausedDuringSim();
       return r;
     };
+    // D-078: the plan of "Automatisch (alle)" at the challenge screen, the weekly state at the weekly screen
+    const weeklyScreen = st.screen.kind === 'challenge-level' && !!this.doc.querySelector('#weekly-select [data-sub]');
+    if (st.screen.kind === 'challenge-select' || weeklyScreen) {
+      let info: ChallengeInfo | null = null;
+      if (this.bridge)
+        try {
+          info = await ask<ChallengeInfo>('challengeInfo', {}, 3000);
+        } catch (e) {
+          if (e instanceof PausedDuringSim) return;
+          this.log.warn('challenge info unavailable', String(e));
+        }
+      st.challengeInfo = info;
+      if (st.screen.kind === 'challenge-select' && this.view.settings.chalKind === 'auto') {
+        const tries = normalizePlanTries(this.planTries, localDay(Date.now()), info?.weekly?.id ?? null);
+        this.planTries = tries;
+        const daily = this.doc.querySelector('#chal-daily');
+        this.plan = nextChallenge(
+          info,
+          {
+            dailyOffered: !!daily,
+            dailyDone: !!daily?.classList.contains('chal-weekly-card--done'),
+            weeklyOffered: !!this.doc.querySelector('#chal-weekly'),
+          },
+          tries,
+        );
+      }
+      st.challengePlan = this.view.settings.chalKind === 'auto' ? this.plan : null;
+    }
     // D-067: the badge level "auto" plays level 1 while a mega stone is missing – read before the level is chosen
     if (
       this.bridge &&
@@ -742,8 +780,21 @@ export class BotController {
         await this.persist(LADDER_KEY, this.ladder);
       }
     }
+    // D-078: a planned daily/weekly run counts as a try once it began (start relic or starter after the click)
+    if ((st.screen.kind === 'passive' || st.screen.kind === 'starter') && this.planStart) {
+      const tries = notePlanStart(normalizePlanTries(this.planTries, localDay(Date.now()), null), this.planStart);
+      this.planStart = null;
+      this.planTries = tries;
+      await this.persist(PLAN_KEY, tries);
+    }
     const d = decide(st, this.doc, this.view.settings, this.mem);
     this.trackRun(st, d);
+    if (st.screen.kind === 'challenge-select' && d.kind === 'click' && st.challengePlan)
+      this.planStart = st.challengePlan.kind === 'arena' ? null : { ...st.challengePlan };
+    if (st.screen.kind === 'challenge-level' && d.kind === 'click' && this.planStart?.kind === 'weekly') {
+      const sub = /data-sub="([^"]+)"/.exec(d.selector ?? '')?.[1];
+      if (sub) this.planStart = { ...this.planStart, sub };
+    }
     if (st.screen.kind === 'challenge-level' && d.kind === 'click' && d.selector === '#weekly-select .gym-play') {
       const cfg = this.view.settings;
       const farm = cfg.chalLevel == null && arenaKind(cfg.chalKind);
