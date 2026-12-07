@@ -1,6 +1,13 @@
 /** BotController: read → detect → decide → act → verify, with backoff and pause-on-unknown. */
 import { readGiftScreen, type GiftMemo, type GiftSim } from './strategy/gift';
-import { localDay, nextChallenge, normalizePlanTries, notePlanStart, type PlanDecision } from './strategy/plan';
+import {
+  localDay,
+  nextChallenge,
+  normalizePlanTries,
+  notePlanStart,
+  planLine,
+  type PlanDecision,
+} from './strategy/plan';
 import type { ChallengeInfo } from './bridge/challenge-info';
 import { ForbiddenActionError } from './actions/guard';
 import { Actor, humanDelay, resolve, sleep } from './actions/actor';
@@ -74,6 +81,8 @@ export interface BotView {
   megaTokenTip: { name: string; mvp: number; hours: number } | null;
   /** R-269: where the badge ladder stands (display level 1–8, the attempt in progress), null without a ladder */
   ladder: { level: number; attempt: number; resting: boolean } | null;
+  /** R-273: the plan of "Automatisch (alle)" for today and a claimable weekly gift (Pokédollar), null otherwise */
+  plan: { line: string; gift: number | null } | null;
 }
 
 const STATS_KEY = 'pkbot.stats';
@@ -130,6 +139,7 @@ export class BotController {
     megaTokens: null,
     megaTokenTip: null,
     ladder: null,
+    plan: null,
   };
 
   constructor(
@@ -493,17 +503,16 @@ export class BotController {
         const tries = normalizePlanTries(this.planTries, localDay(Date.now()), info?.weekly?.id ?? null);
         this.planTries = tries;
         const daily = this.doc.querySelector('#chal-daily');
-        this.plan = nextChallenge(
-          info,
-          {
-            dailyOffered: !!daily,
-            dailyDone: !!daily?.classList.contains('chal-weekly-card--done'),
-            weeklyOffered: !!this.doc.querySelector('#chal-weekly'),
-          },
-          tries,
-        );
+        const dom = {
+          dailyOffered: !!daily,
+          dailyDone: !!daily?.classList.contains('chal-weekly-card--done'),
+          weeklyOffered: !!this.doc.querySelector('#chal-weekly'),
+        };
+        this.plan = nextChallenge(info, dom, tries);
+        this.view.plan = planLine(info, dom);
       }
       st.challengePlan = this.view.settings.chalKind === 'auto' ? this.plan : null;
+      if (this.view.settings.chalKind !== 'auto') this.view.plan = null;
     }
     // D-067: the badge level "auto" plays level 1 while a mega stone is missing – read before the level is chosen
     if (

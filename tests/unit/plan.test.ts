@@ -193,3 +193,35 @@ describe('engine and bot with the plan (R-272)', () => {
     expect(store.get('pkbot.challengePlan')).toMatchObject({ daily: 1 });
   });
 });
+
+import { planLine } from '../../src/core/strategy/plan';
+
+describe('overlay line "Heute" (R-273)', () => {
+  it('daily with type and reward, the week, then the arena; the gift as a second line', () => {
+    const d = { dailyOffered: true, dailyDone: false, weeklyOffered: true };
+    const del: ChallengeInfo = {
+      daily: { type: 'Grass', done: false },
+      weekly: {
+        id: 'delibird-delivery',
+        seq: 26,
+        beaten: false,
+        giftClaimable: true,
+        giftAmount: 500,
+        subs: [{ id: 'delivery', optional: false, cleared: false, flags: ['delibird'], reward: null, repeat: null }],
+      },
+    };
+    expect(planLine(del, d)).toEqual({
+      line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche 0/1 · dann Arena',
+      gift: 500,
+    });
+    expect(planLine({ ...del, daily: { type: 'Dark', done: true } }, d).line).toBe(
+      'Tages-Challenge erledigt · Woche 0/1 · dann Arena',
+    );
+    const deck = { ...del.weekly!, giftClaimable: false, subs: [{ ...del.weekly!.subs[0]!, flags: ['deck'] }] };
+    expect(planLine({ ...del, weekly: deck }, d)).toEqual({
+      line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche nicht unterstützt · dann Arena',
+      gift: null,
+    });
+    expect(planLine(null, d)).toEqual({ line: 'Tages-Challenge offen · dann Arena', gift: null });
+  });
+});

@@ -31,6 +31,7 @@ test.describe('Userscript (GM shim)', () => {
       // D-076: the longest real variant – 3 MVP wins left (5 − 2), a slow line
       app.bot.view.megaTokenTip = { name: 'Despotar', mvp: 3, hours: 60 };
       app.bot.view.ladder = { level: 5, attempt: 2, resting: false }; // R-269
+      app.bot.view.plan = { line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche 0/1 · dann Arena', gift: 500 }; // R-273
       app.bot.emit();
     });
     const plain = (t: string | null) => (t ?? '').replace(/\u00a0/g, ' ').replace(/\u2011/g, '-');
@@ -48,7 +49,8 @@ test.describe('Userscript (GM shim)', () => {
     );
     expect(plain(await page.locator('#pk-megatip').textContent())).toBe('Tipp: auf Despotar, spart über 50 h Farmen');
     expect(plain(await page.locator('#pk-ladder').textContent())).toContain('Stufe 5, Ziel 7 (2 Mega-Token)');
-    for (const sel of ['#pk-megatokens', '#pk-megatip', '#pk-ladder']) await fits(sel);
+    expect(plain(await page.locator('#pk-plan').textContent())).toContain('Wochen-Geschenk 500 ₽ selbst abholen');
+    for (const sel of ['#pk-megatokens', '#pk-megatip', '#pk-ladder', '#pk-plan']) await fits(sel);
     // both lines of a value have the value colour, not the label colour of the left column
     const colors = await page
       .locator('#pk-ladder .ln, #pk-mega')

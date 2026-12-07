@@ -261,6 +261,28 @@ export class Overlay {
     );
     body.appendChild(now);
     const kv = this.h('div', { class: 'kv' });
+    // numbers stay with their word ("Stufe 5", "4 h", "5 MVP-Siege"), hyphenated words never split
+    const nb = (t: string) =>
+      t
+        .replace(/(\d) (?=[A-Za-zÄÖÜäöü₽])/g, '$1\u00a0')
+        .replace(/ (?=\d)/g, '\u00a0')
+        .replace(/-(?=Token|Linie|Siege)/g, '\u2011');
+    const lines = (id: string, ...ls: (string | HTMLElement)[]) => {
+      const box = this.h('span', { id });
+      box.append(...ls.map((l) => (typeof l === 'string' ? this.h('span', { class: 'ln' }, nb(l)) : l)));
+      return box;
+    };
+    // R-273: what "Automatisch (alle)" has on today, and a weekly gift the player can collect
+    if (v.plan)
+      kv.append(
+        this.h('span', {}, 'Heute'),
+        lines(
+          'pk-plan',
+          // the daily on its own line, the rest ("Woche 0/1, dann Arena") on the next
+          ...[v.plan.line.split(' · ')].flatMap((p) => (p.length > 1 ? [p[0]!, p.slice(1).join(', ')] : p)),
+          ...(v.plan.gift ? [`Wochen-Geschenk ${v.plan.gift} ₽ selbst abholen`] : []),
+        ),
+      );
     kv.append(
       this.h('span', {}, 'Runs'),
       this.h('span', {}, `${v.stats.runs} · ${v.stats.wins} Siege · ${v.stats.losses} Niederlagen`),
@@ -272,17 +294,6 @@ export class Overlay {
         this.h('span', { id: 'pk-mega' }, `${v.mega.name} ${v.mega.mvp}/${v.mega.tier}`),
       );
     // R-269: during the badge ladder the strongest carry plays, not the mega line – say why (two short lines)
-    // numbers stay with their word ("Stufe 5", "4 h", "5 MVP-Siege"), hyphenated words never split
-    const nb = (t: string) =>
-      t
-        .replace(/(\d) (?=[A-Za-zÄÖÜäöü])/g, '$1\u00a0')
-        .replace(/ (?=\d)/g, '\u00a0')
-        .replace(/-(?=Token|Linie|Siege)/g, '\u2011');
-    const lines = (id: string, ...ls: (string | HTMLElement)[]) => {
-      const box = this.h('span', { id });
-      box.append(...ls.map((l) => (typeof l === 'string' ? this.h('span', { class: 'ln' }, nb(l)) : l)));
-      return box;
-    };
     if (v.ladder) {
       const l = v.ladder;
       const goal = LADDER_TARGET + 1;

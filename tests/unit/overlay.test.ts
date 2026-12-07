@@ -189,6 +189,22 @@ describe('overlay: mega goal progress (R-262, D-063)', () => {
     emit();
     expect(tip()).toBeNull();
   });
+  // R-273: the plan of "Automatisch (alle)" for today, with the weekly gift the player collects
+  it('today: the plan line and the gift hint; none without a plan', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.plan = { line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche 0/1 · dann Arena', gift: 500 };
+    emit();
+    expect(plain(root.getElementById('pk-plan'))).toBe(
+      'Tages-Challenge Pflanze (2.000 ₽)|Woche 0/1, dann Arena|Wochen-Geschenk 500 ₽ selbst abholen',
+    );
+    expect(root.getElementById('pk-plan')?.textContent).toContain('2.000\u00a0₽');
+    bot.view.plan = { line: 'Tages-Challenge erledigt · dann Arena', gift: null };
+    emit();
+    expect(plain(root.getElementById('pk-plan'))).toBe('Tages-Challenge erledigt|dann Arena');
+    bot.view.plan = null;
+    emit();
+    expect(root.getElementById('pk-plan')).toBeNull();
+  });
   // R-269: during the ladder the strongest carry plays, not the mega line – the overlay says why
   it('badge ladder: level, goal, attempt and that the mega line waits; resting; no row without a ladder', () => {
     const { bot, root, emit } = mounted();

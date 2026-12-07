@@ -110,3 +110,57 @@ export function nextChallenge(
   }
   return { kind: 'arena', why: `plan: arena (${why.join(', ')}, D-078)` };
 }
+
+/** German type names for the overlay (the overlay is German, UI.md) */
+const TYPE_DE: Record<string, string> = {
+  Normal: 'Normal',
+  Fire: 'Feuer',
+  Water: 'Wasser',
+  Electric: 'Elektro',
+  Grass: 'Pflanze',
+  Ice: 'Eis',
+  Fighting: 'Kampf',
+  Poison: 'Gift',
+  Ground: 'Boden',
+  Flying: 'Flug',
+  Psychic: 'Psycho',
+  Bug: 'Käfer',
+  Rock: 'Gestein',
+  Ghost: 'Geist',
+  Dragon: 'Drache',
+  Dark: 'Unlicht',
+  Steel: 'Stahl',
+  Fairy: 'Fee',
+};
+
+const pdDe = (n: number) => `${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} ₽`;
+
+/**
+ * R-273: what "Automatisch (alle)" has on today, for the overlay: the daily (type and reward, or done), the week
+ * (required stages cleared, or not supported), then the arena; a claimable weekly gift as its amount.
+ */
+export function planLine(
+  info: ChallengeInfo | null,
+  dom: { dailyOffered: boolean; dailyDone: boolean; weeklyOffered: boolean },
+): { line: string; gift: number | null } {
+  const parts: string[] = [];
+  if (dom.dailyOffered) {
+    const done = dom.dailyDone || !!info?.daily?.done;
+    const type = info?.daily ? (TYPE_DE[info.daily.type] ?? info.daily.type) : null;
+    parts.push(
+      done ? 'Tages-Challenge erledigt' : type ? `Tages-Challenge ${type} (${pdDe(2000)})` : 'Tages-Challenge offen',
+    );
+  }
+  const w = info?.weekly ?? null;
+  if (dom.weeklyOffered && w) {
+    const req = w.subs.filter((s) => !s.optional);
+    const open = req.filter((s) => !s.cleared);
+    parts.push(
+      open.length && !open.some(weeklySupported)
+        ? 'Woche nicht unterstützt'
+        : `Woche ${req.length - open.length}/${req.length}`,
+    );
+  }
+  parts.push('dann Arena');
+  return { line: parts.join(' · '), gift: w?.giftClaimable && w.giftAmount > 0 ? w.giftAmount : null };
+}
