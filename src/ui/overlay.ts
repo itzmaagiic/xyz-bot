@@ -200,6 +200,9 @@ select:disabled { opacity:.5; }
   /* a phone: the primary action as a big icon button, the word only for screen readers */
   #pk-toggle { min-width:56px; padding:8px 12px; }
   #pk-toggle svg { margin-right:0; width:20px; height:20px; }
+  /* settings: the label above its field, so long choices ("Automatisch (alle)") are not cut */
+  .form .grid { grid-template-columns: 1fr; gap:4px; }
+  .form .grid > label:not(.check) { margin-top:8px; font-weight:600; }
   #pk-toggle .tlabel { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 }
 `;
