@@ -243,7 +243,7 @@ export class BotController {
     const known = this.view.settings.knownGameVersion;
     this.view.versionWarning =
       st.version && known && st.version !== known
-        ? `Game version changed: ${known} → ${st.version}. The bot runs in careful mode (pauses on the first failure).`
+        ? `Spielversion neu: ${known} → ${st.version}. Der Bot spielt vorsichtig und hält beim ersten Fehler an.`
         : null;
     const gs = st.settings;
     this.view.speedSuggestions = gs ? SPEED_SETTINGS.filter((k) => gs[k] === false) : [];

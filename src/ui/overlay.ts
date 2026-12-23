@@ -34,12 +34,70 @@ function pauseHeadline(kind: PauseKind | null): string {
     case 'config':
       return 'Einstellung passt nicht zum Spielstand';
     case 'unsupported':
-      return 'Unbekannter Bildschirm – bitte selbst weiterklicken, dann Start';
+      return 'Unbekannter Bildschirm';
     case null:
       return 'Pausiert';
     default:
-      return 'Problem – der Bot hat angehalten. Details im Log.';
+      return 'Der Bot hat angehalten';
   }
+}
+
+/** D-079: what the user does next after a stop – one plain sentence, null when nothing is to do */
+function pauseAction(kind: PauseKind | null): string | null {
+  switch (kind) {
+    case 'unsupported':
+      return 'Klick einmal selbst weiter, dann ▶.';
+    case 'config':
+      return 'Prüf die Einstellungen, dann ▶.';
+    case 'failing':
+      return 'Mach diesen Schritt einmal selbst, dann ▶.';
+    case 'stalled':
+      return 'Prüf, ob das Spiel noch reagiert, dann ▶.';
+    case 'blocked':
+      return 'Das macht der Bot nie allein. Mach es selbst oder lass es, dann ▶.';
+    case 'inconsistent':
+    case 'internal':
+      return 'Tipp auf ▶. Kommt es wieder: Log kopieren (Mehr).';
+    default:
+      return null;
+  }
+}
+
+/** D-079: what the bot does right now, in plain German (line 2 of the bar while it runs), null when unknown */
+function activity(screen: string, boss: string | null): string | null {
+  const [kind, overlay] = screen.split(' + ');
+  switch (overlay) {
+    case 'evolution':
+      return 'Entwicklung';
+    case 'move-tutor':
+      return 'Attacken-Lehrer';
+    case 'item-equip':
+    case 'usable-item':
+      return 'Setzt Item ein';
+    default:
+      break;
+  }
+  const map: Record<string, string> = {
+    battle: 'Kampf',
+    catch: 'Wählt Fang',
+    item: 'Wählt Item',
+    passive: 'Wählt Relikt',
+    swap: 'Tauscht Pokémon',
+    trade: 'Tausch',
+    shiny: 'Shiny',
+    badge: 'Orden geholt',
+    'elite-prep': 'Liga: Reihenfolge',
+    starter: 'Wählt Starter',
+    gift: 'Wählt Geschenk',
+    'challenge-select': 'Wählt Challenge',
+    'challenge-level': 'Wählt Stufe',
+    'stat-buff': 'Wählt Bonus',
+    gameover: 'Run verloren',
+    win: 'Run gewonnen',
+    title: 'Startbildschirm',
+  };
+  if (kind === 'map') return boss ? `Weg zu ${boss}` : 'Wählt Weg';
+  return (kind && map[kind]) ?? null;
 }
 
 const SVG = (body: string, size = 16) =>
@@ -85,6 +143,10 @@ const TABS: { id: Tab; label: string }[] = [
 /** interactive game elements the panel should not cover (R-002) */
 const GAME_CONTROLS =
   'button, a[href], select, input, [role="button"], [onclick], .map-node--clickable, .item-card, .dex-card, .poke-card, .gift-card, .gym-pick';
+/** D-079: the game's top bar – never covered */
+const HARD_CONTROLS = '#run-menu-toggle, .map-menu-icons, #btn-mart-nav, #btn-fullscreen, [data-menu]';
+/** D-079: what a player taps most – covering it costs the most */
+const MAIN_CONTROLS = '.item-card, .dex-card, .poke-card, .gift-card, .gym-pick, .btn-primary, .choice-skip-btn';
 
 const CSS = `
 :host { all: initial; }
@@ -95,7 +157,7 @@ const CSS = `
   --gold-ink:#231a00; --run:#4ade80; --pause:#ffa94d; --bad:#ff8a8a;
   --px: 'Pokemon BW', 'Press Start 2P', ui-monospace, monospace;
   color-scheme: dark; position: fixed; left: 16px; bottom: 16px; z-index: 2147483645;
-  width: min(360px, calc(100vw - 32px)); display:flex; flex-direction:column;
+  width: min(400px, calc(100vw - 32px)); display:flex; flex-direction:column;
   background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 16px;
   box-shadow: inset 0 0 0 2px #0e1330, 0 8px 24px rgba(4,8,24,.55);
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
@@ -117,14 +179,22 @@ button.primary svg { margin-right: 8px; }
 .hud-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; cursor:pointer; border-radius:8px; }
 .hud-top { display:flex; align-items:center; gap:8px; min-width:0; }
 #pk-status { font-size:16px; font-weight:700; line-height:1.2; }
-.case { display:grid; grid-template-columns: repeat(8, 8px) 14px; gap:3px; align-items:center; flex:none; }
-.case i { height:8px; border-radius:2px; background: var(--line); }
+.case { display:grid; grid-template-columns: repeat(8, minmax(4px, 8px)) minmax(8px, 14px); gap:4px; align-items:center;
+  flex:0 1 auto; min-width:0; }
+/* empty slots with a light edge: 3:1 against the panel (WCAG 1.4.11) */
+.case i { height:8px; border-radius:2px; background: var(--line); box-shadow: inset 0 0 0 1px #6b78b8; }
 .case i.done { background: var(--gold); }
 .case i.now { background: transparent; box-shadow: inset 0 0 0 2px var(--gold); }
 .case i.league { height:10px; border-radius:2px 5px 5px 2px; }
-.hud-odds { font: 14px/1 var(--px); letter-spacing:.5px; }
-.hud-sub { font-size:14px; color: var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hud-odds { font: 14px/1 var(--px); letter-spacing:0; flex:none; }
+/* line 2: what the bot does (shortened), then the odds that never get cut */
+.hud-sub { font-size:14px; color: var(--muted); display:flex; gap:4px; min-width:0; align-items:baseline; }
+.hud-sub .act { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hud-sub .sep, .hud-sub .odds-label { flex:none; }
+/* a stop that needs the player: two lines, in the pause colour (orange) or the problem colour (red) */
+.hud-sub.bad, .hud-sub.warn { display:block; white-space:normal; overflow:hidden; max-height:2.9em; }
 .hud-sub.bad { color: var(--bad); } .hud-sub.warn { color: var(--pause); }
+#pk-status.problem { color: var(--bad); }
 #pk-toggle { flex:none; min-width:104px; }
 .good { color: var(--run); } .mid { color: var(--gold); } .low { color: var(--bad); }
 
@@ -132,18 +202,20 @@ button.primary svg { margin-right: 8px; }
 .sheet { display:flex; flex-direction:column; min-height:0; border-color: var(--line); }
 .dock-bottom .sheet { border-bottom:1px solid var(--line); }
 .dock-top .sheet { border-top:1px solid var(--line); }
-.tabs { display:grid; grid-template-columns: repeat(4, 1fr); gap:4px; padding:8px 8px 0; }
+.tabs { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; padding:8px 8px 0; }
 .tabs button { border:0; background:transparent; color: var(--muted); padding:8px 4px; border-radius:8px 8px 0 0;
   font-size:14px; box-shadow: inset 0 -2px 0 var(--line); }
 .tabs button[aria-selected="true"] { color: var(--fg); font-weight:700; box-shadow: inset 0 -3px 0 var(--gold); }
-.pane { overflow:auto; padding:12px 16px 16px; display:flex; flex-direction:column; gap:12px;
+.pane { overflow:auto; padding:12px 16px 24px; display:flex; flex-direction:column; gap:12px;
   max-height: calc(100vh - 220px); overscroll-behavior: contain; }
 .pane[hidden] { display:none; }
 .row { display:flex; gap:8px; flex-wrap:wrap; }
 .alert { border-radius:8px; padding:8px 12px; background: var(--surface); border-left:4px solid var(--pause); }
 .alert.bad { border-left-color: var(--bad); }
 .alert b { display:block; }
-.alert .detail { font-size:12px; color: var(--muted); word-break: break-word; }
+.alert .todo { display:block; margin-top:4px; }
+.alert .detail { font-size:12px; color: var(--muted); overflow-wrap: break-word; }
+.alert .row { margin-top:8px; }
 .run { background: var(--surface); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; }
 .run.empty { color: var(--muted); }
 .run-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-weight:700; }
@@ -164,9 +236,8 @@ button.primary svg { margin-right: 8px; }
 .hp { height:6px; border-radius:3px; background: var(--line); overflow:hidden; }
 .hp i { display:block; height:100%; background: var(--run); }
 .hp i.mid { background: var(--gold); } .hp i.low { background: var(--bad); }
-.now { margin:0; word-break: break-word; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3;
-  overflow:hidden; cursor:pointer; }
-.now.full { -webkit-line-clamp: unset; display:block; }
+.now { margin:0; overflow-wrap: break-word; max-height: calc(3 * 1.45em); overflow:hidden; cursor:pointer; }
+.now.full { max-height:none; }
 .lbl { color: var(--muted); }
 .kv { display:grid; grid-template-columns: auto 1fr; gap:8px 12px; font-size:14px; }
 .kv .ln { display:block; }
@@ -185,6 +256,10 @@ details.adv summary { font-weight:400; color: var(--muted); }
 input[type=checkbox] { width:20px; height:20px; accent-color: var(--gold); }
 select, input[type=number] { min-height:44px; width:100%; background: var(--bg); border:1px solid var(--line);
   border-radius:8px; padding:8px; }
+/* the same navy field on WebKit and Chromium, with an own chevron */
+select { -webkit-appearance:none; appearance:none; padding-right:32px; background-repeat:no-repeat;
+  background-position: right 12px center; background-size: 12px 8px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a8b1d6' stroke-width='2'/%3E%3C/svg%3E"); }
 select:disabled { opacity:.5; }
 .log { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 200px; overflow:auto;
   white-space:pre-wrap; color: var(--muted); }
@@ -195,7 +270,10 @@ select:disabled { opacity:.5; }
 @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
 @media (max-width: 520px) {
   .panel { left:8px; right:8px; width:auto; font-size:16px; }
-  .pane { max-height: min(52vh, 440px); }
+  /* the open sheet plus the bar take at most half the screen (D-079 review) */
+  .pane { max-height: max(160px, calc(50vh - 128px)); max-height: max(160px, calc(50dvh - 128px)); }
+  .kv, .team { font-size:16px; }
+  .panel { left: calc(8px + env(safe-area-inset-left, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); }
   .hint { display:none; }
   /* a phone: the primary action as a big icon button, the word only for screen readers */
   #pk-toggle { min-width:56px; padding:8px 12px; }
@@ -219,10 +297,12 @@ export class Overlay {
   private dock: Dock | null = null;
   private dockAt = 0;
   private dockScreen = '';
+  private dockKey = '';
   /** desktop: a panel the user dragged stays where it is */
   private dragged = false;
+  private dragEnd = 0;
   private pending: BotView | null = null;
-  /** the state of the last render, for the phone's fold on start / unfold on a problem */
+  /** the state of the last render, for the phone's fold on start */
   private prevStatus: BotView['status'] | null = null;
   private frame = false;
   private last: BotView | null = null;
@@ -249,6 +329,17 @@ export class Overlay {
     this.root.appendChild(this.panel);
     this.bot.onChange((v) => this.schedule(v));
     this.bot.log.subscribe((e) => this.appendLog(e));
+    // D-079: on a phone a tap on the game closes the open sheet (the bot's own clicks are not trusted events)
+    this.doc.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!e.isTrusted || (this.doc.defaultView?.innerWidth ?? 1000) > 520) return;
+        if (e.composedPath().includes(this.host)) return;
+        if (this.last && !this.last.settings.overlayCollapsed)
+          noteRejection('overlay:fold', this.bot.updateSettings({ overlayCollapsed: true }));
+      },
+      true,
+    );
   }
 
   toggleVisible(): void {
@@ -284,20 +375,14 @@ export class Overlay {
 
   private render(v: BotView): void {
     this.last = v;
-    // R-150, D-079: on a phone the sheet folds away when the bot starts (the game stays visible) and opens by itself
-    // when the bot stops with a problem or a screen it does not know (the reason is the first thing to see)
+    // R-150, D-079: on a phone the game comes first – the sheet folds away on the first render and whenever the bot
+    // starts. A stop never unfolds it (it would cover the game's buttons): the bar itself says why and what to do.
     const mobile = (this.doc.defaultView?.innerWidth ?? 1000) <= 520;
     const was = this.prevStatus;
     this.prevStatus = v.status;
-    if (mobile && was != null && was !== v.status) {
-      const needsYou = v.status === 'paused' && (isErrorKind(v.pauseKind) || v.pauseKind === 'unsupported');
-      if (v.status === 'running' && !v.settings.overlayCollapsed)
-        noteRejection('overlay:fold', this.bot.updateSettings({ overlayCollapsed: true }));
-      else if (needsYou && v.settings.overlayCollapsed) {
-        this.tab = 'run';
-        noteRejection('overlay:unfold', this.bot.updateSettings({ overlayCollapsed: false }));
-      }
-    }
+    const fold = was == null || (was !== v.status && v.status === 'running');
+    if (mobile && fold && !v.settings.overlayCollapsed)
+      noteRejection('overlay:fold', this.bot.updateSettings({ overlayCollapsed: true }));
     const focusedId = (this.root.activeElement as HTMLElement | null)?.id;
     const oldPane = this.root.querySelector('.pane:not([hidden])') as HTMLElement | null;
     const scroll = oldPane?.scrollTop ?? 0;
@@ -371,8 +456,8 @@ export class Overlay {
     top.appendChild(
       this.h(
         'span',
-        { id: 'pk-status' },
-        v.status === 'running' ? 'Läuft' : v.status === 'paused' ? 'Pausiert' : 'Bereit',
+        { id: 'pk-status', ...(problem ? { class: 'problem' } : {}) },
+        problem ? 'Problem' : v.status === 'running' ? 'Läuft' : v.status === 'paused' ? 'Pausiert' : 'Bereit',
       ),
     );
     const r = v.run;
@@ -389,28 +474,39 @@ export class Overlay {
       top.appendChild(c);
     }
     main.appendChild(top);
-    // one line: why it stopped, else who is next, else what the bot does
-    const sub =
-      v.status !== 'running' && v.pauseReason
-        ? { text: pauseHeadline(v.pauseKind), cls: problem ? 'bad' : 'warn' }
-        : r?.boss
-          ? { text: `${r.stage != null ? `Etappe ${r.stage + 1}/${r.stages} · ` : ''}${r.boss}`, cls: '' }
-          : { text: r?.title ?? challengeTitle(v.settings), cls: '' };
-    const subEl = this.h('span', { class: `hud-sub ${sub.cls}`.trim(), id: 'pk-hud-sub' }, sub.text);
-    // the odds against the next boss, in the game's pixel font, at the end of the line (not over a pause reason)
-    if (r?.odds != null && !(v.status !== 'running' && v.pauseReason)) {
-      const pct = Math.round(r.odds * 100);
-      subEl.append(' · ');
-      subEl.appendChild(
-        this.h(
-          'span',
-          { class: `hud-odds ${pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low'}`, id: 'pk-hud-odds' },
-          `${pct}%`,
-        ),
-      );
+    // line 2: why it stopped and what to do (two lines at most), else what the bot does right now and its odds
+    const stopped = v.status !== 'running' && !!v.pauseReason;
+    const subEl = this.h('span', { class: 'hud-sub', id: 'pk-hud-sub' });
+    if (stopped) {
+      subEl.classList.add(problem ? 'bad' : 'warn');
+      const todo = pauseAction(v.pauseKind);
+      subEl.textContent = todo ? `${pauseHeadline(v.pauseKind)}. ${todo}` : pauseHeadline(v.pauseKind);
+    } else {
+      const act =
+        (v.status === 'running' ? activity(v.screen, r?.boss ?? null) : null) ??
+        (r?.boss
+          ? `${r.stage != null ? `Etappe ${r.stage + 1}/${r.stages} · ` : ''}${r.boss}`
+          : (r?.title ?? challengeTitle(v.settings)));
+      subEl.appendChild(this.h('span', { class: 'act' }, act));
+      // the odds against the next boss, the number in the game's pixel font
+      if (r?.odds != null) {
+        const pct = Math.round(r.odds * 100);
+        subEl.appendChild(this.h('span', { class: 'sep', 'aria-hidden': 'true' }, ' · '));
+        subEl.appendChild(this.h('span', { class: 'odds-label' }, 'Sieg '));
+        subEl.appendChild(
+          this.h(
+            'span',
+            { class: `hud-odds ${pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low'}`, id: 'pk-hud-odds' },
+            `${pct}%`,
+          ),
+        );
+      }
     }
     main.appendChild(subEl);
-    const flip = () => noteRejection('overlay:collapse', this.bot.updateSettings({ overlayCollapsed: open }));
+    const flip = () => {
+      if (Date.now() - this.dragEnd < 400) return;
+      noteRejection('overlay:collapse', this.bot.updateSettings({ overlayCollapsed: open }));
+    };
     main.onclick = flip;
     main.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -585,29 +681,44 @@ export class Overlay {
     const win = this.doc.defaultView;
     if (!win || this.dragged) return;
     const now = Date.now();
-    if (this.dock && v.screen === this.dockScreen && now - this.dockAt < 1500) return this.applyDock(this.dock);
+    // a new screen, the sheet opened or closed, another tab: the panel has another size, so look again at once
+    const key = `${v.screen}|${v.settings.overlayCollapsed ? 0 : 1}|${this.tab}|${v.settings.overlayDock}`;
+    if (this.dock && key === this.dockKey && now - this.dockAt < 1500) return this.applyDock(this.dock);
+    const sameScreen = v.screen === this.dockScreen;
     const rect = this.panel.getBoundingClientRect();
     const vw = win.innerWidth || this.doc.documentElement.clientWidth || 390;
     const vh = win.innerHeight || this.doc.documentElement.clientHeight || 664;
-    const targets: Rect[] = [];
-    for (const el of Array.from(this.doc.querySelectorAll(GAME_CONTROLS))) {
-      if (el === this.host || this.host.contains(el)) continue;
-      const r = (el as HTMLElement).getBoundingClientRect?.();
-      if (!r || r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.top >= vh) continue;
-      targets.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
-    }
     const mobile = vw <= 520;
-    this.dock = chooseDock({
-      vw,
-      vh,
-      w: rect.width || Math.min(360, vw - 32),
-      h: rect.height || 64,
-      mobile,
-      targets,
-      current: this.dock?.side ?? null,
-      currentX: this.dock?.x ?? null,
-    });
+    const h = rect.height || 64;
+    const fixed = v.settings.overlayDock;
+    if (fixed === 'bottom' || fixed === 'top') {
+      const gap = mobile ? 8 : 16;
+      this.dock = { side: fixed, x: this.dock?.x ?? 'left', y: fixed === 'bottom' ? vh - h - gap : gap };
+    } else {
+      const targets: Rect[] = [];
+      for (const el of Array.from(this.doc.querySelectorAll(`${GAME_CONTROLS}, ${HARD_CONTROLS}`))) {
+        if (el === this.host || this.host.contains(el)) continue;
+        const r = (el as HTMLElement).getBoundingClientRect?.();
+        if (!r || r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.top >= vh) continue;
+        // the game's top bar (₽, menu, mart, full screen) is never covered; choice cards and main buttons weigh most
+        const hard = el.matches(HARD_CONTROLS) || r.bottom <= 60;
+        const weight = el.matches(MAIN_CONTROLS) ? 3 : el.matches('.map-node--clickable') ? 2 : 1;
+        targets.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, weight, hard });
+      }
+      this.dock = chooseDock({
+        vw,
+        vh,
+        w: rect.width || Math.min(400, vw - 32),
+        h,
+        mobile,
+        targets,
+        // hysteresis only on the same screen: a new screen gets the best place, not the old one
+        current: sameScreen ? (this.dock?.side ?? null) : null,
+        currentX: this.dock?.x ?? null,
+      });
+    }
     this.dockAt = now;
+    this.dockKey = key;
     this.dockScreen = v.screen;
     this.applyDock(this.dock);
   }
@@ -646,7 +757,23 @@ export class Overlay {
       role: 'status',
       ...(v.pauseKind ? { 'data-kind': v.pauseKind } : {}),
     });
-    box.append(this.h('b', {}, pauseHeadline(v.pauseKind)), this.h('span', { class: 'detail' }, v.pauseReason ?? ''));
+    box.append(this.h('b', {}, bad ? `Problem: ${pauseHeadline(v.pauseKind)}` : pauseHeadline(v.pauseKind)));
+    // D-079: what to do next, in plain words, before the technical detail
+    const todo = pauseAction(v.pauseKind);
+    if (todo) box.append(this.h('span', { class: 'todo' }, todo));
+    box.append(this.h('span', { class: 'detail' }, v.pauseReason ?? ''));
+    if (todo) {
+      const row = this.h('div', { class: 'row' });
+      const retry = this.h('button', { id: 'pk-retry', class: 'primary' }, 'Nochmal versuchen');
+      retry.onclick = () => this.bot.start();
+      const log = this.h('button', { id: 'pk-showlog' }, 'Log ansehen');
+      log.onclick = () => {
+        this.tab = 'more';
+        if (this.last) this.render(this.last);
+      };
+      row.append(retry, log);
+      box.append(row);
+    }
     return box;
   }
 
@@ -767,7 +894,7 @@ export class Overlay {
   }
 
   private logLine(e: LogEntry): HTMLElement {
-    const t = new Date(e.t).toLocaleTimeString();
+    const t = new Date(e.t).toLocaleTimeString('de-DE');
     return this.h('div', { class: e.level }, `${t} ${e.msg}`);
   }
 
@@ -793,11 +920,14 @@ export class Overlay {
         if (!moved && Math.abs(e.clientX - ev.clientX) + Math.abs(e.clientY - ev.clientY) < 6) return;
         moved = true;
         this.dragged = true;
-        const x = Math.min(Math.max(0, e.clientX - dx), view.innerWidth - 60);
-        const y = Math.min(Math.max(0, e.clientY - dy), view.innerHeight - 40);
+        // the whole panel stays on screen (its size changes when the sheet opens)
+        const x = Math.min(Math.max(0, e.clientX - dx), Math.max(0, view.innerWidth - r.width));
+        const y = Math.min(Math.max(0, e.clientY - dy), Math.max(0, view.innerHeight - r.height));
         Object.assign(this.panel.style, { left: `${x}px`, top: `${y}px`, bottom: 'auto', right: 'auto' });
       };
       const up = () => {
+        // the click that ends a drag does not also fold the sheet
+        if (moved) this.dragEnd = Date.now();
         this.doc.removeEventListener('pointermove', move);
         this.doc.removeEventListener('pointerup', up);
       };

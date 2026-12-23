@@ -165,5 +165,17 @@ export function buildSettingsForm(
   chk('pk-reorder', 'Team-Reihenfolge anpassen', s.reorderTeam, 'reorderTeam');
   chk('pk-shiny', 'Shinys mitnehmen', s.takeShiny, 'takeShiny');
   chk('pk-notify', 'Benachrichtigungen', s.notifications, 'notifications');
+  // D-079: the overlay finds its own place; who wants it fixed (thumb at the bottom, or the top) sets it here
+  sel(
+    'pk-dock',
+    'Platz des Overlays',
+    s.overlayDock,
+    [
+      ['auto', 'Automatisch (verdeckt am wenigsten)'],
+      ['bottom', 'Immer unten'],
+      ['top', 'Immer oben'],
+    ],
+    (v) => ({ overlayDock: v as BotSettings['overlayDock'] }),
+  );
   return root;
 }

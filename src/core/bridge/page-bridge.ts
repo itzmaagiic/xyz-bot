@@ -54,6 +54,8 @@ declare function getBestMove(
 ): any;
 /** the move a team member really uses: TM move, else getBestMove with its own tier, item and mega shift */
 declare function resolveMove(m: any): any;
+/** the game's own name of a Pokémon (its language, a nickname) – read only for the overlay (D-079) */
+declare function displayName(m: any): string;
 declare const WT_GAUNTLETS: any[];
 declare const MEGA_STONES: any[];
 declare function isMegaBraceletUnlocked(): boolean;
@@ -120,6 +122,7 @@ export function serializeMon(m: any): Mon | null {
     uid: num(m._uid, undefined as unknown as number),
     speciesId: num(m.speciesId ?? m.id),
     name: String(m.name ?? ''),
+    label: g(() => (typeof displayName === 'function' ? String(displayName(m)) : undefined)) ?? undefined,
     level: num(m.level, 1),
     currentHp: num(m.currentHp),
     maxHp: num(m.maxHp, 1),

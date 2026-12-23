@@ -23,12 +23,22 @@ describe('dock of the overlay (R-002, R-155)', () => {
     expect(d.y).toBeGreaterThanOrEqual(38); // below the game's top bar, not over it
   });
 
-  it('phone: the smaller overlap wins when both ends hold controls; a tie keeps the current side', () => {
-    const big = r(0, 560, 390, 104);
-    const small = r(0, 0, 100, 20);
-    expect(chooseDock({ ...phone, targets: [big, small] }).side).toBe('top');
-    const even = [r(0, 620, 390, 44), r(0, 8, 390, 44)];
+  it('phone: fewer covered controls win (count, weighted), not area; a tie keeps the current side', () => {
+    const cards = [r(0, 560, 120, 100), r(130, 560, 120, 100), r(260, 560, 120, 100)].map((x) => ({ ...x, weight: 3 }));
+    const small = r(150, 80, 40, 20); // one plain control in the middle at the top
+    expect(chooseDock({ ...phone, targets: [...cards, small] }).side).toBe('top');
+    const even = [r(0, 620, 390, 44), r(0, 8 + 60, 390, 44)];
     expect(chooseDock({ ...phone, targets: even, current: 'top' }).side).toBe('top');
+  });
+
+  it("phone: never over the game's top bar (₽, menu): hard zones, the bar goes below it", () => {
+    const bar = [{ ...r(0, 0, 390, 40), hard: true }];
+    const skip = r(10, 610, 370, 44);
+    const d = chooseDock({ ...phone, targets: [...bar, skip] });
+    expect(d.side).toBe('top');
+    expect(d.y).toBe(48);
+    // with nothing at the bottom it stays at the bottom (thumb zone), even if it was at the top before
+    expect(chooseDock({ ...phone, targets: bar, current: 'top' }).side).toBe('bottom');
   });
 
   it('desktop: a corner without game controls, bottom left first', () => {

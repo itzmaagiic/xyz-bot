@@ -60,6 +60,12 @@ const KNOWN_OVERLAYS: { match: (el: Element) => boolean; kind: Exclude<OverlayKi
   { match: (el) => el.id === 'usable-item-modal', kind: 'usable-item' },
   { match: (el) => el.id === 'evo-overlay' || el.id === 'eevee-choice-overlay', kind: 'evolution' },
   { match: (el) => el.id === 'misclick-confirm-modal', kind: 'misclick-confirm' },
+  // D-080 (v3.11): the Ultra Warp Ride refund notice – the game credits the tickets before it shows it, "Thanks!"
+  // only removes it. The ride's catch dialog ("Back" opens the ride again) is not a notice: it stays unknown.
+  {
+    match: (el) => el.id === 'uwr-overlay' && !!el.querySelector('.uwr-back') && !el.querySelector('.uwr-catch-stage'),
+    kind: 'notice',
+  },
 ];
 
 const OVERLAY_LIKE = /(modal|overlay|dialog|popup|qc-cmp|cmp-container)/i;

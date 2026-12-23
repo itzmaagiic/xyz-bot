@@ -49,7 +49,7 @@ export function runView(
     odds: sim.odds,
     relics: run.relics?.length ?? 0,
     team: run.team.map((m) => ({
-      name: m.name,
+      name: m.label || m.name,
       level: m.level,
       hp: m.maxHp > 0 ? Math.round((Math.max(0, m.currentHp) / m.maxHp) * 10) / 10 : 0,
     })),

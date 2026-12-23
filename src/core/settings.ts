@@ -35,6 +35,8 @@ export interface BotSettings {
   reorderTeam: boolean;
   notifications: boolean;
   overlayCollapsed: boolean;
+  /** D-079: where the overlay goes – 'auto' picks the place that covers the fewest game controls */
+  overlayDock: 'auto' | 'bottom' | 'top';
   /** last game version the user acknowledged */
   knownGameVersion: string | null;
   /** D-078: version of the stored settings (2 = "auto" is the default challenge) */
@@ -63,8 +65,9 @@ export const DEFAULT_SETTINGS: BotSettings = {
   reorderTeam: true,
   notifications: true,
   overlayCollapsed: false,
-  // verified live on 3.9 (chal14: 20 runs, 0 pauses, 0 clicks without effect)
-  knownGameVersion: '3.9',
+  overlayDock: 'auto',
+  // verified live on 3.11 (v311/v311b, 2026-12-23: runs without errors, the new Ultra Warp notice is handled, D-080)
+  knownGameVersion: '3.11',
   settingsVersion: SETTINGS_VERSION,
 };
 
@@ -95,6 +98,7 @@ export function normalizeSettings(raw: unknown): BotSettings {
   if (stored < 2 && out.chalKind === 'arena') out.chalKind = 'auto';
   out.settingsVersion = SETTINGS_VERSION;
   if (out.chalLevel !== null) out.chalLevel = Math.min(7, Math.max(0, Math.round(Number(out.chalLevel) || 0)));
+  if (!['auto', 'bottom', 'top'].includes(out.overlayDock)) out.overlayDock = 'auto';
   if (out.storyVariant !== 'classic' && out.storyVariant !== 'nuzlocke') out.storyVariant = 'classic';
   if (out.chalStarter !== null) out.chalStarter = Math.round(Number(out.chalStarter)) || null;
   if (!/^[a-z0-9-]{1,40}$/.test(out.megaGoal)) out.megaGoal = 'auto';

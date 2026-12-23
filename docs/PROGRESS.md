@@ -1,6 +1,6 @@
 # Fortschritt
 
-**Stand:** 2026-11-30
+**Stand:** 2026-12-23
 **Aktuelle Phase:** P3
 _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt Phase 3: Kern, Zustand, Bildschirme, Aktionen, Logs und Baseline-Run, siehe `docs/PLAN.md`.)_
 
@@ -8,7 +8,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf unter „Erledigt“ und in STRATEGY.md.
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-077, R-262 bis R-269 ✅):** „Automatisch“ holt erst mit dem stärksten Carry die Orden bis Stufe 7 (2 Mega-Token), dann farmt es Stufe 1 mit der Linie eines fehlenden Steins, lenkt den MVP auf sie und zeigt, wo ein Token am meisten spart. Generalprobe `chal35` mit dem Spielstand des Nutzers: Leiter nach 42 bis 72 min, Knakrackit nach 83 bis 114 min.
-  - **Aufträge vom 2026-12-07:** alle Challenges (Änderung 30, D-078, R-270 bis R-275, Messungen `wk2`, `wk3`, `auto1` laufen) und das neue Overlay (D-079, R-276, R-277, UI-Review folgt). Details unter „Erledigt“.
+  - **Aufträge vom 2026-12-07:** alle Challenges (D-078) und das neue Overlay (D-079, UI-Review Runde 1 behoben, Runde 2 offen). Spiel jetzt 3.11 (D-080). Version 0.2.0 liegt beim Nutzer zum Testen. Details unter „Erledigt“.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 
@@ -132,6 +132,10 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-12-23 · Version 0.2.0 zum Testen (Wunsch des Nutzers: Chrome-Version testen):
+  - **Spiel 3.11 (D-080, R-278):** Kurztest `v311` hielt am neuen Hinweis zur Ultra-Warp-Fahrt. Der Bot schließt ihn jetzt (Tickets sind schon gutgeschrieben), den Fang-Dialog der Fahrt lässt er dem Spieler. `v311b` lief danach ohne Halt. `knownGameVersion` ist 3.11.
+  - **Overlay, UI-Review Runde 1 (D-079 Nachtrag):** Spielleiste oben nie verdeckt, gewichtete Lage, kein Aufklappen bei einem Halt (Grund und nächster Schritt in der Leiste), Tätigkeit auf Deutsch, Problem-Box mit Knöpfen, Namen in der Sprache des Spiels, „Platz des Overlays“ unter „Erweitert“. `vitest` 729/729, Playwright 67 bestanden, 4 gewollt übersprungen.
+  - **Messungen vom 07.12.:** Botogels Bescherung `wk2`/`wk3` 0 von 72 Runs, die Woche ist vorbei, weitere Arbeit daran lohnt nicht. `auto1`: Plan-Reihenfolge stimmt (Tages-Challenge, 4 Versuche Woche, dann Arena-Leiter), Siege auf Stufe 2, 3 und 4, dann 5 Niederlagen auf Stufe 5.
 - 2026-12-07 · Alle Challenges und neues Overlay (Aufträge des Nutzers vom selben Tag):
   - **Änderung 30 (D-078):** Aufklärung aller Challenge-Arten (GAME_RECON §9a). „Automatisch (alle)“ als Voreinstellung (Tages-Challenge, Woche, Arena), Wochen-Teilstufe, Botogels Bescherung mit Geschenk-Simulation und Geschenk-Knoten in der Route, Endlos-Modus nie, Overlay-Zeile „Heute“.
   - **Overlay neu (D-079):** Leiste mit Orden-Etui, Boss und Chance, Blatt mit Reitern, Lage nach freien Spielknöpfen, auf dem iPhone beim Start zugeklappt, höchstens ein Neuzeichnen pro Frame.

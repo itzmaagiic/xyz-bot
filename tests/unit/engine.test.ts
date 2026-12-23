@@ -98,6 +98,13 @@ describe('DecisionEngine on real snapshots', () => {
     const doc = loadFixture('region-select');
     expect(decide(gs(doc), doc, { ...s, region: 2 }, newMemory())).toMatchObject({ kind: 'pause', cause: 'config' });
   });
+  it('v3.11: the Ultra Warp Ride refund notice is closed (tickets are already credited), its catch dialog pauses', () => {
+    const doc = loadFixture('title-uwr-refund');
+    expect(decide(gs(doc), doc, s, newMemory())).toMatchObject({ kind: 'click', selector: '#uwr-overlay .uwr-back' });
+    const caught = loadFixture('title-uwr-caught');
+    expect(decide(gs(caught), caught, s, newMemory())).toMatchObject({ kind: 'pause', cause: 'unsupported' });
+  });
+
   it('tutorial overlay is dismissed', () => {
     const doc = loadFixture('map-tutorial');
     expect(decide(gs(doc), doc, s, newMemory())).toMatchObject({ kind: 'click', selector: '#tutorial-overlay' });

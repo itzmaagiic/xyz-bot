@@ -114,6 +114,12 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
         return decideUsable(doc, run, mem);
       case 'evolution':
         return decideEvolution(doc, run);
+      case 'notice':
+        return {
+          kind: 'click',
+          selector: '#uwr-overlay .uwr-back',
+          why: 'close the game notice (Ultra Warp Ride refund, the tickets are already credited)',
+        };
       default:
         return {
           kind: 'pause',

@@ -35,7 +35,7 @@ describe('settings form: only what a challenge needs (D-040)', () => {
       expect(f.querySelector(`#${id}`), id).not.toBeNull();
     const adv = f.querySelector<HTMLDetailsElement>('details.adv')!;
     expect(adv.open).toBe(false);
-    for (const id of ['pk-delay', 'pk-watchdog', 'pk-shiny', 'pk-reorder', 'pk-resume', 'pk-notify'])
+    for (const id of ['pk-delay', 'pk-watchdog', 'pk-shiny', 'pk-reorder', 'pk-resume', 'pk-notify', 'pk-dock'])
       expect(adv.querySelector(`#${id}`), id).not.toBeNull();
     for (const id of ['pk-mode', 'pk-variant', 'pk-region', 'pk-trainer']) expect(f.querySelector(`#${id}`)).toBeNull();
   });
@@ -237,6 +237,7 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
   it('the bar: state, the badge case of the run, the odds and the boss in one line, Pause as the one action', () => {
     const { bot, root, emit } = mounted();
     bot.view.status = 'running';
+    bot.view.screen = 'map';
     bot.view.run = run;
     emit();
     const hud = root.querySelector('.hud')!;
@@ -245,8 +246,45 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     expect(hud.querySelectorAll('.case i.done')).toHaveLength(2);
     expect(hud.querySelector('.case i.now')).not.toBeNull();
     expect(root.getElementById('pk-hud-odds')?.textContent).toBe('82%');
-    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Etappe 3/9 · Janine · 82%');
+    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Weg zu Janine · Sieg 82%');
     expect(hud.querySelector('#pk-toggle')?.textContent).toBe('Pause');
+    // what the bot does right now, in German: a fight, a gift, an evolution on top of the map
+    for (const [screen, text] of [
+      ['battle', 'Kampf'],
+      ['gift', 'Wählt Geschenk'],
+      ['map + evolution', 'Entwicklung'],
+    ]) {
+      bot.view.screen = screen!;
+      emit();
+      expect(root.querySelector('#pk-hud-sub .act')?.textContent).toBe(text);
+    }
+    // not running: who is next, not an activity the bot is not doing
+    bot.view.status = 'idle';
+    emit();
+    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Etappe 3/9 · Janine · Sieg 82%');
+  });
+
+  it('a stop says in the bar why and what to do, and never unfolds the sheet over the game (D-079)', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.settings = { ...bot.view.settings, overlayCollapsed: true };
+    bot.view.status = 'paused';
+    bot.view.pauseKind = 'stalled';
+    bot.view.pauseReason = 'stalled: no change for 60 s';
+    emit();
+    expect(root.getElementById('pk-status')?.textContent).toBe('Problem');
+    expect(root.getElementById('pk-status')?.classList.contains('problem')).toBe(true);
+    const sub = root.getElementById('pk-hud-sub')!;
+    expect(sub.classList.contains('bad')).toBe(true);
+    expect(sub.textContent).toBe('Der Bot hat angehalten. Prüf, ob das Spiel noch reagiert, dann ▶.');
+    expect(root.querySelector('.panel')?.classList.contains('collapsed')).toBe(true);
+    bot.view.pauseKind = 'unsupported';
+    bot.view.pauseReason = 'unknown screen: foo';
+    emit();
+    expect(root.getElementById('pk-status')?.textContent).toBe('Pausiert');
+    expect(root.getElementById('pk-hud-sub')?.classList.contains('warn')).toBe(true);
+    expect(root.getElementById('pk-hud-sub')?.textContent).toBe(
+      'Unbekannter Bildschirm. Klick einmal selbst weiter, dann ▶.',
+    );
   });
 
   it("a pause shows its headline in the bar: orange when it is the player's turn, red for a problem", () => {
@@ -261,7 +299,7 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     bot.view.pauseReason = 'stalled: no progress';
     bot.view.pauseKind = 'stalled';
     emit();
-    expect(sub().textContent).toMatch(/Problem/);
+    expect(root.getElementById('pk-status')?.textContent).toBe('Problem');
     expect(sub().className).toMatch(/bad/);
     expect(root.querySelector('.dot.problem')).not.toBeNull();
   });

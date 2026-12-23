@@ -4,9 +4,16 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-23
+
+### Neu in diesem Stand
+
+- **Spielversion 3.11:** Den einmaligen Hinweis „Entschuldigung wegen des Ultra-Warp-Ritts!“ schließt der Bot selbst (die Tickets hat das Spiel da schon gutgeschrieben). Die Ultra-Warp-Fahrt selbst spielst du (D-080).
+- **Overlay nach der ersten UI-Prüfung** (D-079): Die Leiste verdeckt die Spielleiste oben (₽, Menü) nie mehr. Beim Laufen steht dort, was der Bot gerade tut („Weg zu Janine“, „Kampf“, „Wählt Geschenk“) und „Sieg 82%“. Hält er an, sagt die Leiste in zwei Zeilen warum und was du tun sollst, statt das Blatt über das Spiel zu klappen. Die Problem-Box hat „Nochmal versuchen“ und „Log ansehen“. Pokémon-Namen stehen in der Sprache des Spiels. Unter „Erweitert“ kannst du den Platz des Overlays fest auf unten oder oben stellen. Auf dem iPhone ist das Blatt nach dem Laden zu, ein Tippen ins Spiel klappt es zu.
+
 ### Geändert (Challenge-Fokus, D-040, D-041)
 
-- **Overlay neu, erst iPhone, dann PC** (D-079): Eine schmale Leiste zeigt immer Status, die 9 Etappen als Orden-Etui, Etappe, nächsten Boss und Chance (in der Pixel-Schrift des Spiels) und Start/Pause. Antippen öffnet ein Blatt mit den Reitern Run, Ziele, Einstellungen und Mehr. Auf dem iPhone klappt es beim Start zu, damit du das Spiel siehst, und bei einem Problem von selbst auf. Die Leiste sucht sich auf jedem Bildschirm den Platz, an dem sie die wenigsten Spielknöpfe verdeckt (z. B. oben, wenn unten „Überspringen“ liegt). Das Overlay zeichnet höchstens einmal pro Frame und springt beim Lesen nicht mehr nach oben.
+- **Overlay neu, erst iPhone, dann PC** (D-079): Eine schmale Leiste zeigt immer Status, die 9 Etappen als Orden-Etui, Etappe, nächsten Boss und Chance (in der Pixel-Schrift des Spiels) und Start/Pause. Antippen öffnet ein Blatt mit den Reitern Run, Ziele, Einstellungen und Mehr. Auf dem iPhone klappt es beim Start zu, damit du das Spiel siehst. Die Leiste sucht sich auf jedem Bildschirm den Platz, an dem sie die wenigsten Spielknöpfe verdeckt (z. B. oben, wenn unten „Überspringen“ liegt). Das Overlay zeichnet höchstens einmal pro Frame und springt beim Lesen nicht mehr nach oben.
 - **Alle Challenges, „Automatisch (alle)“** (D-078, neue Voreinstellung): Der Bot spielt jetzt auch die Wochen-Challenge. Im Plan „Automatisch“ macht er zuerst die offene Tages-Challenge (2.000 ₽, höchstens 3 Versuche am Tag), dann die offenen Pflicht-Teilstufen der Woche (2.000 bis 10.000 ₽, höchstens 4 Versuche) und danach die Arena wie bisher. MVP-Siege zählen dort genauso für die Mega-Steine. Wer vorher nichts umgestellt hatte, bekommt „Automatisch (alle)“ einmalig gesetzt.
 - **Botogels Bescherung** (Wochen-Challenge ab 04.12.): Der Bot simuliert jedes Geschenk gegen die nächsten Bosse und die Liga und wählt danach, samt Typ und Botogel. In der Routenplanung zählen Geschenk-Knoten jetzt als weiteres Botogel bzw. +3 Level.
 - **Overlay-Zeile „Heute“**: zeigt, was der Plan vorhat, etwa „Tages-Challenge Pflanze (2.000 ₽) / Woche 0/1, dann Arena“, und erinnert an ein Wochen-Geschenk, das du selbst abholst.

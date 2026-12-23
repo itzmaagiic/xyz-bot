@@ -42,6 +42,8 @@ export interface Mon {
   uid?: number;
   speciesId: number;
   name: string;
+  /** D-079: the name the game shows (its language, nickname), only for the overlay */
+  label?: string;
   level: number;
   currentHp: number;
   maxHp: number;
@@ -158,7 +160,16 @@ export type ScreenKind =
   | 'unknown';
 
 export type OverlayKind =
-  'tutorial' | 'move-tutor' | 'item-equip' | 'usable-item' | 'evolution' | 'misclick-confirm' | 'unknown-modal' | null;
+  | 'tutorial'
+  | 'move-tutor'
+  | 'item-equip'
+  | 'usable-item'
+  | 'evolution'
+  | 'misclick-confirm'
+  /** D-080: a notice of the game that only closes (v3.11: the Ultra Warp Ride refund, tickets already credited) */
+  | 'notice'
+  | 'unknown-modal'
+  | null;
 
 export interface ScreenInfo {
   kind: ScreenKind;

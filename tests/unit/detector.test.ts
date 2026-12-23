@@ -26,6 +26,9 @@ const cases: [string, string, string | null][] = [
   ['trade', 'trade', null],
   ['gameover', 'gameover', null],
   ['settings-modal', 'title', 'unknown-modal'],
+  // v3.11: the Ultra Warp Ride refund notice only closes; its catch dialog stays the player's (D-080)
+  ['title-uwr-refund', 'title', 'notice'],
+  ['title-uwr-caught', 'title', 'unknown-modal'],
   ['tower-select', 'tower-select', null],
 ];
 

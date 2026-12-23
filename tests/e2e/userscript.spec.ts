@@ -8,6 +8,26 @@ import { evaluateInUserscriptWorld, injectUserscript } from './userscript-host';
 const frame = (page: import('@playwright/test').Page) =>
   page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
 
+/**
+ * D-079: on a phone the sheet starts folded (the game comes first) – unfold it with the chevron, like a player.
+ * Wait for the fold of the first render first, else the click could race it.
+ */
+async function openSheet(page: import('@playwright/test').Page) {
+  const panel = page.locator('#pkbot-root .panel');
+  await expect(page.locator('#pk-toggle')).toBeVisible({ timeout: 10_000 });
+  if ((page.viewportSize()?.width ?? 1000) <= 520) {
+    await expect(panel).toHaveClass(/collapsed/);
+    await page.locator('#pk-collapse').click();
+  }
+  await expect(panel).toHaveClass(/\bopen\b/);
+}
+
+/** the sheet is open and the bridge line ("Mehr") reports the game state */
+async function bridgeUp(page: import('@playwright/test').Page) {
+  await openSheet(page);
+  await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+}
+
 test.describe('Userscript (GM shim)', () => {
   // D-066: the page variant runs in the page itself without GM (like scripts that the user's iPhone runs)
   test('page variant: starts without GM in the page world, overlay and bridge come up', async ({ page }) => {
@@ -15,7 +35,7 @@ test.describe('Userscript (GM shim)', () => {
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     const code = readFileSync(join(import.meta.dirname, '..', '..', 'dist', 'pokelike-bot.page.user.js'), 'utf8');
     await page.addScriptTag({ content: code });
-    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await bridgeUp(page);
     await expect(page.locator('#pk-toggle')).toHaveText('Start');
     await expect(page.locator('#pkbot-boot')).toHaveCount(0);
   });
@@ -26,7 +46,7 @@ test.describe('Userscript (GM shim)', () => {
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     const code = readFileSync(join(import.meta.dirname, '..', '..', 'dist', 'pokelike-bot.page.user.js'), 'utf8');
     await page.addScriptTag({ content: code });
-    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await bridgeUp(page);
     await page.evaluate(async () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const app = await (window as any).__pkbotApp;
@@ -81,7 +101,7 @@ test.describe('Userscript (GM shim)', () => {
     await serveFixture(page, 'title');
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await injectUserscript(page, browserName);
-    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await bridgeUp(page);
     await expect(page.locator('#pkbot-boot')).toHaveCount(0); // D-065: the start badge is gone once the overlay is up
     await page.locator('#pkbot-root [data-tab="settings"]').click();
     const sel = page.locator('#pk-megagoal');
@@ -100,7 +120,7 @@ test.describe('Userscript (GM shim)', () => {
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     const world = await injectUserscript(page, browserName);
     test.info().annotations.push({ type: 'world', description: world });
-    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await bridgeUp(page);
     await expect(page.locator('#pk-screen')).toHaveText('title');
   });
 
@@ -108,7 +128,7 @@ test.describe('Userscript (GM shim)', () => {
     await serveFixture(page, 'title');
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await injectUserscript(page, browserName);
-    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await bridgeUp(page);
     await page.locator('#pk-step').click();
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __clicks: string[] }).__clicks))
@@ -119,7 +139,7 @@ test.describe('Userscript (GM shim)', () => {
     await serveFixture(page, 'map');
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await injectUserscript(page, browserName);
-    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await bridgeUp(page);
     await page.locator('#pk-step').click();
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __clicks: string[] }).__clicks))
@@ -130,6 +150,7 @@ test.describe('Userscript (GM shim)', () => {
     await serveFixture(page, 'title');
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await injectUserscript(page, browserName);
+    await openSheet(page);
     await page.locator('#pk-speed-ask').click();
     await page.locator('#pk-speed-yes').click();
     await expect
@@ -148,7 +169,7 @@ test.describe('Userscript (GM shim)', () => {
     await serveFixture(page, 'title');
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await injectUserscript(page, browserName);
-    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await bridgeUp(page);
     await page.locator('#pk-step').click();
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __clicks: string[] }).__clicks))
@@ -172,7 +193,7 @@ test.describe('Userscript (GM shim)', () => {
     await serveFixture(page, 'settings-modal');
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await injectUserscript(page, browserName);
-    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await bridgeUp(page);
     await page.locator('#pk-step').click(); // unknown dialog: first read only notes it
     await page.locator('#pk-step').click(); // second read confirms → pause
     await expect(page.locator('#pk-pause')).toHaveAttribute('data-kind', 'unsupported');
@@ -185,7 +206,7 @@ test.describe('Userscript (GM shim)', () => {
     await serveFixture(page, 'title');
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await injectUserscript(page, browserName);
-    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await bridgeUp(page);
     // the lint gap of D-036, for real: a real button, a real click, a real unhandled rejection in the bot's world
     await evaluateInUserscriptWorld(
       page,
@@ -207,12 +228,14 @@ test.describe('Userscript (GM shim)', () => {
   test('settings that cannot be stored show a lasting hint with the next step (R-259)', async ({
     page,
     browserName,
+    isMobile,
   }) => {
     await serveFixture(page, 'title');
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await injectUserscript(page, browserName, 'volatile');
-    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
-    await expect(page.locator('#pk-storage')).toHaveCount(0);
+    await bridgeUp(page);
+    // on a phone folding and unfolding the sheet is already a save (D-079), so the hint may come before the change
+    if (!isMobile) await expect(page.locator('#pk-storage')).toHaveCount(0);
     await page.locator('[data-tab="settings"]').click();
     await page.locator('summary', { hasText: 'Erweitert' }).click();
     await page.locator('#pk-delay').fill('900');
@@ -229,6 +252,17 @@ test.describe('Userscript (GM shim)', () => {
     await expect(page.locator('#pk-toggle')).toBeVisible({ timeout: 10_000 });
     await page.keyboard.press('Alt+Shift+KeyO');
     await expect(page.locator('#pk-toggle')).toBeHidden();
+  });
+
+  // D-079: on a phone a tap on the game folds the open sheet; the bot's own clicks never do
+  test('phone: a tap on the game folds the sheet', async ({ page, browserName, isMobile }) => {
+    test.skip(!isMobile, 'phone behaviour');
+    await serveFixture(page, 'title');
+    await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
+    await injectUserscript(page, browserName);
+    await openSheet(page);
+    await page.mouse.click(5, 5);
+    await expect(page.locator('#pkbot-root .panel')).toHaveClass(/collapsed/);
   });
 
   test('overlay fits the viewport (phone width, no horizontal scroll)', async ({ page, browserName }) => {
@@ -250,7 +284,7 @@ test.describe('Userscript (GM shim)', () => {
       await serveFixture(page, 'title');
       await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
       await injectUserscript(page, browserName, gm);
-      await expect(page.locator('#pk-toggle')).toBeVisible({ timeout: 10_000 });
+      await openSheet(page);
       await page.locator('[data-tab="settings"]').click();
       await page.locator('summary', { hasText: 'Erweitert' }).click();
       await page.locator('#pk-delay').fill('777');
@@ -262,7 +296,7 @@ test.describe('Userscript (GM shim)', () => {
 
       await page.reload({ waitUntil: 'domcontentloaded' });
       await injectUserscript(page, browserName, gm);
-      await expect(page.locator('#pk-toggle')).toBeVisible({ timeout: 10_000 });
+      await openSheet(page);
       await page.locator('[data-tab="settings"]').click();
       await page.locator('summary', { hasText: 'Erweitert' }).click();
       await expect(page.locator('#pk-delay')).toHaveValue('777');
