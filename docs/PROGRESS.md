@@ -8,7 +8,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf unter „Erledigt“ und in STRATEGY.md.
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-077, R-262 bis R-269 ✅):** „Automatisch“ holt erst mit dem stärksten Carry die Orden bis Stufe 7 (2 Mega-Token), dann farmt es Stufe 1 mit der Linie eines fehlenden Steins, lenkt den MVP auf sie und zeigt, wo ein Token am meisten spart. Generalprobe `chal35` mit dem Spielstand des Nutzers: Leiter nach 42 bis 72 min, Knakrackit nach 83 bis 114 min.
-  - **Aufträge vom 2026-12-07:** alle Challenges (D-078) und das neue Overlay (D-079, UI-Review Runde 1 behoben, Runde 2 offen). Spiel jetzt 3.11 (D-080). Version 0.2.0 liegt beim Nutzer zum Testen. Details unter „Erledigt“.
+  - **Aufträge vom 2026-12-07:** alle Challenges (D-078) und das neue Overlay (D-079, UI-Review Runde 1 behoben, Runde 2 offen). Spiel jetzt 3.11 (D-080). Version 0.2.1 behebt die Funde aus dem Test des Nutzers (D-081, D-082). Details unter „Erledigt“.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 
@@ -132,6 +132,12 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-12-23 · Version 0.2.1, Funde aus dem Test des Nutzers mit 0.2.0 (Chrome):
+  - **Auswahllisten schlossen sich sofort (D-081, R-279):** Das Overlay baute alle 1,5 s das ganze Panel neu, dabei schloss eine offene Liste. Jetzt zeichnet ein gleicher Zustand nichts neu, und der Einstellungsbereich bleibt an seinem Platz. „Erweitert“ bleibt nach einer Änderung offen. Live: dieselbe Auswahl in 20 von 20 Prüfungen bei laufendem Bot.
+  - **Starter zeigten nur „BST“ (D-081, R-279):** Seit 3.11 stehen Namen und Werte im Pokédex des Spiels, nicht mehr im alten Cache. Der Bot holt sie einmal über die Bridge. Live: 324 Starter mit Name und BST, etwa „Arceus (BST 720)“.
+  - **Unbekannter Bildschirm beim Mega-Armband (D-082, R-280):** Spielmenüs zum Anschauen kennt der Bot jetzt. Benutzt der Spieler das Menü, wartet er. Sonst schließt er es nach 30 s ohne Eingabe, bei einem Menü, das das Spiel selbst geöffnet hat, sofort. Mega-Token bleiben gesperrt. Live: gewartet, nach 31 s geschlossen, weitergespielt, Token unverändert.
+  - Nebenbei: Die Leiste zeigt „Entwicklung“ und „Setzt Item ein“ jetzt wirklich (las vorher die falsche Bezeichnung).
+  - Prüfung: `vitest` 739/739, Playwright 67 bestanden und 4 gewollt übersprungen, `npm run build`, Lint, Prettier und tsc grün.
 - 2026-12-23 · Version 0.2.0 zum Testen (Wunsch des Nutzers: Chrome-Version testen):
   - **Spiel 3.11 (D-080, R-278):** Kurztest `v311` hielt am neuen Hinweis zur Ultra-Warp-Fahrt. Der Bot schließt ihn jetzt (Tickets sind schon gutgeschrieben), den Fang-Dialog der Fahrt lässt er dem Spieler. `v311b` lief danach ohne Halt. `knownGameVersion` ist 3.11.
   - **Overlay, UI-Review Runde 1 (D-079 Nachtrag):** Spielleiste oben nie verdeckt, gewichtete Lage, kein Aufklappen bei einem Halt (Grund und nächster Schritt in der Leiste), Tätigkeit auf Deutsch, Problem-Box mit Knöpfen, Namen in der Sprache des Spiels, „Platz des Overlays“ unter „Erweitert“. `vitest` 729/729, Playwright 67 bestanden, 4 gewollt übersprungen.

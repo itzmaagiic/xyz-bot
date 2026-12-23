@@ -23,6 +23,7 @@ import { LADDER_MAX_ATTEMPTS, LADDER_TARGET } from '../core/strategy/ladder';
 import { noteRejection } from '../core/log/note';
 import { isErrorKind, type PauseKind } from '../core/pause-reason';
 import { chooseDock, type Dock, type Rect } from './dock';
+import { GAME_MENUS } from '../core/screens/detector';
 
 /** German headline for a pause, by its kind (R-254): problems say so, wanted pauses don't */
 function pauseHeadline(kind: PauseKind | null): string {
@@ -65,15 +66,18 @@ function pauseAction(kind: PauseKind | null): string | null {
 
 /** D-079: what the bot does right now, in plain German (line 2 of the bar while it runs), null when unknown */
 function activity(screen: string, boss: string | null): string | null {
+  // the bot reports the overlay by its element id (view.screen = "map + evo-overlay")
   const [kind, overlay] = screen.split(' + ');
+  if (overlay && GAME_MENUS.has(overlay)) return 'Spielmenü offen, wartet';
   switch (overlay) {
-    case 'evolution':
+    case 'evo-overlay':
+    case 'eevee-choice-overlay':
       return 'Entwicklung';
-    case 'move-tutor':
-      return 'Attacken-Lehrer';
-    case 'item-equip':
-    case 'usable-item':
+    case 'item-equip-modal':
+    case 'usable-item-modal':
       return 'Setzt Item ein';
+    case 'uwr-overlay':
+      return 'Schließt Hinweis';
     default:
       break;
   }
@@ -290,7 +294,7 @@ export class Overlay {
   private panel!: HTMLElement;
   private confirmKeys: WritableSetting[] | null = null;
   private hidden = false;
-  private lastSettingsJson = '';
+  private lastFormKey = '';
   private host!: HTMLElement;
   private tab: Tab = 'run';
   private nowFull = false;
@@ -302,6 +306,10 @@ export class Overlay {
   private dragged = false;
   private dragEnd = 0;
   private pending: BotView | null = null;
+  /** D-081: the last drawn view (as JSON); the sheet and its settings pane stay in place across renders */
+  private lastSig = '';
+  private sheetEl: HTMLElement | null = null;
+  private setPaneEl: HTMLElement | null = null;
   /** the state of the last render, for the phone's fold on start */
   private prevStatus: BotView['status'] | null = null;
   private frame = false;
@@ -361,7 +369,7 @@ export class Overlay {
   /** R-276: at most one render per frame on the page; the bot emits far more often than the eye can follow */
   private schedule(v: BotView): void {
     const raf = this.doc.defaultView?.requestAnimationFrame;
-    if (!this.opts.throttle || typeof raf !== 'function') return this.render(v);
+    if (!this.opts.throttle || typeof raf !== 'function') return this.update(v);
     this.pending = v;
     if (this.frame) return;
     this.frame = true;
@@ -369,8 +377,35 @@ export class Overlay {
       this.frame = false;
       const p = this.pending;
       this.pending = null;
-      if (p) this.render(p);
+      if (p) this.update(p);
     });
+  }
+
+  /**
+   * D-081 (user finding with 0.2.0): a select whose element is moved or redrawn closes its open list, and the bot
+   * refreshes every 1.5 s while idle, so the lists closed at once.
+   * - An unchanged view (the idle refresh) draws nothing.
+   * - The settings pane stays in place across renders (see render), only the rest is redrawn.
+   * - While a select of the overlay has focus, the panel does not move.
+   */
+  private update(v: BotView): void {
+    const sig = JSON.stringify(v);
+    if (sig === this.lastSig) {
+      if (!this.choosing()) this.place(v);
+      return;
+    }
+    this.lastSig = sig;
+    this.render(v);
+  }
+
+  /** D-081: state of the overlay alone changed (tab, a confirm step) – the same view is drawn again at once */
+  private redraw(): void {
+    if (this.last) this.render(this.last);
+  }
+
+  /** a select of the overlay has focus: its list may be open (D-081) */
+  private choosing(): boolean {
+    return this.root.activeElement?.tagName === 'SELECT';
   }
 
   private render(v: BotView): void {
@@ -383,21 +418,34 @@ export class Overlay {
     const fold = was == null || (was !== v.status && v.status === 'running');
     if (mobile && fold && !v.settings.overlayCollapsed)
       noteRejection('overlay:fold', this.bot.updateSettings({ overlayCollapsed: true }));
-    const focusedId = (this.root.activeElement as HTMLElement | null)?.id;
+    // read before anything is redrawn: a focused element that gets replaced is gone afterwards
+    const focusedEl = this.root.activeElement as HTMLElement | null;
+    const focusedId = focusedEl?.id;
+    const choosing = focusedEl?.tagName === 'SELECT';
     const oldPane = this.root.querySelector('.pane:not([hidden])') as HTMLElement | null;
     const scroll = oldPane?.scrollTop ?? 0;
-    const oldSet = this.root.querySelector('.setform') as HTMLElement | null;
     const setJson = JSON.stringify(v.settings);
+    const formKey = setJson + JSON.stringify(v.roster);
     const p = this.panel;
-    p.textContent = '';
+    // D-081: the sheet stays (an open select list closes when its element moves), the rest is drawn anew
+    for (const c of Array.from(p.children)) if (c !== this.sheetEl) c.remove();
     const open = !v.settings.overlayCollapsed;
     p.classList.toggle('open', open);
     p.classList.toggle('collapsed', !open);
     const problem = v.status === 'paused' && isErrorKind(v.pauseKind);
 
-    p.appendChild(this.hud(v, problem, open));
+    p.insertBefore(this.hud(v, problem, open), p.firstChild);
     if (open) {
-      const sheet = this.h('div', { class: 'sheet' });
+      const sheet = (this.sheetEl ??= this.h('div', { class: 'sheet' }));
+      const setPane = (this.setPaneEl ??= this.h('div', {
+        class: 'pane',
+        id: 'pk-pane-settings',
+        role: 'tabpanel',
+        'aria-labelledby': 'pk-tab-settings',
+      }));
+      for (const c of Array.from(sheet.children)) if (c !== setPane) c.remove();
+      if (!setPane.parentNode) sheet.appendChild(setPane);
+      if (setPane.hidden !== (this.tab !== 'settings')) setPane.hidden = this.tab !== 'settings';
       const tabs = this.h('div', { class: 'tabs', role: 'tablist' });
       for (const t of TABS) {
         const b = this.h('button', {
@@ -410,11 +458,11 @@ export class Overlay {
         b.textContent = t.label;
         b.onclick = () => {
           this.tab = t.id;
-          if (this.last) this.render(this.last);
+          this.redraw();
         };
         tabs.appendChild(b);
       }
-      sheet.appendChild(tabs);
+      sheet.insertBefore(tabs, setPane);
       const pane = (id: Tab) => {
         const el = this.h('div', {
           class: 'pane',
@@ -423,22 +471,28 @@ export class Overlay {
           'aria-labelledby': `pk-tab-${id}`,
         });
         if (this.tab !== id) el.hidden = true;
-        sheet.appendChild(el);
+        sheet.insertBefore(el, id === 'more' ? null : setPane);
         return el;
       };
       this.runPane(pane('run'), v);
       this.goalsPane(pane('goals'), v);
-      const set = pane('settings');
-      // keep the form (and anything typed into it) unless the settings themselves changed
-      set.appendChild(oldSet && this.lastSettingsJson === setJson ? oldSet : this.settingsForm(v.settings));
-      this.lastSettingsJson = setJson;
+      // the form (and anything typed into it) stays unless the settings or the PC roster changed
+      if (this.lastFormKey !== formKey || !setPane.firstChild) {
+        const advOpen = (setPane.querySelector('details.adv') as HTMLDetailsElement | null)?.open ?? false;
+        setPane.textContent = '';
+        setPane.appendChild(this.settingsForm(v.settings, v.roster));
+        // a changed setting in "Erweitert" keeps that section open
+        if (advOpen) (setPane.querySelector('details.adv') as HTMLDetailsElement | null)?.setAttribute('open', '');
+      }
+      this.lastFormKey = formKey;
       this.morePane(pane('more'), v);
-      p.appendChild(sheet);
+      if (!sheet.parentNode) p.appendChild(sheet);
       const now = this.root.querySelector('.pane:not([hidden])') as HTMLElement | null;
-      if (now && oldPane && now.id === oldPane.id) now.scrollTop = scroll;
-    }
-    this.place(v);
-    if (focusedId) (this.root.getElementById(focusedId) as HTMLElement | null)?.focus();
+      if (now && now !== setPane && oldPane && now.id === oldPane.id) now.scrollTop = scroll;
+    } else this.sheetEl?.remove();
+    if (!choosing) this.place(v);
+    const again = focusedId ? (this.root.getElementById(focusedId) as HTMLElement | null) : null;
+    if (again && again !== focusedEl) again.focus();
   }
 
   /** the bar: state, the badge case of the run, the odds, and the one primary action */
@@ -769,7 +823,7 @@ export class Overlay {
       const log = this.h('button', { id: 'pk-showlog' }, 'Log ansehen');
       log.onclick = () => {
         this.tab = 'more';
-        if (this.last) this.render(this.last);
+        this.redraw();
       };
       row.append(retry, log);
       box.append(row);
@@ -853,6 +907,7 @@ export class Overlay {
       yes.onclick = () => {
         const k = this.confirmKeys ?? [];
         this.confirmKeys = null;
+        this.redraw();
         noteRejection(
           'overlay:apply-game-settings',
           this.bot
@@ -863,6 +918,7 @@ export class Overlay {
       const no = this.h('button', { id: 'pk-speed-no' }, 'Abbrechen');
       no.onclick = () => {
         this.confirmKeys = null;
+        this.redraw();
         noteRejection('overlay:refresh', this.bot.refresh());
       };
       row.append(yes, no);
@@ -878,6 +934,7 @@ export class Overlay {
       const b = this.h('button', { id: 'pk-speed-ask' }, 'Einschalten …');
       b.onclick = () => {
         this.confirmKeys = keys;
+        this.redraw();
         noteRejection('overlay:refresh', this.bot.refresh());
       };
       box.appendChild(b);
@@ -885,10 +942,15 @@ export class Overlay {
     return box;
   }
 
-  private settingsForm(s: BotSettings): HTMLElement {
+  private settingsForm(s: BotSettings, roster: BotView['roster']): HTMLElement {
     const wrap = this.h('div', { class: 'setform' });
     wrap.appendChild(
-      buildSettingsForm(this.doc, s, (patch) => noteRejection('overlay:settings', this.bot.updateSettings(patch))),
+      buildSettingsForm(
+        this.doc,
+        s,
+        (patch) => noteRejection('overlay:settings', this.bot.updateSettings(patch)),
+        roster,
+      ),
     );
     return wrap;
   }

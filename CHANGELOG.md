@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [0.2.1] – 2026-12-23
+
+### Behoben (Funde aus deinem Test)
+
+- **Auswahllisten in den Einstellungen gehen nicht mehr von selbst zu.** Das Overlay hat sich bisher alle 1,5 Sekunden komplett neu aufgebaut und dabei offene Listen geschlossen. Jetzt bleibt der Einstellungsbereich stehen, auch während der Bot spielt. „Erweitert“ bleibt nach einer Änderung offen (D-081).
+- **Die Starterliste zeigt wieder Namen und BST**, etwa „Arceus (BST 720)“ oder „Dialga ★ (BST 680)“. Seit Spielversion 3.11 liest der Bot sie aus dem Pokédex des Spiels (D-081).
+- **Mega-Armband und andere Spielmenüs sind kein „Unbekannter Bildschirm“ mehr.** Öffnest du ein Menü selbst, wartet der Bot, bis du fertig bist. Die Leiste zeigt „Spielmenü offen, wartet“. 30 Sekunden nach deiner letzten Eingabe schließt er es und spielt weiter. Hat das Spiel das Menü selbst geöffnet, schließt er es sofort. Mega-Token gibt er nie aus (D-082).
+- Die Leiste zeigt „Entwicklung“ und „Setzt Item ein“ jetzt wirklich an.
+
 ## [0.2.0] – 2026-12-23
 
 ### Neu in diesem Stand

@@ -304,6 +304,11 @@ Diese Angaben stammen aus der Vorab-Aufklärung in Session 1 (Hauptmenü headles
 2. Wann schreibt das Spiel `poke_current_run` in den localStorage, nach jeder Aktion oder nur an Speicherpunkten? **Beantwortet (§12.6).** Das ist wichtig für Resume (R-194) und R-241.
 3. Wie zeigt das Spiel den nächsten Boss an (Boss-Vorschau, Einstellung `hideBossPreview`, R-121)? **Teilweise beantwortet (§12.7, `bossPreviewMon`).** Die Darstellung im DOM ist noch offen (P4).
 
+### 10.x Spielversion 3.11 (Bundle `bundle.a616cfe5e0.js`, gelesen am 2026-12-23)
+- **Pokédex:** `window.__POKEDEX__` (891 Einträge, Schlüssel = Dex-Nummer) mit `name`, `types`, `baseStats` (hp, atk, def, speed, special, spdef), `growthRate`, Sprite-Pfaden. Geladen aus `data/pokedex.json` und mit `_normalizePokedexNames` aufbereitet. Lesen: `getStaticPokedexEntry(id)`, Name `getSpeciesName(id)`, Name in der Spielsprache `tSpecies(name)`. Den Cache `pkrl_poke_<id>` und `pkrl_species_list` füllt das Spiel nur noch, wenn es Daten nachlädt. Für Namen taugt er nicht mehr (D-081).
+- **Spielmenüs:** `mountGameModal(id, gameModalShell(…))` hängt `div.game-modal#<id>` an `body`. Schließen: `.game-modal-header .btn-icon-close` oder ein Klick auf den Hintergrund. Beides entfernt nur das Element (`bindGameModalClose`). Das Mega-Armband (`#mega-stones-modal`) öffnet `#btn-mega-nav` rechts, der Eintrag „Mega Bracelet“ im Spielmenü (`#app-menu-modal`) oder das Spiel selbst, einmalig bei den ORAS-Megas und nach der Wahl eines Mega-Starters. Die Knöpfe „+5 MVP“ sind `.mega-token-buy`: Sie geben einen Mega-Token aus, beim ersten Klick fragt das Spiel nach („sure“). Der Bot klickt sie nie (D-082, Guard).
+- **Hinweis Ultra-Warp-Fahrt:** `#uwr-overlay` mit `.uwr-back`, siehe D-080.
+
 ## 11. Externe Quellen (R-064), abgerufen am 2026-11-25
 Sie sind **nur Hinweise**. Maßgeblich ist das Spiel (§12). Alle Seiten sind ein Fan-Projekt ohne gefundenen Lizenztext. Übernommene Daten brauchen deshalb eine Quellenangabe, und vor einer Übernahme (P4, R-221) sind `/sources/`, `/disclaimer/` und `/methodology/` zu prüfen.
 

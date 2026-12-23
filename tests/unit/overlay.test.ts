@@ -223,6 +223,57 @@ describe('overlay: mega goal progress (R-262, D-063)', () => {
   });
 });
 
+describe('overlay keeps still while nothing changes (D-081, user finding with 0.2.0)', () => {
+  it('the idle refresh with an unchanged view does not rebuild the panel (an open select list stays open)', () => {
+    const { bot, root, emit } = mounted();
+    emit();
+    const hud = root.querySelector('.hud');
+    const sel = root.getElementById('pk-chalkind');
+    emit(); // the bot's idle refresh every 1.5 s: same view
+    emit();
+    expect(root.querySelector('.hud')).toBe(hud);
+    expect(root.getElementById('pk-chalkind')).toBe(sel);
+    bot.view.lastDecision = 'something new';
+    emit();
+    expect(root.querySelector('.hud')).not.toBe(hud);
+  });
+
+  it('a step of the overlay alone (the speed tip asks first) is drawn at once, though the view is the same', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.speedSuggestions = ['autoSkipBattles'];
+    emit();
+    (root.getElementById('pk-speed-ask') as HTMLElement).click();
+    expect(root.getElementById('pk-speed-yes')).not.toBeNull();
+    (root.getElementById('pk-speed-no') as HTMLElement).click();
+    expect(root.getElementById('pk-speed-yes')).toBeNull();
+    expect(root.getElementById('pk-speed-ask')).not.toBeNull();
+  });
+
+  it('an open select keeps its element while the bar is redrawn; a new form keeps "Erweitert" open', () => {
+    const { bot, root, emit } = mounted();
+    emit();
+    (root.querySelector('[data-tab="settings"]') as HTMLElement).click();
+    const sel = root.getElementById('pk-chalkind') as HTMLSelectElement;
+    sel.focus();
+    const hud = root.querySelector('.hud');
+    bot.view.lastDecision = 'map simulation';
+    bot.view.status = 'running';
+    emit();
+    expect(root.querySelector('.hud')).not.toBe(hud); // the bar shows the news
+    expect(root.getElementById('pk-chalkind')).toBe(sel); // the select is the same element, never moved
+    expect(root.activeElement).toBe(sel);
+    // the other tabs are redrawn and the settings pane is still the one shown
+    expect((root.getElementById('pk-pane-settings') as HTMLElement).hidden).toBe(false);
+    expect((root.getElementById('pk-pane-run') as HTMLElement).hidden).toBe(true);
+    // a setting changed inside "Erweitert": the new form keeps the section open
+    (root.querySelector('details.adv') as HTMLDetailsElement).open = true;
+    bot.view.settings = { ...bot.view.settings, actionDelayMs: 900 };
+    emit();
+    expect(root.getElementById('pk-chalkind')).not.toBe(sel);
+    expect((root.querySelector('details.adv') as HTMLDetailsElement).open).toBe(true);
+  });
+});
+
 describe('overlay redesign: bar and tabs (D-079)', () => {
   const run = {
     title: 'Arena-Challenge · Stufe 1',
@@ -252,7 +303,9 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     for (const [screen, text] of [
       ['battle', 'Kampf'],
       ['gift', 'Wählt Geschenk'],
-      ['map + evolution', 'Entwicklung'],
+      // the bot names the overlay by its element id (live: the kind never reached the bar)
+      ['map + evo-overlay', 'Entwicklung'],
+      ['title + mega-stones-modal', 'Spielmenü offen, wartet'],
     ]) {
       bot.view.screen = screen!;
       emit();

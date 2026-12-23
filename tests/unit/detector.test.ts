@@ -29,6 +29,9 @@ const cases: [string, string, string | null][] = [
   // v3.11: the Ultra Warp Ride refund notice only closes; its catch dialog stays the player's (D-080)
   ['title-uwr-refund', 'title', 'notice'],
   ['title-uwr-caught', 'title', 'unknown-modal'],
+  // D-082: the game's own menus (Mega Bracelet, app menu): the player opened them or the game did – never unknown
+  ['title-mega-menu', 'title', 'game-menu'],
+  ['title-app-menu', 'title', 'game-menu'],
   ['tower-select', 'tower-select', null],
 ];
 

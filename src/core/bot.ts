@@ -22,7 +22,16 @@ import { StateReader } from './state/reader';
 import { decide, newMemory, type EngineMemory } from './strategy/engine';
 import { enumeratePaths, evaluatePath, routeContext } from './strategy/sim-route';
 import { FLAGS } from './flags';
-import { isPokeMart, megaStatusFor, megaStoneFor, readPcCards, type MegaProgress } from './strategy/challenge';
+import {
+  isPokeMart,
+  megaStatusFor,
+  megaStoneFor,
+  mergeRosterInfo,
+  readPcCards,
+  readPcRoster,
+  type MegaProgress,
+  type PcRosterEntry,
+} from './strategy/challenge';
 import {
   megaTokenTip,
   normalizeMegaLearn,
@@ -36,6 +45,7 @@ import { ladderLevel, noteLadderStart, normalizeLadder, readGymPicks, type Ladde
 import type { Decision, GameState } from './types';
 import type { Platform } from '../platform/types';
 import { type NotedError, noteError, noteRejection, onEveryNote, onNotedError, recentErrors } from './log/note';
+import { isPlayerInput, PLAYER_INPUT_EVENTS } from './player-input';
 import { errorPause, type PauseKind } from './pause-reason';
 import { Watchdog } from './watchdog';
 import { BOT_VERSION } from './version';
@@ -83,6 +93,8 @@ export interface BotView {
   ladder: { level: number; attempt: number; resting: boolean } | null;
   /** R-273: the plan of "Automatisch (alle)" for today and a claimable weekly gift (Pokédollar), null otherwise */
   plan: { line: string; gift: number | null } | null;
+  /** D-081: the PC roster for the starter list (save index plus the game's own names and BST), null until read */
+  roster: PcRosterEntry[] | null;
 }
 
 const STATS_KEY = 'pkbot.stats';
@@ -138,6 +150,7 @@ export class BotController {
     mega: null,
     megaTokens: null,
     megaTokenTip: null,
+    roster: null,
     ladder: null,
     plan: null,
   };
@@ -149,6 +162,11 @@ export class BotController {
   ) {
     this.reader = new StateReader(bridge, doc);
     this.actor = new Actor();
+    // D-082: the time of the player's own last input (trusted, outside the overlay) – a game menu they use stays open
+    const onInput = (ev: Event) => {
+      if (isPlayerInput(ev, doc.getElementById('pkbot-root'))) this.lastPlayerInput = Date.now();
+    };
+    for (const t of PLAYER_INPUT_EVENTS) doc.addEventListener(t, onInput, { capture: true, passive: true });
     // R-199: handled errors are visible in the overlay log and the log export – also those noted before start-up
     // muted level: a handled error is information, not an alarm (UI review P2); real problems stay warn/error
     // the log shows each distinct error once, with its own time stamp; the run log counts every occurrence (R-253)
@@ -234,6 +252,41 @@ export class BotController {
   }
 
   /** Reads state without acting (used for the status display). */
+  private rosterLoaded = false;
+  /** D-082: Date.now() of the player's last own input on the page, 0 = none yet */
+  private lastPlayerInput = 0;
+
+  /**
+   * D-081: the PC roster for the overlay's starter list, once per page: the evolution-line roots from the save (read
+   * only) and, since game 3.11, names in the game's language and BST from the game's own dex through the bridge.
+   */
+  async loadRoster(): Promise<void> {
+    if (this.rosterLoaded || !this.bridge) return;
+    let roster: PcRosterEntry[] = [];
+    try {
+      const ls = this.doc.defaultView?.localStorage;
+      if (ls) roster = readPcRoster((k) => ls.getItem(k));
+    } catch (e) {
+      noteError('bot:roster', e);
+      return;
+    }
+    if (!roster.length) return; // no save index yet (new player, sync pending): try again at the next refresh
+    this.rosterLoaded = true;
+    try {
+      const ids = roster.map((r) => r.id).sort((a, b) => a - b);
+      const info = await this.bridge.request<Record<number, { label?: string; bst?: number }>>(
+        'speciesStats',
+        { ids },
+        5000,
+      );
+      this.view.roster = mergeRosterInfo(roster, info ?? {});
+    } catch (e) {
+      this.log.warn('PC names unavailable', String(e));
+      this.view.roster = roster;
+    }
+    this.emit();
+  }
+
   async refresh(): Promise<GameState> {
     const st = await this.reader.read();
     this.lastState = st;
@@ -248,6 +301,7 @@ export class BotController {
     const gs = st.settings;
     this.view.speedSuggestions = gs ? SPEED_SETTINGS.filter((k) => gs[k] === false) : [];
     this.trackRun(st, null);
+    if (st.bridge && !this.rosterLoaded) noteRejection('bot:roster', this.loadRoster());
     this.emit();
     return st;
   }
@@ -790,7 +844,10 @@ export class BotController {
     // R-095 watchdog (D-037): the signature includes battle progress, so only a real standstill trips it
     if (this.view.status === 'running') {
       const sec = this.view.settings.watchdogSec;
-      const wd = this.watchdog.observe(st.screen.signature, sec * 1000);
+      // D-082: while a game menu is open, the player's own input counts as a change (the bot waits for them)
+      const sig = (g: GameState) =>
+        g.screen.overlay === 'game-menu' ? `${g.screen.signature}|${this.lastPlayerInput}` : g.screen.signature;
+      const wd = this.watchdog.observe(sig(st), sec * 1000);
       if (wd === 'resumed') {
         this.log.info(`watchdog: resumed after ${Math.round(this.watchdog.gapMs / 1000)} s – timer restarted`);
       } else if (wd === 'reread') {
@@ -798,7 +855,7 @@ export class BotController {
         this.rec(() => this.runs.count('watchdogRereads'));
         st = await this.refresh();
         if (!live()) return paused;
-        this.watchdog.observe(st.screen.signature, sec * 1000); // a changed state clears the alarm at once
+        this.watchdog.observe(sig(st), sec * 1000); // a changed state clears the alarm at once
       } else if (wd === 'stall') {
         const idle = Math.round(this.watchdog.idleMs() / 1000);
         const why = errorPause('stalled', `no change for ${idle} s on ${st.screen.kind}`);
@@ -826,6 +883,7 @@ export class BotController {
       this.planTries = tries;
       await this.persist(PLAN_KEY, tries);
     }
+    st.userIdleMs = this.lastPlayerInput ? Date.now() - this.lastPlayerInput : null;
     const d = decide(st, this.doc, this.view.settings, this.mem);
     this.trackRun(st, d);
     // D-078: the gift chosen on the options screen leads the bird and type picks that follow

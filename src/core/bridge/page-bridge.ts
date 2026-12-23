@@ -259,6 +259,8 @@ declare function openItemEquipModal(item: any, opts: any): void;
  * It does not change any game data by itself; the choice is then clicked in the dialog like a human would.
  */
 declare const __POKEDEX__: Record<string, any>;
+/** the game's species name in the chosen language (D-081) – read only */
+declare function tSpecies(name: string): string;
 
 /** Base stat totals and types from the game's own Pokédex table (for the PC starter choice). */
 declare function resolveEvoForLevel(id: number, level: number): number;
@@ -312,7 +314,16 @@ function speciesStats(ids: number[]): Record<number, unknown> {
     }
     const types = (e.types ?? []).map(String);
     const moveType = tier2MoveType(types, e.baseStats, id);
-    out[id] = { bst: sumStats(stats), types, stats, ...(moveType ? { moveType } : {}), ...(final ? { final } : {}) };
+    // D-081: the name the game shows in its language (the overlay's starter list); the strategy keeps the ids
+    const label = g(() => (typeof tSpecies === 'function' ? String(tSpecies(String(e.name ?? ''))) : null)) || e.name;
+    out[id] = {
+      bst: sumStats(stats),
+      types,
+      stats,
+      ...(label ? { label: String(label) } : {}),
+      ...(moveType ? { moveType } : {}),
+      ...(final ? { final } : {}),
+    };
   }
   return out;
 }

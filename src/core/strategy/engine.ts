@@ -91,6 +91,9 @@ function vsTypes(run: RunState | null): string[] {
   return nextBossTypes(run.gen, run.badges, run.eliteIndex);
 }
 
+/** D-082: a game menu stays open this long after the player's last input on the page */
+export const MENU_GRACE_MS = 30_000;
+
 export function decide(state: GameState, doc: Document, s: BotSettings, mem: EngineMemory): Decision {
   const { screen, run } = state;
 
@@ -120,6 +123,18 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
           selector: '#uwr-overlay .uwr-back',
           why: 'close the game notice (Ultra Warp Ride refund, the tickets are already credited)',
         };
+      case 'game-menu': {
+        // D-082: the player reads it – wait; untouched for a while or opened by the game – close it (shows only)
+        const id = screen.overlayId ?? '';
+        const idle = state.userIdleMs ?? Infinity;
+        if (idle < MENU_GRACE_MS)
+          return { kind: 'wait', ms: 1000, why: `game menu ${id} open – the player uses it, the bot waits` };
+        return {
+          kind: 'click',
+          selector: `#${id} .game-modal-header .btn-icon-close`,
+          why: `close the game menu ${id} (it only shows, nothing is chosen)`,
+        };
+      }
       default:
         return {
           kind: 'pause',

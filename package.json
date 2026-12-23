@@ -1,6 +1,6 @@
 {
   "name": "pokelike-bot",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "Autoplayer for pokelike.xyz – Chrome extension (MV3) and userscript from one codebase",
   "type": "module",

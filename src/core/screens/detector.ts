@@ -47,6 +47,27 @@ const HARMLESS = new Set([
   'pkbot-root',
 ]);
 
+/**
+ * D-082: the game's own menus (`mountGameModal`) that only show things and choose nothing. Mostly the player opens
+ * them (Mega Bracelet button, app menu), sometimes the game does (new ORAS megas, a mega starter). Their close button
+ * only removes the menu. Account, shop, vitamin, voucher and ranked dialogs are not in the list: the bot stays out.
+ */
+export const GAME_MENUS = new Set([
+  'mega-stones-modal',
+  'app-menu-modal',
+  'pokedex-modal',
+  'dex-detail-modal',
+  'achievements-modal',
+  'achx-goal-modal',
+  'hof-modal',
+  'item-guide-modal',
+  'league-modal',
+  'patch-notes-modal',
+  'chal-records-modal',
+  'passive-info-modal',
+  'credits-modal',
+]);
+
 /** Known blocking overlays → kind. */
 const KNOWN_OVERLAYS: { match: (el: Element) => boolean; kind: Exclude<OverlayKind, null> }[] = [
   { match: (el) => el.id === 'tutorial-overlay', kind: 'tutorial' },
@@ -65,6 +86,10 @@ const KNOWN_OVERLAYS: { match: (el: Element) => boolean; kind: Exclude<OverlayKi
   {
     match: (el) => el.id === 'uwr-overlay' && !!el.querySelector('.uwr-back') && !el.querySelector('.uwr-catch-stage'),
     kind: 'notice',
+  },
+  {
+    match: (el) => GAME_MENUS.has(el.id) && !!el.querySelector('.game-modal-header .btn-icon-close'),
+    kind: 'game-menu',
   },
 ];
 

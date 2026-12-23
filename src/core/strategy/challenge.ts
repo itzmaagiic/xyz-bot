@@ -377,6 +377,27 @@ export function readPcRoster(get: (key: string) => string | null): PcRosterEntry
 }
 
 /**
+ * D-081: since game 3.11 the pkrl_* cache is mostly empty; names (in the game's language) and BST come from the game's
+ * own dex through the bridge (speciesStats). Fills what the save cache lacks and sorts again, strongest first.
+ */
+export function mergeRosterInfo(
+  roster: PcRosterEntry[],
+  info: Record<number, { label?: string; name?: string; bst?: number } | undefined>,
+): PcRosterEntry[] {
+  return roster
+    .map((r) => {
+      const i = info[r.id];
+      const label = i?.label || i?.name;
+      return {
+        ...r,
+        name: label ? label.charAt(0).toUpperCase() + label.slice(1) : r.name,
+        bst: Number(i?.bst) || r.bst,
+      };
+    })
+    .sort((a, b) => b.bst - a.bst || a.name.localeCompare(b.name));
+}
+
+/**
  * The Poké Mart node (`pokemart`, v3.8 `doPokeMartNode`) reuses the relic screen: bag items appear as
  * `#passive-choices .item-card.passive-card` and clicking one SELLS it for a rare candy; `#btn-skip-passive` is
  * "Leave". The screen alone cannot tell the two apart, the node the game is resolving can (`state.currentNode`,

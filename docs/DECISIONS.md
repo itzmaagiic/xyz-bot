@@ -894,3 +894,45 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Aus dem Spielcode (`uwrShowRefund`): Das Spiel schreibt die Tickets gut (`uwrRefundTickets`), **bevor** es den Hinweis zeigt. „Danke!“ (`.uwr-back`) entfernt nur den Hinweis. Klicken gibt also nichts aus und holt nichts ab.
 - Entscheidung: Neue Overlay-Art `notice`. Erkannt wird nur `#uwr-overlay` mit `.uwr-back` und **ohne** `.uwr-catch-stage`. Der Bot klickt `#uwr-overlay .uwr-back`. Der Fang-Dialog der Fahrt selbst hat denselben Knopf, öffnet damit aber die Fahrt wieder. Er bleibt unbekannt, der Bot hält dort. Die Ultra-Warp-Fahrt (Tickets, Ultrabestien) spielt der Bot nicht, sie ist Sache des Spielers.
 - Prüfung: Fixtures `title-uwr-refund` und `title-uwr-caught` (aus dem Markup des Spiels gebaut, Startbildschirm-Snapshot plus Dialog), Detector- und Engine-Tests, Live-Kurztest `v311b`.
+
+**D-081 – Nutzertest 0.2.0: Auswahllisten bleiben offen, die Starterliste nennt wieder Namen** (2026-12-23, Rückmeldung des Nutzers zur Chrome-Version)
+- Befund 1, „das Popout-Menü schließt sich immer direkt“:
+  - Das Overlay baute bei jedem Neuzeichnen das ganze Panel neu. Ohne Lauf liest der Bot alle 1,5 s den Zustand neu, beim Lauf öfter. Dabei wurde auch das Einstellungsformular kurz aus dem Panel genommen und wieder eingesetzt.
+  - Ein `<select>`, dessen Element verschoben wird, schließt seine offene Liste. Deshalb gingen die Auswahllisten nach höchstens 1,5 s von selbst zu.
+  - Zusätzlich klappte „Erweitert“ nach jeder geänderten Einstellung wieder zu, weil das Formular neu gebaut wurde.
+- Befund 2, „bei Starter steht überall BST“:
+  - Seit 3.11 hat das Spiel Namen und Werte in seinem eigenen Pokédex (`window.__POKEDEX__`, geladen aus `data/pokedex.json`). Den Cache `pkrl_poke_<id>` und `pkrl_species_list`, aus dem das Formular las, füllt es nicht mehr.
+  - Die Liste zeigte deshalb Einträge wie „(BST ?)“ ohne Namen.
+- Entscheidung:
+  - Ein unveränderter Zustand zeichnet nichts neu.
+  - Der Einstellungsbereich bleibt beim Neuzeichnen an seinem Platz. Nur Leiste, Reiter und die anderen Bereiche werden neu gebaut. Das Formular wird nur neu gebaut, wenn sich Einstellungen oder Starterliste ändern. Ein offenes „Erweitert“ bleibt dabei offen.
+  - Ändert sich nur etwas im Overlay selbst (Reiter, Rückfrage bei „Einschalten …“), zeichnet es den letzten Zustand sofort neu. Das fand der E2E-Test `confirmation flow`: Ohne das blieb die Rückfrage unsichtbar, weil sich am Zustand des Bots nichts geändert hatte.
+  - Solange eine Auswahlliste des Overlays den Fokus hat, verschiebt sich das Panel nicht. Die Leiste zeigt trotzdem weiter den aktuellen Stand. Ein Anhalten des Neuzeichnens wurde verworfen, denn nach einer Wahl behält die Liste den Fokus, und die Leiste wäre eingefroren.
+  - Die Starterliste liest der Bot einmal pro Seite: die Linien aus `poke_hof_index` (nur lesend, wie bisher), Namen in der Sprache des Spiels (`tSpecies`) und BST aus dem Pokédex des Spiels über die Bridge (`speciesStats`, neues Feld `label`). Fehlt ein Name, steht „#Nummer“ da, fehlt der BST, steht keiner da. Ohne Bridge bleibt der alte Weg über den Cache.
+  - Nichts davon schreibt in den Speicher des Spiels (R-145).
+- Prüfung:
+  - `tests/unit/roster.test.ts`: Namen und BST aus dem Spiel, Formular ohne „(BST ?)“, der Bot fragt einmal und legt die Liste in die Ansicht.
+  - `tests/unit/overlay.test.ts`, „overlay keeps still while nothing changes“: Kein Neubau bei gleichem Zustand. Die fokussierte Auswahl bleibt dasselbe Element, während die Leiste neu gezeichnet wird. „Erweitert“ bleibt offen.
+  - Live mit der Chrome-Erweiterung gegen 3.11: Die Starterliste nennt Namen und BST, und die Auswahl bleibt über mehrere Sekunden dasselbe Element.
+  - Nebenbei: Der E2E-Test `overlay mounts` erwartete keine Versionswarnung. Seine Testseite stammt aber aus 3.9, und seit 0.2.0 kennt der Bot 3.11. Er prüft jetzt, dass die Warnung beide Versionen nennt.
+  - Gesamt: `vitest` 739/739, Playwright 67 bestanden, 4 gewollt übersprungen.
+
+**D-082 – Spielmenüs (Mega-Armband, Spielmenü, Pokédex …): der Bot wartet, solange der Spieler sie benutzt, sonst schließt er sie** (2026-12-23, Rückmeldung des Nutzers „Unbekannter Bildschirm beim Mega-Bracelett Menü“)
+- Befund:
+  - Das Mega-Armband (`#btn-mega-nav` rechts oder „Mega Bracelet“ im Spielmenü) öffnet `#mega-stones-modal`, ein Menü aus `mountGameModal`. Der Bot kannte es nicht und hielt mit „Unbekannter Bildschirm“.
+  - Das Spiel öffnet dasselbe Menü auch selbst: einmalig, wenn die ORAS-Megas frei werden (`maybePromptOrasMegas`), und nach der Wahl eines Mega-Starters (`chooseMegaStarter`).
+  - Das Spielmenü (`#app-menu-modal`, ☰) ist derselbe Fall.
+  - Der Schließen-Knopf (`.game-modal-header .btn-icon-close`) entfernt nur das Menü (`bindGameModalClose`). Er wählt nichts und gibt nichts aus.
+- Entscheidung:
+  - Neue Overlay-Art `game-menu` für eine feste Liste reiner Ansichts-Menüs des Spiels (`GAME_MENUS` im Detector): Mega-Armband, Spielmenü, Pokédex samt Detail, Erfolge samt Ziel, Ruhmeshalle, Item-Handbuch, Liga, Patch Notes, Challenge-Rekorde, Relikt-Info und Mitwirkende.
+  - Konto, Laden, Vitamine, Gutscheine und Ranked stehen bewusst nicht in der Liste. Dort hält der Bot wie bisher.
+  - **Der Spieler benutzt das Menü:** Hat der Spieler in den letzten 30 s selbst auf der Seite getippt, geklickt, gescrollt oder eine Taste gedrückt, wartet der Bot. Die Leiste zeigt „Spielmenü offen, wartet“. Gezählt werden nur echte Eingaben (`isTrusted`) außerhalb des Overlays. Die Klicks des Bots sind keine echten Ereignisse und zählen nie.
+  - **Sonst** schließt der Bot das Menü mit dem Schließen-Knopf und spielt weiter. Das gilt 30 s nach der letzten Eingabe oder sofort, wenn das Spiel das Menü ohne Eingabe selbst geöffnet hat.
+  - Während der Spieler das Menü benutzt, zählt seine Eingabe für den Watchdog als Änderung. Der Bot meldet dann kein „Spiel reagiert nicht“.
+  - Mega-Token (`.mega-token-buy`) bleiben gesperrt (Guard, R-237). Der Schließen-Selektor trifft nur den Knopf im Kopf des Menüs.
+  - Nebenbei behoben: Die Tätigkeit in der Leiste las die Art des Overlays, der Bot meldet aber die Element-ID (`map + evo-overlay`). „Entwicklung“ und „Setzt Item ein“ erschienen deshalb nie. Jetzt passen die IDs.
+- Prüfung:
+  - Fixtures `title-mega-menu` und `title-app-menu`: Markup des Spiels über dem Startbildschirm, die Profilzeile durch „Gast“ ersetzt.
+  - `tests/unit/detector.test.ts`, `tests/unit/engine.test.ts`: warten, schließen, der Selektor trifft genau den Schließen-Knopf und keinen Token-Knopf.
+  - `tests/unit/player-input.test.ts`: Nur echte Eingaben außerhalb des Overlays zählen.
+  - Live mit der Chrome-Erweiterung gegen 3.11: Der Spieler öffnet das Mega-Armband, dann startet der Bot. Er wartet mit „Spielmenü offen, wartet“, schließt das Menü nach 31 s und spielt weiter. Die Zahl der Mega-Token blieb 1.

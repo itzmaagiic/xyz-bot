@@ -1,13 +1,15 @@
 /** Settings form shared by the in-game overlay and the Chrome options page. */
 import { MEGA_STONES } from '../core/data/mega';
 import type { BotSettings } from '../core/settings';
-import { readPcRoster } from '../core/strategy/challenge';
+import { readPcRoster, type PcRosterEntry } from '../core/strategy/challenge';
 import { noteError } from '../core/log/note';
 
 export function buildSettingsForm(
   doc: Document,
   s: BotSettings,
   onChange: (patch: Partial<BotSettings>) => void,
+  /** D-081: the PC roster the bot read through the bridge (game 3.11); without it the save cache is read */
+  pcRoster: PcRosterEntry[] | null = null,
 ): HTMLElement {
   // D-040: only what a challenge needs in front; everything else under "Erweitert" (collapsed). Story-only fields
   // (mode, variant, region, character) are gone from the form – the mode is fixed to challenge.
@@ -103,20 +105,24 @@ export function buildSettingsForm(
   level.disabled = s.chalKind !== 'arena' && s.chalKind !== 'auto'; // only the arena challenge has badge levels
   // Starter from the PC: the list is read (never written) from the game's save when the form lives on the game page;
   // the Chrome options page has no access to it and falls back to a dex number.
-  let roster: ReturnType<typeof readPcRoster> = [];
-  try {
-    const ls = doc.defaultView?.localStorage;
-    if (ls) roster = readPcRoster((k) => ls.getItem(k));
-  } catch (e) {
-    noteError('settings-form:roster', e); // storage blocked → dex-number input instead of the PC list
-    roster = [];
-  }
+  let roster: PcRosterEntry[] = pcRoster ?? [];
+  if (!pcRoster)
+    try {
+      const ls = doc.defaultView?.localStorage;
+      if (ls) roster = readPcRoster((k) => ls.getItem(k));
+    } catch (e) {
+      noteError('settings-form:roster', e); // storage blocked → dex-number input instead of the PC list
+      roster = [];
+    }
   if (roster.length) {
     const opts: [string, string][] = [['auto', 'Bester Carry (automatisch)']];
     if (s.chalStarter != null && !roster.some((r) => r.id === s.chalStarter))
       opts.push([String(s.chalStarter), `#${s.chalStarter}`]);
     for (const r of roster)
-      opts.push([String(r.id), `${r.name}${r.shiny ? ' ★' : ''}${r.aurora ? ' ✦' : ''} (BST ${r.bst || '?'})`]);
+      opts.push([
+        String(r.id),
+        `${r.name}${r.shiny ? ' ★' : ''}${r.aurora ? ' ✦' : ''}${r.bst ? ` (BST ${r.bst})` : ''}`,
+      ]);
     sel('pk-chalstarter', 'Starter', s.chalStarter == null ? 'auto' : String(s.chalStarter), opts, (v) => ({
       chalStarter: v === 'auto' ? null : Number(v),
     }));

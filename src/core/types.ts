@@ -168,6 +168,8 @@ export type OverlayKind =
   | 'misclick-confirm'
   /** D-080: a notice of the game that only closes (v3.11: the Ultra Warp Ride refund, tickets already credited) */
   | 'notice'
+  /** D-082: one of the game's own menus (Mega Bracelet, app menu, Pokédex …): only shows, chooses nothing */
+  | 'game-menu'
   | 'unknown-modal'
   | null;
 
@@ -184,6 +186,8 @@ export interface ScreenInfo {
 
 export interface GameState {
   screen: ScreenInfo;
+  /** D-082: ms since the player's own last input on the page (null: none since the page loaded) */
+  userIdleMs?: number | null;
   run: RunState | null;
   version: string | null;
   settings: Record<string, unknown> | null;

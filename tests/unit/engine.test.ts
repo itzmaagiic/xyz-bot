@@ -105,6 +105,24 @@ describe('DecisionEngine on real snapshots', () => {
     expect(decide(gs(caught), caught, s, newMemory())).toMatchObject({ kind: 'pause', cause: 'unsupported' });
   });
 
+  it('D-082: a game menu waits while the player uses it, else the bot closes it – never a mega token button', () => {
+    const doc = loadFixture('title-mega-menu');
+    const st = gs(doc);
+    expect(decide({ ...st, userIdleMs: 4000 }, doc, s, newMemory())).toMatchObject({ kind: 'wait' });
+    const d = decide({ ...st, userIdleMs: 31_000 }, doc, s, newMemory());
+    expect(d).toMatchObject({ kind: 'click', selector: '#mega-stones-modal .game-modal-header .btn-icon-close' });
+    const hit = doc.querySelectorAll((d as { selector: string }).selector);
+    expect(hit).toHaveLength(1);
+    expect(hit[0]!.closest('.mega-token-buy, .mega-card')).toBeNull();
+    // no player input since the page loaded: the game opened it (new ORAS megas, a mega starter) – closed at once
+    expect(decide(st, doc, s, newMemory())).toMatchObject({ kind: 'click' });
+    const menu = loadFixture('title-app-menu');
+    expect(decide(gs(menu), menu, s, newMemory())).toMatchObject({
+      kind: 'click',
+      selector: '#app-menu-modal .game-modal-header .btn-icon-close',
+    });
+  });
+
   it('tutorial overlay is dismissed', () => {
     const doc = loadFixture('map-tutorial');
     expect(decide(gs(doc), doc, s, newMemory())).toMatchObject({ kind: 'click', selector: '#tutorial-overlay' });
