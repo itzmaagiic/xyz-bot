@@ -140,7 +140,17 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
   - **Prüfungen:**
     - vitest 789/789, eslint, prettier, check:docs und Build grün.
     - Playwright 165 bestanden, 10 gewollt übersprungen. Davon cover 97/97.
-  - **Offen:** Team-KP in der Leiste (P1-6), Toast bei verstecktem Overlay (P1-9), P2-Funde, Screenshots unter `docs/screenshots/` (R-183), dann Runde 3.
+  - **Danach auch erledigt:**
+    - Team-KP als schmale Linie im unteren Rand der Leiste. Die Höhe bleibt gleich, Start/Pause springt nicht.
+    - „Wartet 25s“ in der Pille, wenn ein Spielmenü offen ist.
+    - Toasts unter der Notch, 14 px.
+    - Rundungen 12/8 px wie im Design-System, nur Start/Pause gold gefüllt, Screenreader hört Status und Tätigkeit.
+    - „87 %“ bricht nicht mehr um. Texte: „Andere Spielversion: 3.9 (bisher 3.11)“, „Passt, normal spielen“, „Wartezeit zwischen zwei Klicks“.
+  - **Finale Screenshots (R-183 🟡):** `npm run shots` mit 25 Bildern unter `docs/screenshots/overlay/`. Geprüft: keine Personendaten, nur Fixtures.
+  - **Prüfungen:**
+    - vitest 792/792 grün.
+    - Playwright grün: cover 97/97, userscript 61/61, Erweiterung 7/7, shots 25/25.
+  - **Offen:** ui-reviewer Runde 3 zur Abnahme (R-182, R-002, R-183).
 - 2026-12-24 · Auftrag „Werde fertig“, erste Schritte:
   - **Eigene Wahl des Spielers pausiert den Bot (D-083, R-213 ✅):** Ein echter Klick auf Knopf, Kartenknoten oder Wahlkarte hält den laufenden Bot an. Menüs ansehen, die Symbole rechts, Hinweise und ein Tippen auf freie Fläche zählen nicht. Belegt durch Unit-Tests auf echten Fixtures und einen E2E-Test mit echtem Klick.
   - **Benachrichtigung deutsch (D-083, R-101):** „Pokelike-Bot hat angehalten“ mit demselben Satz wie die Leiste, etwa „Unbekannter Bildschirm. Klick einmal selbst weiter, dann ▶.“

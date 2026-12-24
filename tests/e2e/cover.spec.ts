@@ -3,16 +3,9 @@
 // The game's public stylesheets come from `npm run fetch:game-css` (gitignored, D-089); without them this test is
 // skipped and says so. Screenshots of every scene land in test-results/cover/ (npm run e2e:cover).
 import { expect, test, type Page } from '@playwright/test';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { fixtureHtml } from './game-stub';
-
-const ROOT = join(import.meta.dirname, '..', '..');
-const CSS = join(ROOT, 'tests', 'fixtures', 'game-css');
-const PIXEL = Buffer.from(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-  'base64',
-);
+import { CSS, ROOT, open } from './scene';
 
 /** the screens a player meets in a challenge run, the game menus, and the ones the review found covered */
 const SCENES = [
@@ -39,27 +32,6 @@ const SCENES = [
   'tower-select',
   'region-select',
 ];
-
-async function open(page: Page, fx: string) {
-  await page.route(/^https:\/\/(?!(www\.)?pokelike\.xyz)/, (r) => r.abort());
-  await page.route(/^https:\/\/(www\.)?pokelike\.xyz\//, (route) => {
-    const u = new URL(route.request().url());
-    if (u.pathname === '/' || u.pathname === '/index.html')
-      return route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: fixtureHtml(fx) });
-    const css = u.pathname.match(/^\/style\/([a-z-]+)\.css$/);
-    if (css && existsSync(join(CSS, `${css[1]}.css`)))
-      return route.fulfill({ status: 200, contentType: 'text/css', body: readFileSync(join(CSS, `${css[1]}.css`)) });
-    if (/\.(png|jpe?g|gif|webp|svg)$/i.test(u.pathname))
-      return route.fulfill({ status: 200, contentType: 'image/png', body: PIXEL });
-    return route.fulfill({ status: 404, body: '' });
-  });
-  await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
-  const code = readFileSync(join(ROOT, 'dist', 'pokelike-bot.page.user.js'), 'utf8');
-  await page.addScriptTag({ content: code });
-  await expect(page.locator('#pk-toggle')).toBeVisible({ timeout: 10_000 });
-  // the first render folds the sheet on a phone and places the bar; give the placement its frame
-  await page.waitForTimeout(800);
-}
 
 /** the game controls whose centre lies under the bot's layer – only what the player can tap counts */
 function coveredCentres(page: Page) {

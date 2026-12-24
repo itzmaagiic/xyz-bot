@@ -28,7 +28,7 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
     await expect(page.locator('#pk-screen')).toHaveText('title');
     // the snapshot is from an older game (3.9), the bot knows 3.11: the version is read and the warning names it
-    await expect(page.locator('#pk-version')).toContainText('3.11 → 3.9');
+    await expect(page.locator('#pk-version')).toContainText('3.9 (bisher 3.11)');
   });
 
   test('step performs exactly one verified click', async () => {

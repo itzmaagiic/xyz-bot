@@ -52,6 +52,7 @@ Eine Phase mit UI-Anteil gilt erst als abgeschlossen, wenn es keinen P0- und kei
 2. **Rahmen beachten:** Das Overlay liegt über dem Spiel. Es darf Spielbedienelemente nicht verdecken (Abschnitt 3a, Kriterium 6) und muss auf dem iPhone (Userscript, WebKit) bedienbar bleiben. Es läuft im Shadow DOM.
 3. **Entwerfen** mit `frontend-design`: 2–3 deutlich unterschiedliche HTML-Mockups (R-179), klare Hierarchie (Status vor Einstellungen), heller und dunkler Modus, ausreichende Kontraste, Zustände farb- **und** textcodiert.
 4. **Prüfen:** Screenshots aller Zustände auf allen Viewports aus Abschnitt 1. Dazu der `ui-reviewer`, mindestens zwei Runden (R-182). `npm run e2e` muss grün sein.
+   - **Finale Screenshots:** `npm run shots` schreibt jeden Zustand des Overlays über dem echten Spiel-CSS nach `docs/screenshots/overlay/<zustand>--<viewport>.png` (R-183).
 5. **Festhalten:** Wahl und Begründung kommen in DECISIONS.md, der Befund in PROGRESS.md, die finalen Screenshots nach `docs/screenshots/`.
 
 ## 6. Design-System (wird in Phase 5 ausgefüllt, R-177)
@@ -61,8 +62,9 @@ Eine Phase mit UI-Anteil gilt erst als abgeschlossen, wenn es keinen P0- und kei
   - Akzent: `--gold #f4c542` mit Text `#231a00`.
   - Status: `--run #4ade80`, `--pause #ffa94d`, `--bad #ff8a8a`.
   - Durchgehend `color-scheme: dark`.
-- **Schrift:** System-UI in 12 / 14 / 18 px, auf dem iPhone ist der Fließtext 16 px.
+- **Schrift:** System-UI in 12 / 14 / 16 px (16 fett für den Status), auf dem iPhone ist der Fließtext 16 px, das Log 14 px. Zahlen in der Leiste in der Pixel-Schrift des Spiels.
 - **Form:** Panel mit 12 px Radius, Bedienelemente mit 8 px. Etappen-Felder sind fast eckig (2 px), passend zum Pixel-Look.
+- **Akzent:** Nur Start/Pause ist gold gefüllt. Ein „Ja“ in einer Rückfrage ist gold umrandet (UI-Review Runde 2).
 - **Symbole:** Inline-SVG.
 - **Bewegung:** keine.
 

@@ -30,6 +30,7 @@ Den Umfang legt allein `docs/REQUIREMENTS.md` fest. Der Auftrag steht wörtlich 
 - Run-Logs übernehmen: `npm run runs:import -- <pkbot-runs-….json>` (Export aus dem Overlay, schreibt `runs/<Datum>-<Zeit>-<id>/`, nur nach dem Geheimnis-Scan, R-007, R-210).
 - Playwright: Chromium ist in der Cloud vorinstalliert (`/opt/pw-browsers`), daher **kein** `playwright install chromium`. WebKit und seine Bibliotheken folgen D-011. Die iPhone-Viewports stehen in `docs/UI.md` §1.
 - Stand 2026-11-25 (Session 1): `tsc` 0 Fehler, `vitest` 98/98, `npm run build`, `lint` und `prettier --check` grün. Stand 2026-11-25 (P1): `vitest` 111/111. Stand 2026-11-27 (Challenge-Overlay): `vitest` 463/463, `npx playwright test` 52 bestanden und 3 gewollt übersprungen in 5 Projekten (Chrome-Extension, Userscript Desktop, iPhone 390×844, iPhone mit Safari-Leisten, iPhone SE; WebKit für alle iPhones). In neuen Sessions installiert das Setup-Skript der Umgebung WebKit samt Bibliotheken (D-026). Fehlt es trotzdem: `npx playwright install webkit && npx playwright install-deps webkit`.
+- Overlay über dem echten Spiel-Layout: `npm run e2e:cover` (Überdeckungstest, D-089) und `npm run shots` (finale Screenshots nach `docs/screenshots/overlay/`, R-183). Beide holen vorher das öffentliche Spiel-CSS (`npm run fetch:game-css`, gitignored).
 - Doku-Checks: `npm run check:docs` (IDs, Tags gegen PLAN, Verweise, ✅ nur ohne Lücke, keine gelöschten IDs, R-246) und `scripts/check-hook-budget.sh` (Hook-Budget, R-232).
 
 ## Dokumente (Gedächtnis)

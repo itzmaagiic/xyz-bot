@@ -7,7 +7,8 @@ export function toast(text: string, ms = 4000, doc: Document = document): void {
     host.id = 'pkbot-toasts';
     host.setAttribute(
       'style',
-      'position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:2147483646;display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:calc(100vw - 32px);',
+      // UI review round 2: below the notch and the status bar, never takes a tap (the game's icons stay usable)
+      'position:fixed;top:max(12px, calc(env(safe-area-inset-top) + 8px));left:50%;transform:translateX(-50%);z-index:2147483646;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:calc(100vw - 32px);',
     );
     doc.body.appendChild(host);
   }
@@ -15,7 +16,7 @@ export function toast(text: string, ms = 4000, doc: Document = document): void {
   el.setAttribute('role', 'status');
   el.setAttribute(
     'style',
-    'background:#1d2233;color:#f2f4fb;border:1px solid #4a5578;border-radius:8px;padding:8px 12px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;',
+    'background:#1d2233;color:#f2f4fb;border:1px solid #4a5578;border-radius:8px;padding:8px 12px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;',
   );
   el.textContent = text;
   host.appendChild(el);

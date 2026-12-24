@@ -26,6 +26,14 @@ import { chooseDock, type Dock, type Rect } from './dock';
 import { GAME_MENUS } from '../core/screens/detector';
 import { explainLast } from './explain';
 
+/** D-082: seconds until the bot closes the open game menu nobody uses (null: no game menu or no countdown) */
+function menuSeconds(screen: string, last: string): number | null {
+  const overlay = screen.split(' + ')[1];
+  if (!overlay || !GAME_MENUS.has(overlay)) return null;
+  const m = last.match(/closes in (\d+) s/);
+  return m ? Number(m[1]) : null;
+}
+
 /** a phone: narrow, or a touch screen lying on its side – landscape starts folded too (UI review round 2) */
 function isPhone(win: Window | null | undefined): boolean {
   if (!win) return false;
@@ -39,9 +47,9 @@ function activity(screen: string, boss: string | null, last = ''): string | null
   // the bot reports the overlay by its element id (view.screen = "map + evo-overlay")
   const [kind, overlay] = screen.split(' + ');
   // D-082 + UI review round 2: the countdown until the bot closes a game menu nobody uses
-  const left = last.match(/closes in (\d+) s/);
+  const left = menuSeconds(screen, last);
   if (overlay && GAME_MENUS.has(overlay))
-    return left ? `Wartet auf dich · Menü schließt in ${left[1]} s` : 'Spielmenü offen, wartet';
+    return left != null ? `Spielmenü offen · schließt in ${left} s` : 'Spielmenü offen, wartet';
   switch (overlay) {
     case 'evo-overlay':
     case 'eevee-choice-overlay':
@@ -146,7 +154,7 @@ const CSS = `
   --px: 'Pokemon BW', 'Press Start 2P', ui-monospace, monospace;
   color-scheme: dark; position: fixed; left: 16px; bottom: 16px; z-index: 2147483645;
   width: min(400px, calc(100vw - 32px)); display:flex; flex-direction:column;
-  background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 16px;
+  background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 12px;
   box-shadow: inset 0 0 0 2px #0e1330, 0 8px 24px rgba(4,8,24,.55);
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .panel.dock-bottom { flex-direction: column-reverse; }
@@ -159,15 +167,22 @@ const CSS = `
 .panel.pill .pill-chev { display:inline-flex; }
 .pill-chev svg { width:16px; height:16px; }
 .panel.pill .hud-sub, .panel.pill .case, .panel.pill #pk-collapse { display:none; }
+.pill-note { display:none; font: 12px/1 var(--px); color: var(--muted); flex:none; }
+.panel.pill .pill-note { display:inline; }
+/* the pill has room for "Wartet 25s" only without the dot and the arrow (the word says the state) */
+.panel.pill .waiting .dot, .panel.pill .waiting .pill-chev { display:none; }
 .panel.pill #pk-toggle { min-width:48px; padding:8px 10px; }
 .panel.pill #pk-toggle svg { margin-right:0; }
 .panel.pill #pk-toggle .tlabel { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);
   white-space:nowrap; }
 button, select, input { font: inherit; color: inherit; }
-button { min-height:44px; min-width:44px; padding:8px 16px; border-radius:10px; border:1px solid var(--line);
+button { min-height:44px; min-width:44px; padding:8px 16px; border-radius:8px; border:1px solid var(--line);
   background: var(--surface); cursor:pointer; }
 button.primary { background: var(--gold); border-color: var(--gold); color: var(--gold-ink); font-weight:700; }
 button.icon { padding:8px; background:transparent; border-color:transparent; color: var(--muted); }
+/* a yes inside a question: gold outline, so Start/Pause stays the only filled gold button (UI review round 2) */
+button.confirm { border-color: var(--gold); color: var(--gold); font-weight:700; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
 button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, .hud-main:focus-visible {
   outline:2px solid var(--gold); outline-offset:2px; }
 button svg { vertical-align: -3px; }
@@ -196,9 +211,16 @@ button.primary svg { margin-right: 8px; }
 /* three lines at most: the action at the end ("dann ▶") must never be cut (UI review round 2) */
 .hud-sub.bad, .hud-sub.warn { display:block; white-space:normal; overflow:hidden; max-height:4.4em; }
 .hud-sub.bad { color: var(--bad); } .hud-sub.warn { color: var(--pause); }
+/* in the bar's bottom padding: the bar keeps its height, Start/Pause does not move (UI review round 2) */
+.hud-main { position:relative; }
+.hud-team { position:absolute; left:0; bottom:-6px; width:min(240px, 100%); display:flex; gap:4px; height:4px; }
+.hud-team i { flex:1; border-radius:2px; background: var(--line); overflow:hidden; }
+.hud-team b { display:block; height:100%; background: var(--run); }
+.hud-team b.mid { background: var(--gold); } .hud-team b.low { background: var(--bad); }
 #pk-status.problem { color: var(--bad); }
 #pk-toggle { flex:none; min-width:104px; }
 .good { color: var(--run); } .mid { color: var(--gold); } .low { color: var(--bad); }
+.odds { white-space:nowrap; } /* "87 %" never splits at the line end */
 
 /* the sheet */
 .sheet { display:flex; flex-direction:column; min-height:0; border-color: var(--line); }
@@ -280,6 +302,7 @@ select:disabled { opacity:.5; }
   .pane { max-height: max(160px, calc(50vh - 128px)); max-height: max(160px, calc(50dvh - 128px));
     max-height: min(max(160px, calc(50dvh - 128px)), var(--pane-fit, 100vh)); }
   .kv, .team, .hud-sub { font-size:16px; }
+  .log { font-size:14px; }
   .panel { left: calc(8px + env(safe-area-inset-left, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); }
   .hint { display:none; }
   /* a phone: the primary action as a big icon button, the word only for screen readers */
@@ -537,16 +560,29 @@ export class Overlay {
       role: 'button',
       tabindex: '0',
       'aria-expanded': String(open),
-      'aria-label': open ? 'Details einklappen' : 'Details ausklappen',
     });
     const top = this.h('div', { class: 'hud-top' });
+    const waitMenu = v.status === 'running' ? menuSeconds(v.screen, v.lastDecision) : null;
     top.appendChild(
       this.h(
         'span',
         { id: 'pk-status', ...(problem ? { class: 'problem' } : {}) },
-        problem ? 'Problem' : v.status === 'running' ? 'Läuft' : v.status === 'paused' ? 'Pausiert' : 'Bereit',
+        problem
+          ? 'Problem'
+          : v.status === 'running'
+            ? waitMenu != null
+              ? 'Wartet'
+              : 'Läuft'
+            : v.status === 'paused'
+              ? 'Pausiert'
+              : 'Bereit',
       ),
     );
+    // the pill hides line 2 – the seconds until the bot closes the menu stay next to the status
+    if (waitMenu != null) {
+      top.appendChild(this.h('span', { class: 'pill-note' }, `${waitMenu}s`));
+      hud.classList.add('waiting');
+    }
     const r = v.run;
     if (r?.stage != null) {
       const c = this.h('span', { class: 'case', role: 'img', 'aria-label': `Etappe ${r.stage + 1} von ${r.stages}` });
@@ -593,6 +629,26 @@ export class Overlay {
       }
     }
     main.appendChild(subEl);
+    // UI review round 2: a screen reader hears the status and the activity, then what a tap does
+    main.appendChild(this.h('span', { class: 'sr' }, open ? ' · Details einklappen' : ' · Details ausklappen'));
+    // UI review round 2: the team's HP at a glance – one thin segment per Pokémon, also in the pill
+    if (r?.team.length) {
+      const pct = (hp: number) => Math.round(hp * 100);
+      const strip = this.h('span', {
+        class: 'hud-team',
+        id: 'pk-hud-team',
+        role: 'img',
+        'aria-label': `Team-KP: ${r.team.map((m) => `${m.name} ${m.hp > 0 ? `${pct(m.hp)} %` : 'besiegt'}`).join(', ')}`,
+      });
+      for (const m of r.team) {
+        const fill = this.h('b', { class: m.hp >= 0.5 ? '' : m.hp >= 0.25 ? 'mid' : 'low' });
+        fill.style.width = `${pct(m.hp)}%`;
+        const seg = this.h('i');
+        seg.appendChild(fill);
+        strip.appendChild(seg);
+      }
+      main.appendChild(strip);
+    }
     const flip = () => {
       if (Date.now() - this.dragEnd < 400) return;
       this.userSheet = true; // the player opened or closed the sheet: the bar stays under the thumb
@@ -634,7 +690,8 @@ export class Overlay {
     pane.appendChild(this.runBox(v));
     if (v.versionWarning) {
       const w = this.h('div', { class: 'alert bad', id: 'pk-version' }, v.versionWarning + ' ');
-      const ack = this.h('button', { id: 'pk-ack-version' }, 'Version bestätigen');
+      // UI review round 2: say what the tap does – the bot stops being careful with this version
+      const ack = this.h('button', { id: 'pk-ack-version' }, 'Passt, normal spielen');
       ack.onclick = () => noteRejection('overlay:ack-version', this.bot.acknowledgeVersion());
       w.appendChild(ack);
       pane.appendChild(w);
@@ -1050,7 +1107,7 @@ export class Overlay {
         this.h('div', {}, `Wirklich im Spiel einschalten: ${this.confirmKeys.map(gameSettingName).join(', ')}?`),
       );
       const row = this.h('div', { class: 'row' });
-      const yes = this.h('button', { id: 'pk-speed-yes', class: 'primary' }, 'Ja, ändern');
+      const yes = this.h('button', { id: 'pk-speed-yes', class: 'confirm' }, 'Ja, ändern');
       yes.onclick = () => {
         const k = this.confirmKeys ?? [];
         this.confirmKeys = null;

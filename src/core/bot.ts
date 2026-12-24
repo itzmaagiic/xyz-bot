@@ -334,7 +334,7 @@ export class BotController {
     const known = this.view.settings.knownGameVersion;
     this.view.versionWarning =
       st.version && known && st.version !== known
-        ? `Spielversion neu: ${known} → ${st.version}. Der Bot spielt vorsichtig und hält beim ersten Fehler an.`
+        ? `Andere Spielversion: ${st.version} (bisher ${known}). Der Bot spielt vorsichtig und hält beim ersten Fehler an.`
         : null;
     const gs = st.settings;
     const { speedSuggestions, resetUnguarded: unguarded } = gameSettingsView(gs);

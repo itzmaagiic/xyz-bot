@@ -6,6 +6,7 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ### Neu
 
+- Die Leiste zeigt die KP des Teams als schmale Linie. Im Spielmenü steht „Wartet“ mit Countdown, auch in der kleinen Pille. Finale Screenshots aller Zustände unter `docs/screenshots/overlay/`.
 - „Zuletzt“ sagt auf Deutsch, was der Bot getan hat. Im Spielmenü steht, wann der Bot es schließt. Start/Pause springt beim Aufklappen nicht mehr. iPhone quer startet eingeklappt.
 - Das Overlay verdeckt keine Spielknöpfe mehr, gemessen über dem echten Layout des Spiels auf PC und drei iPhone-Größen. „Play Again“, „Main Menu“, Schalter in den Spiel-Einstellungen und Karten bleiben frei. Ist nirgends Platz, wird die Leiste zu einer kleinen Pille in der Ecke (D-089).
 - Hält der Bot an einem unbekannten Bildschirm an, kommt eine bereinigte Kopie der Seite in „Runs exportieren“, ohne Namen, Token oder E-Mail. Schick mir den Export, dann kann ich den Bildschirm schnell einbauen (D-088).

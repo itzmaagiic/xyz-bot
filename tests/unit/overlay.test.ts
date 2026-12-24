@@ -317,6 +317,50 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Etappe 3/9 · Janine · Sieg 82%');
   });
 
+  it('the bar shows the team HP in a thin strip, one segment per Pokémon (UI review round 2)', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.status = 'running';
+    bot.view.screen = 'map';
+    bot.view.run = {
+      ...run,
+      team: [
+        { name: 'Gible', level: 14, hp: 1 },
+        { name: 'Zubat', level: 12, hp: 0.3 },
+        { name: 'Geodude', level: 11, hp: 0 },
+      ],
+    };
+    emit();
+    const strip = root.getElementById('pk-hud-team')!;
+    expect(strip.getAttribute('role')).toBe('img');
+    expect(strip.getAttribute('aria-label')).toBe('Team-KP: Gible 100 %, Zubat 30 %, Geodude besiegt');
+    const fills = Array.from(strip.querySelectorAll('i > b')) as HTMLElement[];
+    expect(fills.map((f) => f.style.width)).toEqual(['100%', '30%', '0%']);
+    expect(fills.map((f) => f.className)).toEqual(['', 'mid', 'low']);
+    // no run, no strip
+    bot.view.run = null;
+    emit();
+    expect(root.getElementById('pk-hud-team')).toBeNull();
+  });
+
+  it('a game menu: the bar says "Wartet" and counts down, also in the pill (D-082, UI review round 2)', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.status = 'running';
+    bot.view.screen = 'title + mega-stones-modal';
+    bot.view.lastDecision =
+      'wait: game menu mega-stones-modal open – the player uses it, the bot waits (closes in 25 s without input)';
+    emit();
+    expect(root.querySelector('#pk-status')?.textContent).toBe('Wartet');
+    expect(root.querySelector('#pk-hud-sub .act')?.textContent).toBe('Spielmenü offen · schließt in 25 s');
+    // the pill hides the second line – the seconds stay next to the status
+    expect(root.querySelector('.hud-top .pill-note')?.textContent).toBe('25s');
+    // the bot closes the menu: back to work
+    bot.view.screen = 'title';
+    bot.view.lastDecision = 'click: close the game menu mega-stones-modal (it only shows, nothing is chosen)';
+    emit();
+    expect(root.querySelector('#pk-status')?.textContent).toBe('Läuft');
+    expect(root.querySelector('.hud-top .pill-note')).toBeNull();
+  });
+
   it('a stop says in the bar why and what to do, and never unfolds the sheet over the game (D-079)', () => {
     const { bot, root, emit } = mounted();
     bot.view.settings = { ...bot.view.settings, overlayCollapsed: true };
