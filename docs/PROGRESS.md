@@ -132,6 +132,10 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-12-24 · **Nach Neuladen weiterspielen (D-091, R-109 ✅):**
+  - Markierung `pkbot.running` alle 30 s, die Pause löscht sie.
+  - Weiter innerhalb von 15 min, Bremse bei 3 Neuladungen in 10 min, Einstellung „Nach Neuladen weiterspielen“.
+  - Belegt durch Unit-Tests und E2E (Neuladen mit und ohne Pause).
 - 2026-12-24 · **Zustands-Tests mit echtem Run (R-219 ✅) und Bereinigungsskript (R-245 ✅):**
   - `tests/unit/state-reader.test.ts` liest das anonymisierte Run-Beispiel: Wochen-Run, geparkter Endlos-Run und Einstellungen.
   - `scripts/sanitize-save.mjs` (`npm run sanitize:save`) arbeitet mit Allowlist, entfernt Spitznamen, scannt auf Geheimnisse und prüft die Werte der Kontoschlüssel. Dazu 8 Tests.

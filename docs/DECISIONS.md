@@ -1135,3 +1135,26 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Nachweis:
   - `tests/unit/run-lock.test.ts` (Sperre, Seite, Bot, App).
   - E2E `tests/e2e/extension.spec.ts` „one bot per page and per save“: Die Erweiterung läuft, das eingespielte Userscript bleibt aus. Ein zweiter Tab kann nicht starten, bis der erste pausiert.
+
+**D-091 – Nach dem Neuladen weiterspielen, mit Bremse gegen Schleifen (R-109)** (2026-12-24)
+- Befund:
+  - Safari auf dem iPhone lädt Tabs neu, die es im Hintergrund schlafen gelegt hat. Auch F5 oder ein Absturz des Tabs laden die Seite neu.
+  - Danach stand der Bot bisher still, bis der Spieler ▶ tippte. Bei langen Farm-Sitzungen für das Mega-Ziel kostet das Stunden.
+- Entscheidung (`src/core/resume.ts`):
+  - **Markierung:**
+    - Während der Bot spielt, schreibt er alle 30 s eine Markierung `pkbot.running` in seinen eigenen Speicher. Der Speicher des Spiels bleibt unberührt.
+    - Jede Pause löscht sie.
+  - **Nach dem Neuladen:**
+    - Steht die Markierung noch und ist das letzte Lebenszeichen höchstens 15 min alt, startet der Bot von selbst.
+    - Ein Run, den er selbst begonnen hat, läuft weiter (R-214). Die Sperre über Tabs gilt wie bei ▶ (D-090).
+  - **Bremse:**
+    - Wurde die Seite in 10 min schon 3-mal neu geladen, während der Bot spielte, spielt er nicht weiter.
+    - Er hält mit „stalled“ an und meldet sich.
+  - **Einstellung:** „Nach Neuladen weiterspielen“ ist an und lässt sich ausschalten.
+  - **SPA-Navigation:** Das Spiel wechselt Bildschirme ohne Seitenwechsel (`div.screen.active`). Dafür ist nichts weiter nötig.
+- Alternativen:
+  - Immer nach dem Neuladen starten: Nach einem bewussten Stopp oder bei einer Absturzschleife spielte der Bot dann ungefragt.
+  - Nie neu starten, wie bisher: Auf dem iPhone ginge so Spielzeit verloren.
+- Nachweis:
+  - `tests/unit/resume-reload.test.ts`: Zeitfenster, Pause, Einstellung, Schleife, Bot.
+  - E2E `tests/e2e/extension.spec.ts` „after a reload the bot plays on, after a pause it does not“.

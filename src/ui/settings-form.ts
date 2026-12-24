@@ -168,6 +168,7 @@ export function buildSettingsForm(
   num('pk-delay', 'Wartezeit zwischen zwei Klicks (ms)', s.actionDelayMs, 'actionDelayMs', 150, 5000, 50);
   num('pk-watchdog', 'Hänger erkennen nach (s)', s.watchdogSec, 'watchdogSec', 15, 600, 5);
   chk('pk-resume', 'Angefangenen Run fortsetzen', s.resumeRuns, 'resumeRuns');
+  chk('pk-resume-reload', 'Nach Neuladen weiterspielen', s.resumeAfterReload, 'resumeAfterReload');
   chk('pk-reorder', 'Team-Reihenfolge anpassen', s.reorderTeam, 'reorderTeam');
   chk('pk-shiny', 'Shinys mitnehmen', s.takeShiny, 'takeShiny');
   chk('pk-notify', 'Benachrichtigungen', s.notifications, 'notifications');

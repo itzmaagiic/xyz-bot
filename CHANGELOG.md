@@ -6,6 +6,7 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ### Neu
 
+- Nach dem Neuladen der Seite spielt der Bot von selbst weiter, wenn er vorher lief, etwa wenn Safari den Tab neu lädt. Nach einer Pause nicht. Bei einer Schleife aus Neuladungen hält er an. Abschaltbar unter Einstellungen (D-091).
 - `npm run sanitize:save -- <spielstand.json> <fixture.json>` macht aus einem Spielstand ein anonymes Test-Fixture und bricht bei jedem Rest von Token, Benutzername, Owner, UUID oder E-Mail ab (R-245).
 - Ein Bot pro Spielstand: Läuft er schon in einem anderen Tab, startet ▶ nicht und sagt das. Sind Erweiterung und Userscript beide installiert, bleibt das zweite aus (D-090).
 - Die Leiste zeigt die KP des Teams als schmale Linie. Im Spielmenü steht „Wartet“ mit Countdown, auch in der kleinen Pille. Finale Screenshots aller Zustände unter `docs/screenshots/overlay/`.

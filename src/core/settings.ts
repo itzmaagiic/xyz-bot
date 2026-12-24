@@ -22,6 +22,8 @@ export interface BotSettings {
    */
   megaGoal: string;
   resumeRuns: boolean;
+  /** R-109, D-091: after a reload while the bot played, it plays on by itself */
+  resumeAfterReload: boolean;
   /** after game over / champion: start the next run automatically */
   autoRestart: boolean;
   /** stop after this many finished runs (0 = unlimited) */
@@ -57,6 +59,7 @@ export const DEFAULT_SETTINGS: BotSettings = {
   chalStarter: null,
   megaGoal: 'auto',
   resumeRuns: true,
+  resumeAfterReload: true,
   autoRestart: false,
   maxRuns: 0,
   actionDelayMs: 700,

@@ -60,6 +60,25 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     await expect(page2.locator('#pk-toggle')).toHaveText('Pause');
   });
 
+  // R-109 (D-091): a reload while the bot plays – it plays on by itself; after a pause it stays paused
+  test('after a reload the bot plays on, after a pause it does not', async () => {
+    await serveFixture(ctx, 'title');
+    const page = await ctx.newPage();
+    await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await page.locator('#pk-toggle').click();
+    await expect(page.locator('#pk-toggle')).toHaveText('Pause');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await expect(page.locator('#pk-toggle')).toHaveText('Pause', { timeout: 10_000 });
+    await page.locator('#pk-toggle').click();
+    await expect(page.locator('#pk-toggle')).toHaveText('Start');
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await page.waitForTimeout(1500);
+    await expect(page.locator('#pk-toggle')).toHaveText('Start');
+  });
+
   test('step performs exactly one verified click', async () => {
     await serveFixture(ctx, 'title');
     const page = await ctx.newPage();

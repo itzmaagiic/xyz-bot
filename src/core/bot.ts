@@ -11,6 +11,7 @@ import {
 import type { ChallengeInfo } from './bridge/challenge-info';
 import { sanitizeSnapshot } from './log/snapshot';
 import type { RunLock } from './run-lock';
+import { BEAT_MS, LOOP_WINDOW_MS, normalizeMark, resumeAfterReload, RUNNING_KEY } from './resume';
 import { adoptRun, normalizeOwnRuns, OWN_RUNS_KEY, START_SCREENS, takeoverCheck } from './takeover';
 import { ForbiddenActionError, setResetUnguarded } from './actions/guard';
 import { Actor, humanDelay, resolve, sleep } from './actions/actor';
@@ -234,10 +235,36 @@ export class BotController {
       this.emit();
     });
     await this.refresh();
+    await this.resumeIfReloaded();
     // keep the status display fresh while the bot is not running (cheap read-only snapshot)
     setInterval(() => {
       if (this.view.status !== 'running') void this.refresh().catch((e: unknown) => noteError('bot:idle-refresh', e));
     }, 1500);
+  }
+
+  /** R-109, D-091: when the bot played until the reload, it plays on – unless that keeps happening (a loop) */
+  private async resumeIfReloaded(): Promise<void> {
+    const mark = normalizeMark(await this.platform.storage.get(RUNNING_KEY));
+    if (!mark) return;
+    const now = Date.now();
+    const { resume, why } = resumeAfterReload(mark, now, this.view.settings.resumeAfterReload);
+    if (resume) {
+      this.resumes = [...mark.resumes.filter((t) => now - t <= LOOP_WINDOW_MS), now];
+      this.log.info('page reloaded while the bot played – playing on');
+      this.start();
+    } else if (why) {
+      this.pause(errorPause('stalled', `${why} – it waits for you`), true, 'stalled');
+    } else {
+      noteRejection('bot:running-mark', this.persist(RUNNING_KEY, null));
+    }
+  }
+
+  /** the bot plays: renew the mark that lets it play on after a reload (D-091) */
+  private beat(force = false): void {
+    const now = Date.now();
+    if (!force && now - this.lastBeat < BEAT_MS) return;
+    this.lastBeat = now;
+    noteRejection('bot:running-mark', this.persist(RUNNING_KEY, { at: now, resumes: this.resumes }));
   }
 
   onChange(fn: (v: BotView) => void): () => void {
@@ -372,6 +399,9 @@ export class BotController {
 
   /** D-090: one bot per save across tabs; set by the app (null: no lock, e.g. in unit tests) */
   runLock: RunLock | null = null;
+  /** D-091: resumes after a reload, for the loop guard; the time of the last mark */
+  private resumes: number[] = [];
+  private lastBeat = 0;
   private lockHeld = false;
   private acquiring = false;
 
@@ -414,12 +444,18 @@ export class BotController {
       }
     }
     this.log.info('bot started');
+    this.beat(true);
     this.emit();
     noteRejection('bot:loop', this.loop());
   }
 
   pause(reason: string | null = null, notify = false, kind: PauseKind = 'user'): void {
     const wasRunning = this.view.status === 'running';
+    // D-091: a paused bot does not play on after a reload
+    if (wasRunning || reason) {
+      this.resumes = [];
+      noteRejection('bot:running-mark', this.persist(RUNNING_KEY, null));
+    }
     // D-090: a paused bot lets the save go – ▶ in another tab may play now
     if (this.lockHeld) {
       this.lockHeld = false;
@@ -472,6 +508,7 @@ export class BotController {
       while (this.view.status === 'running') {
         const d = await this.tick();
         if (this.view.status !== 'running') break;
+        this.beat();
         const base = d?.kind === 'wait' ? d.ms : this.view.settings.actionDelayMs;
         await sleep(humanDelay(base));
       }
