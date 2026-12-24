@@ -174,6 +174,8 @@ test('bot plays the real game without getting stuck', async () => {
   });
   // R-254: progress incl. eliteIndex and team, budgets per screen, and an overtime after LIVE_MINUTES so a hang in
   // the last minutes is judged as well (until the next progress or the screen budget, at most STALL_MS)
+  const NO_FIXTURE = new Set(['endless-stage-complete', 'win-screen', 'transition-screen', 'stat-buff-screen']);
+  const captured = new Set<string>();
   const tracker = new ProgressTracker(Date.now());
   tracker.observe(sample(first), Date.now());
   const endAt = start + MINUTES * 60_000;
@@ -190,6 +192,15 @@ test('bot plays the real game without getting stuck', async () => {
       `[live] ${Math.round((now - start) / 1000)}s screen=${st.screen} map=${st.map} node=${st.node} badges=${st.badges} elite=${st.eliteIndex} team=${st.team}`,
     );
     console.log(`[live]    decision: ${await page.locator('#pk-decision').textContent()}`);
+    // R-224, R-275: the first sight of a screen without a fixture is kept raw in PKBOT_OUT/candidates/ (gitignored);
+    // it becomes a fixture only after cleaning (core/log/snapshot.ts) and the secret scan
+    if (NO_FIXTURE.has(st.screen) && !captured.has(st.screen)) {
+      captured.add(st.screen);
+      const dir = join(OUT, 'candidates');
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, `${st.screen}.html`), await page.content().catch(() => ''));
+      console.log(`[live]    candidate fixture kept: ${st.screen}`);
+    }
     // R-214, D-087: the save's run was not started by this bot – the live test hands it over like the player would
     const sub = await page
       .locator('#pk-hud-sub')
