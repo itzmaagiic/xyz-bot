@@ -95,3 +95,40 @@ describe('actor guard (R-147)', () => {
     expect(keys).toBe(0);
   });
 });
+
+// R-226, D-086: with the game's "Skip Reset Confirmation" on, one misclick on "Reset Run" ends the run at once –
+// the bot then also keeps out of the run menu that holds it, and the overlay warns
+import { setResetUnguarded } from '../../src/core/actions/guard';
+
+describe('reset without confirmation (R-226)', () => {
+  it('blocks the run menu and its entries only while the game skips the reset confirmation', () => {
+    const doc = loadFixture('map');
+    const toggle = doc.getElementById('run-menu-toggle');
+    expect(toggle).not.toBeNull();
+    const entry = doc.createElement('button');
+    entry.className = 'run-menu-btn';
+    entry.setAttribute('data-menu', 'home');
+    doc.body.appendChild(entry);
+    expect(isForbiddenTarget(toggle)).toBeNull();
+    expect(isForbiddenTarget(entry)).toBeNull();
+    setResetUnguarded(true);
+    try {
+      expect(isForbiddenTarget(toggle)).toBe('#run-menu-toggle');
+      expect(isForbiddenTarget(entry)).toBe('.run-menu-btn');
+    } finally {
+      setResetUnguarded(false);
+    }
+    expect(isForbiddenTarget(toggle)).toBeNull();
+  });
+});
+
+import { gameSettingsView } from '../../src/core/bot';
+
+describe('the game setting is read (R-226)', () => {
+  it('only an explicit true counts as "reset without confirmation"', () => {
+    expect(gameSettingsView({ skipResetConfirm: true }).resetUnguarded).toBe(true);
+    expect(gameSettingsView({ skipResetConfirm: false }).resetUnguarded).toBe(false);
+    expect(gameSettingsView({}).resetUnguarded).toBe(false);
+    expect(gameSettingsView(null)).toEqual({ speedSuggestions: [], resetUnguarded: false });
+  });
+});

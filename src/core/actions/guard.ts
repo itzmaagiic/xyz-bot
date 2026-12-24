@@ -33,6 +33,16 @@ export const FORBIDDEN_TARGETS: readonly string[] = [
   '#ranked-match-overlay',
 ];
 
+/**
+ * R-226, D-086: with the game's "Skip Reset Confirmation" on, a misclick on "Reset Run" ends the run at once – then
+ * the bot also keeps out of the run menu that holds it (the toggle and every entry).
+ */
+const RESET_UNGUARDED_TARGETS: readonly string[] = ['#run-menu-toggle', '.run-menu-btn'];
+let resetUnguarded = false;
+export function setResetUnguarded(on: boolean): void {
+  resetUnguarded = on;
+}
+
 /** The only key presses the bot may send: Shift+1…6 (swap the lead, see bot.ts). */
 const ALLOWED_KEY_CODES = new Set(['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5', 'Digit6']);
 
@@ -48,7 +58,7 @@ export class ForbiddenActionError extends Error {
 /** Returns the matching rule if `el` (or one of its ancestors) is forbidden, otherwise null. */
 export function isForbiddenTarget(el: Element | null | undefined): string | null {
   if (!el || typeof el.closest !== 'function') return null;
-  for (const sel of FORBIDDEN_TARGETS) {
+  for (const sel of resetUnguarded ? [...FORBIDDEN_TARGETS, ...RESET_UNGUARDED_TARGETS] : FORBIDDEN_TARGETS) {
     try {
       if (el.closest(sel)) return sel;
     } catch (e) {

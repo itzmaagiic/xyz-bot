@@ -11,6 +11,7 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ### Geändert
 
+- Ist im Spiel „Neustart-Bestätigung überspringen“ an, warnt der Bot im Reiter „Run“. Er hält sich dann auch ganz vom Run-Menü fern, in dem „Reset Run“ liegt (D-086).
 - Die Benachrichtigung beim Anhalten ist deutsch und sagt, was zu tun ist, zum Beispiel „Unbekannter Bildschirm. Klick einmal selbst weiter, dann ▶.“ (D-083).
 
 ## [0.2.1] – 2026-12-23

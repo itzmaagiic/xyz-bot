@@ -997,3 +997,19 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Eine tiefe Kette von Awaits bleibt erlaubt.
   - Ein Generator mit Timer wird abgebrochen, und ein schon fälliger „Spiel-Timer“ sieht den echten Seed.
   - Ein Quelltext-Scan prüft, dass im Simulator nach `seedRng` oder einem Seed-Helfer jedes `await` über `inWindow` läuft. Gegenprobe: Ein entferntes `inWindow` lässt den Test scheitern.
+
+**D-086 – „Neustart-Bestätigung überspringen“: Warnung und Abstand zum Run-Menü (R-226)** (2026-12-24)
+- Befund:
+  - Die Spieleinstellung `skipResetConfirm` lässt „Reset Run“ ohne Rückfrage durchgehen.
+  - Der Bot klickt Reset nie. Der Guard sperrt `[data-menu="reset"]`, `confirmResetRun` und die Taste `R` (R-147). Seine Klicks gehen per Ereignis direkt an das gewählte Element, ein Fehlklick nach Koordinaten ist also ausgeschlossen.
+  - Für den Spieler ist die Einstellung trotzdem ein Risiko, und ein künftiger Fehler im Bot hätte keine zweite Sicherung mehr.
+- Entscheidung:
+  - Der Bot liest die Einstellung bei jedem Lesen des Zustands (`gameSettingsView`).
+  - Ist sie an:
+    - Im Reiter „Run“ steht eine Warnung (`#pk-reset-warn`).
+    - Das Log warnt einmal.
+    - Der Guard sperrt zusätzlich das ganze Run-Menü: `#run-menu-toggle` und jeden Eintrag `.run-menu-btn`. Der Bot braucht dieses Menü nicht.
+  - Ist die Einstellung aus, gilt die Sperre nicht mehr.
+- Prüfung:
+  - `tests/unit/guard.test.ts`: Sperre nur bei eingeschalteter Option; nur ein ausdrückliches `true` zählt.
+  - `tests/unit/overlay.test.ts`: Die Warnung erscheint.

@@ -560,6 +560,14 @@ export class Overlay {
       w.appendChild(ack);
       pane.appendChild(w);
     }
+    if (v.resetUnguarded)
+      pane.appendChild(
+        this.h(
+          'div',
+          { class: 'alert', id: 'pk-reset-warn', role: 'status' },
+          'Im Spiel ist „Neustart-Bestätigung überspringen“ an. Ein Fehlklick auf „Reset Run“ beendet den Run ohne Rückfrage. Der Bot meidet darum das Run-Menü ganz. Sicherer ist es, die Option auszuschalten.',
+        ),
+      );
     if (v.speedSuggestions.length) pane.appendChild(this.speedBox(v.speedSuggestions));
     pane.appendChild(this.runBox(v));
     const now = this.h('p', { class: this.nowFull ? 'now full' : 'now', title: 'Antippen für den ganzen Text' });

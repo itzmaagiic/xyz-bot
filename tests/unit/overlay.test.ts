@@ -384,3 +384,14 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     expect(bot.view.settings.overlayCollapsed).toBe(false);
   });
 });
+
+describe('reset without confirmation (R-226, D-086)', () => {
+  it('warns on the run tab while the game skips the reset confirmation', () => {
+    const { bot, root, emit } = mounted();
+    emit();
+    expect(root.getElementById('pk-reset-warn')).toBeNull();
+    bot.view.resetUnguarded = true;
+    emit();
+    expect(root.getElementById('pk-reset-warn')?.textContent).toContain('Reset Run');
+  });
+});

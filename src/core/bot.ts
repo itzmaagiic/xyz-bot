@@ -9,7 +9,7 @@ import {
   type PlanDecision,
 } from './strategy/plan';
 import type { ChallengeInfo } from './bridge/challenge-info';
-import { ForbiddenActionError } from './actions/guard';
+import { ForbiddenActionError, setResetUnguarded } from './actions/guard';
 import { Actor, humanDelay, resolve, sleep } from './actions/actor';
 import { clickPrecheck, waitForEffect } from './actions/effect';
 import type { BridgeClient } from './bridge/client';
@@ -83,6 +83,8 @@ export interface BotView {
   run: RunView | null;
   /** game settings the bot recommends turning on (requires explicit user confirmation) */
   speedSuggestions: WritableSetting[];
+  /** R-226, D-086: the game skips the reset confirmation – the overlay warns, the guard keeps out of the run menu */
+  resetUnguarded: boolean;
   /** mega stone the current carry works toward (R-262, D-063), null without a goal */
   mega: { name: string; mvp: number; tier: number } | null;
   /** D-073: unused mega tokens in the save (the player sets them), null while unknown */
@@ -107,6 +109,17 @@ const PLAN_KEY = 'pkbot.challengePlan';
 const SPEED_SETTINGS: WritableSetting[] = ['autoSkipBattles', 'autoSkipAllBattles', 'autoSkipEvolve'];
 const VERIFY_TIMEOUT = 4000;
 const MAX_ATTEMPTS = 3;
+
+/** what the overlay shows about the game's own settings: speed tips (R-073) and the reset warning (R-226, D-086) */
+export function gameSettingsView(gs: Record<string, unknown> | null): {
+  speedSuggestions: WritableSetting[];
+  resetUnguarded: boolean;
+} {
+  return {
+    speedSuggestions: gs ? SPEED_SETTINGS.filter((k) => gs[k] === false) : [],
+    resetUnguarded: gs?.skipResetConfirm === true,
+  };
+}
 
 export class BotController {
   readonly log = new Logger();
@@ -147,6 +160,7 @@ export class BotController {
     storageProblem: null,
     run: null,
     speedSuggestions: [],
+    resetUnguarded: false,
     mega: null,
     megaTokens: null,
     megaTokenTip: null,
@@ -320,7 +334,12 @@ export class BotController {
         ? `Spielversion neu: ${known} → ${st.version}. Der Bot spielt vorsichtig und hält beim ersten Fehler an.`
         : null;
     const gs = st.settings;
-    this.view.speedSuggestions = gs ? SPEED_SETTINGS.filter((k) => gs[k] === false) : [];
+    const { speedSuggestions, resetUnguarded: unguarded } = gameSettingsView(gs);
+    this.view.speedSuggestions = speedSuggestions;
+    if (unguarded && !this.view.resetUnguarded)
+      this.log.warn('the game skips the reset confirmation – the bot keeps out of the run menu (R-226)');
+    setResetUnguarded(unguarded);
+    this.view.resetUnguarded = unguarded;
     this.trackRun(st, null);
     if (st.bridge && !this.rosterLoaded) noteRejection('bot:roster', this.loadRoster());
     this.emit();
