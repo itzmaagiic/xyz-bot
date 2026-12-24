@@ -255,6 +255,20 @@ test.describe('Userscript (GM shim)', () => {
   });
 
   // D-079: on a phone a tap on the game folds the open sheet; the bot's own clicks never do
+  // R-213, D-083: a real click of the player on a game control pauses the bot (the two never play against each other)
+  test('the player chooses in the game: the bot pauses and says so', async ({ page, browserName, isMobile }) => {
+    test.skip(isMobile, 'desktop: on a phone the bar may sit over the node; the rule is the same (unit tests)');
+    await serveFixture(page, 'map');
+    await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
+    await injectUserscript(page, browserName);
+    await bridgeUp(page);
+    await page.locator('#pk-toggle').click();
+    await expect(page.locator('#pk-status')).toHaveText('Läuft');
+    await page.locator('.map-node').first().click({ force: true });
+    await expect(page.locator('#pk-status')).toHaveText('Pausiert');
+    await expect(page.locator('#pk-hud-sub')).toHaveText('Du hast selbst gewählt. Mit ▶ übernimmt der Bot wieder.');
+  });
+
   test('phone: a tap on the game folds the sheet', async ({ page, browserName, isMobile }) => {
     test.skip(!isMobile, 'phone behaviour');
     await serveFixture(page, 'title');

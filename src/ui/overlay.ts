@@ -21,48 +21,9 @@ import { downloadText } from './download';
 import { exportFileName } from '../core/log/run-log';
 import { LADDER_MAX_ATTEMPTS, LADDER_TARGET } from '../core/strategy/ladder';
 import { noteRejection } from '../core/log/note';
-import { isErrorKind, type PauseKind } from '../core/pause-reason';
+import { isErrorKind, pauseAction, pauseHeadline, pauseMessage } from '../core/pause-reason';
 import { chooseDock, type Dock, type Rect } from './dock';
 import { GAME_MENUS } from '../core/screens/detector';
-
-/** German headline for a pause, by its kind (R-254): problems say so, wanted pauses don't */
-function pauseHeadline(kind: PauseKind | null): string {
-  switch (kind) {
-    case 'user':
-      return 'Von dir pausiert';
-    case 'finished':
-      return 'Run beendet';
-    case 'config':
-      return 'Einstellung passt nicht zum Spielstand';
-    case 'unsupported':
-      return 'Unbekannter Bildschirm';
-    case null:
-      return 'Pausiert';
-    default:
-      return 'Der Bot hat angehalten';
-  }
-}
-
-/** D-079: what the user does next after a stop – one plain sentence, null when nothing is to do */
-function pauseAction(kind: PauseKind | null): string | null {
-  switch (kind) {
-    case 'unsupported':
-      return 'Klick einmal selbst weiter, dann ▶.';
-    case 'config':
-      return 'Prüf die Einstellungen, dann ▶.';
-    case 'failing':
-      return 'Mach diesen Schritt einmal selbst, dann ▶.';
-    case 'stalled':
-      return 'Prüf, ob das Spiel noch reagiert, dann ▶.';
-    case 'blocked':
-      return 'Das macht der Bot nie allein. Mach es selbst oder lass es, dann ▶.';
-    case 'inconsistent':
-    case 'internal':
-      return 'Tipp auf ▶. Kommt es wieder: Log kopieren (Mehr).';
-    default:
-      return null;
-  }
-}
 
 /** D-079: what the bot does right now, in plain German (line 2 of the bar while it runs), null when unknown */
 function activity(screen: string, boss: string | null): string | null {
@@ -533,8 +494,7 @@ export class Overlay {
     const subEl = this.h('span', { class: 'hud-sub', id: 'pk-hud-sub' });
     if (stopped) {
       subEl.classList.add(problem ? 'bad' : 'warn');
-      const todo = pauseAction(v.pauseKind);
-      subEl.textContent = todo ? `${pauseHeadline(v.pauseKind)}. ${todo}` : pauseHeadline(v.pauseKind);
+      subEl.textContent = pauseMessage(v.pauseKind);
     } else {
       const act =
         (v.status === 'running' ? activity(v.screen, r?.boss ?? null) : null) ??

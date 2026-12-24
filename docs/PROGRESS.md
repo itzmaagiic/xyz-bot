@@ -1,6 +1,6 @@
 # Fortschritt
 
-**Stand:** 2026-12-23
+**Stand:** 2026-12-24
 **Aktuelle Phase:** P3
 _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt Phase 3: Kern, Zustand, Bildschirme, Aktionen, Logs und Baseline-Run, siehe `docs/PLAN.md`.)_
 
@@ -132,6 +132,11 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-12-24 · Auftrag „Werde fertig“, erste Schritte:
+  - **Eigene Wahl des Spielers pausiert den Bot (D-083, R-213 ✅):** Ein echter Klick auf Knopf, Kartenknoten oder Wahlkarte hält den laufenden Bot an. Menüs ansehen, die Symbole rechts, Hinweise und ein Tippen auf freie Fläche zählen nicht. Belegt durch Unit-Tests auf echten Fixtures und einen E2E-Test mit echtem Klick.
+  - **Benachrichtigung deutsch (D-083, R-101):** „Pokelike-Bot hat angehalten“ mit demselben Satz wie die Leiste, etwa „Unbekannter Bildschirm. Klick einmal selbst weiter, dann ▶.“
+  - **Weihnachtsexpress (D-084, R-270):** Im Live-Test `v311c` hielt der Bot in der neuen Wochen-Challenge an der Geschenk-Box an („open, pack“ unbekannt). Jetzt öffnet er sie oder hebt sie auf, nach der simulierten Chance gegen den Boss dahinter. Den echten Gast sagt er nie vorher. Live-Beleg `sleigh1` läuft.
+  - Live `v311c` (25 min, 3.11): Der Hinweis zur Ultra-Warp-Fahrt kam in diesem Lauf nicht, R-278 bleibt 🟡.
 - 2026-12-23 · Version 0.2.1, Funde aus dem Test des Nutzers mit 0.2.0 (Chrome):
   - **Auswahllisten schlossen sich sofort (D-081, R-279):** Das Overlay baute alle 1,5 s das ganze Panel neu, dabei schloss eine offene Liste. Jetzt zeichnet ein gleicher Zustand nichts neu, und der Einstellungsbereich bleibt an seinem Platz. „Erweitert“ bleibt nach einer Änderung offen. Live: dieselbe Auswahl in 20 von 20 Prüfungen bei laufendem Bot.
   - **Starter zeigten nur „BST“ (D-081, R-279):** Seit 3.11 stehen Namen und Werte im Pokédex des Spiels, nicht mehr im alten Cache. Der Bot holt sie einmal über die Bridge. Live: 324 Starter mit Name und BST, etwa „Arceus (BST 720)“.

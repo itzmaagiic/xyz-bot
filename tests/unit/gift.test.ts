@@ -194,3 +194,74 @@ describe('engine on the gift screen (R-271)', () => {
     expect(decide(gs(u), u, DEFAULT_SETTINGS, newMemory())).toMatchObject({ kind: 'pause', cause: 'unsupported' });
   });
 });
+
+// D-084: Christmas Express (weekly challenge, v3.11) – a box before each boss: open now or pack it for a bigger one
+import { sleighExpected, sleighVariant, SLEIGH_FALLBACK } from '../../src/core/bridge/gift-sim';
+
+describe('Christmas Express box (D-084)', () => {
+  const sim = (open: number, pack: number): GiftSim => ({
+    phase: 'options',
+    options: [
+      { kind: 'open', value: open, targetIndex: -1, uid: null },
+      { kind: 'pack', value: pack, targetIndex: -1, uid: null },
+    ],
+    restored: true,
+  });
+  const sel = (k: string) => `#gift-choices .gift-card[data-gift="${k}"]`;
+
+  it('reads the box and its two choices', () => {
+    const s = readGiftScreen(loadFixture('gift-sleigh'));
+    expect(s).toMatchObject({ phase: 'options', kinds: ['open', 'pack'] });
+  });
+
+  it('packs when the boss is safe without the box, opens when the box is needed, opens without a simulation', () => {
+    const s = readGiftScreen(loadFixture('gift-sleigh'));
+    const pick = (x: GiftSim | null) => {
+      const g = chooseGift(s, x, null);
+      return 'selector' in g ? g.selector : g.pause;
+    };
+    expect(pick(sim(0.97, 0.93))).toBe(sel('pack'));
+    expect(pick(sim(0.7, 0.5))).toBe(sel('open'));
+    expect(pick(sim(0.21, 0.2))).toBe(sel('pack')); // the box barely helps now: a bigger one later
+    expect(pick(null)).toBe(sel('open'));
+    const onlyOpen = { ...s, kinds: ['open'] };
+    const g = chooseGift(onlyOpen, sim(0.99, 0.99), null);
+    expect('selector' in g && g.selector).toBe(sel('open'));
+  });
+
+  it('takes the gift of the visitor and skips its animation', () => {
+    const claim = readGiftScreen(loadFixture('gift-sleigh-claim'));
+    const g = chooseGift(claim, null, null);
+    expect('selector' in g && g.selector).toBe(sel('claim'));
+    const skip = chooseGift({ ...claim, kinds: ['skip'] }, null, null);
+    expect('selector' in skip && skip.selector).toBe(sel('skip'));
+  });
+
+  it('expects the reward of the visitors like the game, without knowing which one comes (R-239)', () => {
+    const healthy = [{ currentHp: 30, maxHp: 30, moveTier: 2 }];
+    const r1 = sleighExpected(SLEIGH_FALLBACK[0]!, healthy, null);
+    // Delibird (2 candy levels) or Articuno (1 level, guard 4); Lugia 4 %: candy, guard, heal 40 %
+    expect(r1.levels).toBeCloseTo(0.96 * 1.5 + 0.04 * 2, 5);
+    expect(r1.guard).toBeCloseTo(0.96 * 2 + 0.04 * 4, 5);
+    expect(r1.hp).toBeCloseTo(0.04 * 40, 5);
+    expect(r1.moves).toBe(0);
+    const hurt = [
+      { currentHp: 10, maxHp: 30, moveTier: 1 },
+      { currentHp: 30, maxHp: 30, moveTier: 1 },
+    ];
+    const r3 = sleighExpected(SLEIGH_FALLBACK[2]!, hurt, 225); // Delibird came last time: Articuno, Celebi, Jirachi
+    expect(r3.levels).toBeCloseTo(0.8 * 6 + 0.2 * 8, 5);
+    expect(r3.hp).toBeCloseTo(0.8 * (100 / 3) + 0.2 * 100, 5);
+    expect(r3.moves).toBeCloseTo(0.8 * (2 / 3) + 0.2 * 2, 5);
+  });
+
+  it('builds the opened team on copies: levels, guard, heal and move tier', () => {
+    const team = [{ level: 10, currentHp: 5, maxHp: 30, moveTier: 1, _runMaxHp: 0 }];
+    const t = sleighVariant(team, { levels: 2.4, guard: 4, hp: 50, moves: 1 }, (m, n) => {
+      m.level += n;
+      m.maxHp += 3 * n + 4;
+    });
+    expect(team[0]).toMatchObject({ level: 10, currentHp: 5, maxHp: 30, moveTier: 1, _runMaxHp: 0 });
+    expect(t[0]).toMatchObject({ level: 12, maxHp: 40, currentHp: 25, moveTier: 2, _runMaxHp: 4 });
+  });
+});

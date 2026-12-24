@@ -116,3 +116,87 @@ export function giftNodeVariant(team: any[], deps: GiftDeps): any[] | null {
   const weakest = birds.reduce((a, b) => ((a.m.level ?? 0) <= (b.m.level ?? 0) ? a : b));
   return giftVariant(team, 'levels3', weakest.i, deps);
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// D-084: Christmas Express (weekly challenge, v3.11) – a box before each boss, opened now or packed for a bigger one
+// ---------------------------------------------------------------------------------------------------------------
+
+/** one tier of the game's SLEIGH_GIFTS (1, 2 or 3 packed presents) */
+export interface SleighTier {
+  levels: number;
+  candy: number;
+  hp: number;
+  guard: number;
+  moves: number;
+  miracle: number;
+}
+
+/** the game's SLEIGH_GIFTS of v3.11, used when the page does not offer them */
+export const SLEIGH_FALLBACK: readonly SleighTier[] = [
+  { levels: 1, candy: 2, hp: 40, guard: 4, moves: 1, miracle: 0.04 },
+  { levels: 3, candy: 4, hp: 70, guard: 9, moves: 2, miracle: 0.1 },
+  { levels: 6, candy: 8, hp: 100, guard: 18, moves: 3, miracle: 0.2 },
+];
+
+/** the reward of one visitor for the whole team: levels, extra max HP, heal in % and move tier upgrades */
+export interface SleighReward {
+  levels: number;
+  guard: number;
+  hp: number;
+  moves: number;
+}
+
+const ARTICUNO = 144;
+const CELEBI = 251;
+const JIRACHI = 385;
+const LUGIA = 249;
+
+/**
+ * The expected reward of the box – the mean over the visitors that may come, like the game's sleighVisitor and
+ * sleighReward, but without its seeded pick: the bot never predicts which visitor really comes (R-239).
+ */
+export function sleighExpected(tier: SleighTier, team: any[], lastGuest: number | null): SleighReward {
+  const low = team.filter((m) => (m?.moveTier ?? 1) < 2).length;
+  const pool = [DELIBIRD, ARTICUNO];
+  if (team.some((m) => m && m.currentHp < m.maxHp)) pool.push(CELEBI);
+  if (low > 0) pool.push(JIRACHI);
+  const guests = pool.filter((u) => u !== lastGuest);
+  const reward = (u: number): SleighReward => {
+    const all = u === LUGIA;
+    return {
+      levels: u === DELIBIRD || all ? tier.candy : tier.levels,
+      guard: u === ARTICUNO || all ? tier.guard : 0,
+      hp: u === CELEBI || all ? tier.hp : 0,
+      moves: u === JIRACHI || all ? Math.min(tier.moves, low) : 0,
+    };
+  };
+  const p = lastGuest === LUGIA ? 0 : tier.miracle;
+  const out: SleighReward = { levels: 0, guard: 0, hp: 0, moves: 0 };
+  const keys = ['levels', 'guard', 'hp', 'moves'] as const;
+  for (const u of guests) {
+    const r = reward(u);
+    for (const k of keys) out[k] += ((1 - p) * r[k]) / guests.length;
+  }
+  const l = reward(LUGIA);
+  for (const k of keys) out[k] += p * l[k];
+  return out;
+}
+
+/** the team after the box, on copies, in the game's order (applySleighReward): guard, levels, heal, move tier */
+export function sleighVariant(team: any[], r: SleighReward, levels: (mon: any, n: number) => void): any[] {
+  const t = team.map(copy);
+  const guard = Math.round(r.guard);
+  const lv = Math.max(0, Math.round(r.levels));
+  let moves = Math.round(r.moves);
+  for (const m of t) {
+    if (!m) continue;
+    if (guard) m._runMaxHp = (m._runMaxHp || 0) + guard;
+    if (lv) levels(m, lv);
+    if (r.hp) m.currentHp = Math.min(m.maxHp, Math.max(0, m.currentHp) + Math.ceil((m.maxHp * r.hp) / 100));
+    if (moves > 0 && (m.moveTier ?? 1) < 2) {
+      m.moveTier = (m.moveTier ?? 1) + 1;
+      moves--;
+    }
+  }
+  return t;
+}

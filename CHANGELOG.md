@@ -4,6 +4,15 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+### Neu
+
+- **Weihnachtsexpress (Wochen-Challenge in 3.11):** Vor jedem Boss steht eine Geschenk-Box. Der Bot rechnet aus, ob er den Boss auch ohne sie sicher schlägt. Dann hebt er sie für ein größeres Geschenk auf, sonst öffnet er sie. Bisher blieb er hier mit „Unbekannter Bildschirm“ stehen (D-084).
+- **Wählst du selbst etwas im Spiel, während der Bot läuft, hält er an.** So spielt ihr nicht gegeneinander. Die Leiste sagt „Du hast selbst gewählt. Mit ▶ übernimmt der Bot wieder.“ Menüs ansehen, die Symbole rechts und ein Tippen auf freie Fläche stören ihn nicht (D-083).
+
+### Geändert
+
+- Die Benachrichtigung beim Anhalten ist deutsch und sagt, was zu tun ist, zum Beispiel „Unbekannter Bildschirm. Klick einmal selbst weiter, dann ▶.“ (D-083).
+
 ## [0.2.1] – 2026-12-23
 
 ### Behoben (Funde aus deinem Test)

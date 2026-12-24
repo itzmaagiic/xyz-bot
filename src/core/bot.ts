@@ -45,8 +45,8 @@ import { ladderLevel, noteLadderStart, normalizeLadder, readGymPicks, type Ladde
 import type { Decision, GameState } from './types';
 import type { Platform } from '../platform/types';
 import { type NotedError, noteError, noteRejection, onEveryNote, onNotedError, recentErrors } from './log/note';
-import { isPlayerInput, PLAYER_INPUT_EVENTS } from './player-input';
-import { errorPause, type PauseKind } from './pause-reason';
+import { isPlayerChoice, isPlayerInput, PLAYER_INPUT_EVENTS } from './player-input';
+import { errorPause, type PauseKind, pauseMessage } from './pause-reason';
 import { Watchdog } from './watchdog';
 import { BOT_VERSION } from './version';
 import { storageProblemText } from './storage-problem';
@@ -167,6 +167,16 @@ export class BotController {
       if (isPlayerInput(ev, doc.getElementById('pkbot-root'))) this.lastPlayerInput = Date.now();
     };
     for (const t of PLAYER_INPUT_EVENTS) doc.addEventListener(t, onInput, { capture: true, passive: true });
+    // R-213, D-083: a choice of the player in the game pauses the bot – the two never play against each other
+    doc.addEventListener(
+      'click',
+      (ev) => {
+        if (!isPlayerInput(ev, doc.getElementById('pkbot-root'))) return;
+        const el = ev.composedPath()[0];
+        if (el && (el as Node).nodeType === 1) this.playerClicked(el as Element);
+      },
+      { capture: true, passive: true },
+    );
     // R-199: handled errors are visible in the overlay log and the log export – also those noted before start-up
     // muted level: a handled error is information, not an alarm (UI review P2); real problems stay warn/error
     // the log shows each distinct error once, with its own time stamp; the run log counts every occurrence (R-253)
@@ -252,6 +262,17 @@ export class BotController {
   }
 
   /** Reads state without acting (used for the status display). */
+  /** R-213, D-083: the player clicked in the game (a trusted click outside the overlay) */
+  playerClicked(el: Element): void {
+    if (this.view.status !== 'running' || !isPlayerChoice(el)) return;
+    this.log.info('the player chose in the game – paused');
+    this.pause(
+      'Du hast selbst im Spiel gewählt. Der Bot hält an, damit ihr nicht gegeneinander spielt.',
+      false,
+      'user',
+    );
+  }
+
   private rosterLoaded = false;
   /** D-082: Date.now() of the player's last own input on the page, 0 = none yet */
   private lastPlayerInput = 0;
@@ -364,7 +385,8 @@ export class BotController {
     }
     this.rec(() => this.runs.suspend()); // paused minutes are no screen time
     this.emit();
-    if (notify && wasRunning && reason) noteRejection('bot:notify', this.notify('Pokelike bot paused', reason));
+    if (notify && wasRunning && reason)
+      noteRejection('bot:notify', this.notify('Pokelike-Bot hat angehalten', pauseMessage(kind)));
   }
 
   toggle(): void {

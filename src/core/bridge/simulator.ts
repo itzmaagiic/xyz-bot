@@ -17,8 +17,17 @@ import { noteError } from '../log/note';
 import { arenaLeagueSpecs, leagueBoost } from './league';
 import { questionOutcome } from '../data/question';
 import { releaseIndex } from './release';
-import { expectedBestOf, giftNodeVariant, giftVariant, type GiftDeps } from './gift-sim';
-import type { GiftSim } from '../strategy/gift';
+import {
+  expectedBestOf,
+  giftNodeVariant,
+  giftVariant,
+  SLEIGH_FALLBACK,
+  sleighExpected,
+  sleighVariant,
+  type GiftDeps,
+  type SleighTier,
+} from './gift-sim';
+import { SLEIGH_KINDS, type GiftSim } from '../strategy/gift';
 declare const state: any;
 declare function runBattle(p: any[], e: any[], items: any[], eItems: any[], log: any, cfg: any, passives: any[]): any;
 declare function getRngSeed(): number;
@@ -1008,6 +1017,8 @@ declare function giftJoinLevel(): number;
 declare function giftTargets(kind: string): any[];
 declare function t(key: string, args?: any): string;
 declare const TYPE_CHART: Record<string, unknown> | undefined;
+declare const SLEIGH_GIFTS: SleighTier[] | undefined;
+declare function giftLevels(m: any, n: number): void;
 
 /** The gift screen's phase; type and bird pick only differ in the (translated) title, so it is compared with t(). */
 function giftPhase(): GiftSim['phase'] {
@@ -1060,6 +1071,31 @@ export async function simulateGifts(req: GiftSimRequest): Promise<GiftSim> {
   const out: GiftSim = { phase: giftPhase(), options: [], restored: false };
   try {
     if (out.phase !== 'options' && out.phase !== 'types') return out;
+    if (req.kinds?.some((k) => SLEIGH_KINDS.includes(k))) {
+      // D-084: Christmas Express – the box opened with the expected visitor (never the seeded one, R-239) against
+      // the team as it is; both against the boss right behind the box
+      if (!req.kinds.includes('open') || !req.kinds.includes('pack') || !state?.challengeSleigh) return out;
+      const lv =
+        typeof giftLevels === 'function'
+          ? giftLevels
+          : typeof delibirdGiftLevels === 'function'
+            ? delibirdGiftLevels
+            : null;
+      const team: any[] = state.team ?? [];
+      const cur = await bossChain(0);
+      if (!lv || !cur || !team.length) return out;
+      const tiers =
+        typeof SLEIGH_GIFTS !== 'undefined' && Array.isArray(SLEIGH_GIFTS) && SLEIGH_GIFTS.length === 3
+          ? SLEIGH_GIFTS
+          : SLEIGH_FALLBACK;
+      const tier = tiers[Math.min(2, Math.max(0, state.sleighPacked | 0))]!;
+      const opened = sleighVariant(team, sleighExpected(tier, team, state.lastSleighGuest ?? null), lv);
+      const n = Math.max(8, Math.min(60, req.n ?? 24));
+      const rate = (t2: any[]) => chainRate(sb, projectTeam(t2, 0, false), cur.teams, n, 11, cur.metas);
+      out.options.push({ kind: 'open', value: rate(opened), targetIndex: -1, uid: null });
+      out.options.push({ kind: 'pack', value: rate(team), targetIndex: -1, uid: null });
+      return out;
+    }
     if (
       typeof delibirdGiftLevels !== 'function' ||
       typeof delibirdFittingItem !== 'function' ||

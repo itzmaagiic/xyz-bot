@@ -80,12 +80,40 @@ export function readGiftScreen(doc: Document): GiftScreen {
 
 const fmt = (v: number) => (v === Infinity ? 'always' : `${Math.round(v * 100)}`);
 
+/** D-084: the choices of the Christmas Express box (weekly challenge, v3.11) */
+export const SLEIGH_KINDS: readonly string[] = ['open', 'pack', 'skip', 'claim'];
+/** pack when the boss is won this often without the box … */
+export const SLEIGH_SAFE = 0.9;
+/** … or when the box adds less than this now (a bigger box later is worth more) */
+export const SLEIGH_GAIN = 0.03;
+
+const pct = (v: number) => `${Math.round(v * 100)} %`;
+
+function chooseSleigh(kinds: string[], sim: GiftSim | null): { selector: string; why: string } {
+  const sel = (k: string) => `#gift-choices .gift-card[data-gift="${k}"]`;
+  if (kinds.includes('claim')) return { selector: sel('claim'), why: "sleigh: take the visitor's gift (D-084)" };
+  if (kinds.includes('skip')) return { selector: sel('skip'), why: 'sleigh: skip the animation (D-084)' };
+  const v = new Map((sim?.phase === 'options' ? sim.options : []).map((o) => [o.kind, o.value]));
+  const open = v.get('open');
+  const pack = v.get('pack');
+  if (!kinds.includes('pack'))
+    return { selector: sel('open'), why: 'sleigh: open the box (it cannot be packed, D-084)' };
+  if (open == null || pack == null)
+    return { selector: sel('open'), why: 'sleigh: open the box (no simulation, D-084)' };
+  const odds = `boss ${pct(pack)} without the box, ${pct(open)} with it`;
+  if (pack >= SLEIGH_SAFE || open - pack < SLEIGH_GAIN)
+    return { selector: sel('pack'), why: `sleigh: pack the box for a bigger one (${odds}, D-084)` };
+  return { selector: sel('open'), why: `sleigh: open the box (${odds}, D-084)` };
+}
+
 export function chooseGift(
   screen: GiftScreen,
   sim: GiftSim | null,
   memo: GiftMemo | null,
 ): { selector: string; index?: number; why: string } | { pause: string } {
   if (screen.phase === 'options') {
+    if (screen.kinds.length && screen.kinds.every((k) => SLEIGH_KINDS.includes(k)))
+      return chooseSleigh(screen.kinds, sim);
     const unknown = screen.kinds.filter((k) => !KNOWN_GIFTS.includes(k));
     if (unknown.length) return { pause: `unknown Delibird gift "${unknown.join(', ')}" (R-010, D-078)` };
     const vals = new Map((sim?.phase === 'options' ? sim.options : []).map((o) => [o.kind, o]));

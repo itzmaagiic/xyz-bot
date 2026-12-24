@@ -936,3 +936,47 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - `tests/unit/detector.test.ts`, `tests/unit/engine.test.ts`: warten, schließen, der Selektor trifft genau den Schließen-Knopf und keinen Token-Knopf.
   - `tests/unit/player-input.test.ts`: Nur echte Eingaben außerhalb des Overlays zählen.
   - Live mit der Chrome-Erweiterung gegen 3.11: Der Spieler öffnet das Mega-Armband, dann startet der Bot. Er wartet mit „Spielmenü offen, wartet“, schließt das Menü nach 31 s und spielt weiter. Die Zahl der Mega-Token blieb 1.
+
+**D-083 – Wählt der Spieler selbst im Spiel, pausiert der Bot (R-213); Anhalte-Meldungen auf Deutsch** (2026-12-24, Auftrag „Werde fertig“, ruhendes Inkrement P3d teilweise aufgenommen)
+- Befund:
+  - R-213 war offen. Klickte der Spieler selbst, spielten Bot und Spieler gegeneinander. Der Bot klickte dann etwa einen anderen Weg als der Spieler.
+  - Seit D-082 kennt der Bot die echten Eingaben des Spielers.
+  - Bei der eigenen Durchsicht der Bildschirmfotos für UI-Review Runde 2 fiel auf: Die Benachrichtigung beim Anhalten war englisch und technisch („Pokelike bot paused: unknown screen …“).
+- Entscheidung:
+  - Ein echter Klick des Spielers auf ein Bedienelement des Spiels pausiert den laufenden Bot. Das gilt für Knöpfe, Kartenknoten und Wahlkarten. Die Leiste sagt dann: „Du hast selbst gewählt. Mit ▶ übernimmt der Bot wieder.“
+  - **Keine Wahl** ist (`isPlayerChoice`):
+    - ein Tippen auf leere Fläche, das auf dem iPhone das Blatt zuklappt (D-079);
+    - die Spielleiste oben und die Navigationssymbole (`#run-menu-toggle`, `.map-menu-icons`, `.nav-more` wie das Mega-Armband, Vollbild);
+    - alles in den Ansichts-Menüs aus D-082;
+    - Hinweise und das Tutorial.
+    Dort wartet der Bot wie in D-082 und spielt danach von selbst weiter.
+  - Die Klicks des Bots sind keine echten Ereignisse und lösen nie eine Pause aus. Klicks im Overlay zählen auch nicht.
+  - Die Texte für Halt-Grund und nächsten Schritt (`pauseHeadline`, `pauseAction`, `pauseMessage`) liegen jetzt in `core/pause-reason.ts`. Overlay-Leiste und Benachrichtigung nutzen dieselben Sätze. Die Benachrichtigung heißt „Pokelike-Bot hat angehalten“ und sagt zum Beispiel „Unbekannter Bildschirm. Klick einmal selbst weiter, dann ▶.“. Der technische Grund bleibt im Log.
+- Weiter ruhend: R-214 (fremden Run übernehmen nur nach Bestätigung), R-108, R-109 und R-229.
+- Prüfung: `tests/unit/player-input.test.ts` (Wahl gegen Ansehen auf echten Fixtures, Bot pausiert nur beim Laufen und nur bei einer Wahl), `tests/unit/pause-notify.test.ts`.
+
+**D-084 – Weihnachtsexpress: Box öffnen oder aufheben nach der Chance gegen den nächsten Boss** (2026-12-24, Fund im Live-Test `v311c`)
+- Befund:
+  - Die Wochen-Challenge ist seit 3.11 der „Weihnachtsexpress“ (`christmas-express`, `state.challengeSleigh`, Endlos-Karten mit Stufe). Vor jedem Boss steht eine Geschenk-Box. Sie nutzt denselben Bildschirm `#gift-screen` wie Botogels Bescherung, hat aber die Karten `data-gift="open"` („Box öffnen“) und `"pack"` („Aufheben“).
+  - Nach dem Öffnen erscheint ein Gast mit `"skip"` (überspringt die Animation) und danach `"claim"`.
+  - Der Bot kannte diese Karten nicht und hielt mit „Unbekannter Bildschirm“ an. Laut R-010 war das richtig, aber es kostete den Run.
+- Spielregel (Spielcode `showSleighStop`, `sleighVisitor`, `sleighReward`, `SLEIGH_GIFTS`):
+  - Aufheben erhöht die nächste Box. Möglich ist das bis 3 Geschenke, nicht auf der letzten Karte.
+  - Der Gast hängt von der Box ab:
+    - Botogel bringt Bonbon-Level (2, 4 oder 8).
+    - Arktos bringt Level und zusätzliche KP für den Run (4, 9 oder 18).
+    - Celebi kommt nur, wenn jemand verletzt ist, und heilt 40, 70 oder 100 %.
+    - Jirachi kommt nur bei schwachen Attacken und hebt sie an.
+    - Lugia bringt alles, mit 4, 10 oder 20 % Chance.
+    - Der Gast vom letzten Mal kommt nicht wieder.
+  - Der Lohn wächst stärker als die Zahl der Boxen: 3 Boxen auf einmal bringen 6 bis 8 Level, 3 Boxen einzeln geöffnet zusammen nur 3 bis 6.
+- Entscheidung:
+  - Die Bridge rechnet den **erwarteten** Lohn der Box aus, als Mittel über die möglichen Gäste. Den echten Gast liest der Bot nie vorher aus (`sleighVisitor` ist ausgelost, R-239).
+  - Sie spielt das Team mit diesem Lohn (auf Kopien, Level über die Spielfunktion `giftLevels`) und ohne ihn gegen den Boss direkt hinter der Box.
+  - Der Bot **hebt auf**, wenn das Team den Boss auch ohne Box in mindestens 90 % der Simulationen schlägt oder die Box jetzt weniger als 3 Prozentpunkte bringt. Sonst **öffnet** er.
+  - Ohne Simulation oder wenn Aufheben nicht geht, öffnet er immer. Das ist der sichere Weg.
+  - Danach überspringt er die Animation und nimmt das Geschenk an.
+- Warum so:
+  - Ein Run der Wochen-Challenge endet mit der ersten Niederlage. Ein Level zu wenig vor einem knappen Boss kostet mehr als eine größere Box später.
+  - Ist der Boss sicher, lohnt das Sparen, weil der Lohn überproportional wächst.
+- Prüfung: `tests/unit/gift.test.ts` („Christmas Express box“: Lesen, Aufheben gegen Öffnen, Annehmen, Erwartungswert wie im Spiel, Team-Kopie). Live: `sleigh1`.

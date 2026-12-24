@@ -37,3 +37,50 @@ const ERROR_RE = new RegExp(`^(?:⏸\\s*)?(${Object.values(PREFIX).join('|')}): 
 export function isErrorPause(reason: string | null | undefined): boolean {
   return !!reason && ERROR_RE.test(reason);
 }
+
+/** German headline for a pause, by its kind (R-254): problems say so, wanted pauses don't */
+export function pauseHeadline(kind: PauseKind | null): string {
+  switch (kind) {
+    case 'user':
+      return 'Du hast selbst gewählt'; // R-213: a 'user' pause with a reason comes from the player's own choice
+    case 'finished':
+      return 'Run beendet';
+    case 'config':
+      return 'Einstellung passt nicht zum Spielstand';
+    case 'unsupported':
+      return 'Unbekannter Bildschirm';
+    case null:
+      return 'Pausiert';
+    default:
+      return 'Der Bot hat angehalten';
+  }
+}
+
+/** D-079: what the user does next after a stop – one plain sentence, null when nothing is to do */
+export function pauseAction(kind: PauseKind | null): string | null {
+  switch (kind) {
+    case 'user':
+      return 'Mit ▶ übernimmt der Bot wieder.';
+    case 'unsupported':
+      return 'Klick einmal selbst weiter, dann ▶.';
+    case 'config':
+      return 'Prüf die Einstellungen, dann ▶.';
+    case 'failing':
+      return 'Mach diesen Schritt einmal selbst, dann ▶.';
+    case 'stalled':
+      return 'Prüf, ob das Spiel noch reagiert, dann ▶.';
+    case 'blocked':
+      return 'Das macht der Bot nie allein. Mach es selbst oder lass es, dann ▶.';
+    case 'inconsistent':
+    case 'internal':
+      return 'Tipp auf ▶. Kommt es wieder: Log kopieren (Mehr).';
+    default:
+      return null;
+  }
+}
+
+/** the pause in one plain German sentence pair: what happened and what to do (notification, R-101) */
+export function pauseMessage(kind: PauseKind | null): string {
+  const todo = pauseAction(kind);
+  return todo ? `${pauseHeadline(kind)}. ${todo}` : pauseHeadline(kind);
+}
