@@ -177,7 +177,7 @@ export function buildSettingsForm(
     'Platz des Overlays',
     s.overlayDock,
     [
-      ['auto', 'Automatisch (verdeckt am wenigsten)'],
+      ['auto', 'Automatisch'],
       ['bottom', 'Immer unten'],
       ['top', 'Immer oben'],
     ],

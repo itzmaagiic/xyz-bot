@@ -1100,3 +1100,13 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - `tests/unit/dock.test.ts` („dock round 2“, 6 Tests).
   - Neu: `tests/e2e/cover.spec.ts`. 22 Spielbildschirme und Menüs auf 4 Viewports, je beim Start und nach dem Scrollen aller Listen ans Ende. Keine Mitte eines antippbaren Spielknopfs liegt unter dem Overlay. Stand: 88/88 bestanden, Bilder unter `test-results/cover/`.
   - Gegenprobe: Die Messung des Reviewers ergab vorher 7 P0. Mit dem neuen Stand fand sie auf dem Desktop noch 3 Randtreffer von 131 Szenen, alle nach dem Scrollen ans Ende und keiner in der Mitte.
+- **Nachtrag 2026-12-24, P1-Funde aus Runde 2:**
+  - **Kein Springen:** Öffnet oder schließt der Spieler das Blatt oder wechselt er den Reiter, bleibt die Leiste auf ihrer Seite, nur das Blatt wächst. Das gilt, bis der Bildschirm wechselt oder gescrollt wird. Start/Pause bewegt sich dabei um höchstens 4 px (`cover.spec.ts`, „no jump“).
+  - **„Zuletzt“ auf Deutsch:** `src/ui/explain.ts` übersetzt die häufigsten Begründungen in einen Satz, etwa „Kampf gestartet, Siegchance 33 %“ oder „Weg Fang → Trainer → Kampf … · Sieg gegen Pryce 100 %“. Unbekanntes bleibt wörtlich. Die Begründung des Bots erscheint nach einem Tippen.
+  - **Spielmenü:** Leiste und „Zuletzt“ sagen, wann der Bot ein unbenutztes Menü schließt („Wartet auf dich · Menü schließt in 25 s“).
+  - **Reihenfolge im Run-Reiter:** erst Halt und Speicherproblem, dann die Run-Karte, dann Hinweise (Version, Reset ohne Rückfrage, Tempo).
+  - **Weitere Kleinigkeiten:**
+    - Die Rückfrage zum Tempo scrollt sich ins Bild.
+    - Die Option heißt kurz „Automatisch“.
+  - **iPhone quer:** Ein Touch-Gerät mit höchstens 520 px Höhe gilt als Telefon. Das Blatt startet eingeklappt, die Leiste und die Pille gelten wie hochkant.
+  - **Scrollbare Listen genauer:** Ein Knopf kostet nur dann ein Viertel, wenn sich die Liste vom Rand der Leiste weg noch scrollen lässt. Eine Leiste unten braucht dafür Platz nach unten, eine Leiste oben Platz nach oben. Am Ende der Liste zählt er voll.

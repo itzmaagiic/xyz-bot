@@ -132,6 +132,15 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-12-24 · UI-Review Runde 2, P1-Funde (D-089 Nachtrag, R-182 🟡):
+  - **Kein Springen:** Aufklappen und Reiterwechsel lassen Start/Pause an seinem Platz (höchstens 4 px, `cover.spec.ts` „no jump“).
+  - **„Zuletzt“ auf Deutsch** (`src/ui/explain.ts`, 15 Tests), die Begründung des Bots nach einem Tippen. Im Spielmenü zählt die Leiste herunter, bis der Bot es schließt.
+  - **Run-Karte vor den Hinweisen.** Die Tempo-Rückfrage scrollt sich ins Bild, die Option heißt kurz „Automatisch“. iPhone quer gilt als Telefon.
+  - **Scrollbare Listen:** Ein Knopf zählt nur dann ein Viertel, wenn sich die Liste vom Rand der Leiste weg noch scrollen lässt.
+  - **Prüfungen:**
+    - vitest 789/789, eslint, prettier, check:docs und Build grün.
+    - Playwright 165 bestanden, 10 gewollt übersprungen. Davon cover 97/97.
+  - **Offen:** Team-KP in der Leiste (P1-6), Toast bei verstecktem Overlay (P1-9), P2-Funde, Screenshots unter `docs/screenshots/` (R-183), dann Runde 3.
 - 2026-12-24 · Auftrag „Werde fertig“, erste Schritte:
   - **Eigene Wahl des Spielers pausiert den Bot (D-083, R-213 ✅):** Ein echter Klick auf Knopf, Kartenknoten oder Wahlkarte hält den laufenden Bot an. Menüs ansehen, die Symbole rechts, Hinweise und ein Tippen auf freie Fläche zählen nicht. Belegt durch Unit-Tests auf echten Fixtures und einen E2E-Test mit echtem Klick.
   - **Benachrichtigung deutsch (D-083, R-101):** „Pokelike-Bot hat angehalten“ mit demselben Satz wie die Leiste, etwa „Unbekannter Bildschirm. Klick einmal selbst weiter, dann ▶.“

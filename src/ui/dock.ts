@@ -22,6 +22,10 @@ export interface Rect {
   hard?: boolean;
   /** a region (a scrolling list), not a control: covering it costs its weight × (1 + covered share), no centre */
   region?: boolean;
+  /** D-089: in a list the player can still scroll this far down / up (px) – then a bar at the bottom / top
+   *  covers it only until the player scrolls, and it costs a quarter */
+  roomDown?: number;
+  roomUp?: number;
 }
 
 export interface Dock {
@@ -45,8 +49,8 @@ const GAP = 8;
 const HARD = 1e6;
 const CENTRE = 100;
 
-/** what covering the targets costs (see the head comment) */
-export function coverCost(box: Rect, targets: Rect[]): number {
+/** what covering the targets costs (see the head comment); `side` = where the box is anchored */
+export function coverCost(box: Rect, targets: Rect[], side?: Dock['side']): number {
   let cost = 0;
   for (const t of targets) {
     const a = overlapArea(box, t);
@@ -55,7 +59,8 @@ export function coverCost(box: Rect, targets: Rect[]): number {
       cost += HARD;
       continue;
     }
-    const w = t.weight ?? 1;
+    const room = side === 'bottom' ? (t.roomDown ?? 0) : side === 'top' ? (t.roomUp ?? 0) : 0;
+    const w = (t.weight ?? 1) * (room > 4 ? 0.25 : 1);
     if (w <= 0) continue;
     const cx = (t.left + t.right) / 2;
     const cy = (t.top + t.bottom) / 2;
@@ -82,6 +87,8 @@ export function chooseDock(o: {
   open?: boolean;
   /** the smallest height an open panel is cut to (bar plus a readable part of the sheet) */
   minH?: number;
+  /** only the sheet opened or closed on the same screen: the bar keeps this side (no jump under the thumb) */
+  lockSide?: Dock['side'] | null;
 }): Dock {
   const targets = o.targets.filter((t) => t.hard || (t.weight ?? 1) > 0);
   const cands: Dock[] = [];
@@ -98,6 +105,10 @@ export function chooseDock(o: {
     for (const x of ['left', 'right'] as const)
       for (const side of ['bottom', 'top'] as const)
         cands.push({ side, x, y: side === 'bottom' ? o.vh - o.h - 2 * GAP : 2 * GAP });
+  }
+  if (o.lockSide) {
+    const kept = cands.filter((c) => c.side === o.lockSide);
+    if (kept.length) cands.splice(0, cands.length, ...kept);
   }
   const edge = o.mobile ? GAP : 2 * GAP;
   const boxOf = (c: Dock, h: number, w = o.mobile && !c.compact ? o.vw - 2 * GAP : o.w): Rect => {
@@ -130,7 +141,7 @@ export function chooseDock(o: {
   let bestH = o.h;
   for (const c of cands) {
     const h = fit(c);
-    const s = coverCost(boxOf(c, h), targets);
+    const s = coverCost(boxOf(c, h), targets, c.side);
     const better =
       s < bestScore - 1e-6 || (Math.abs(s - bestScore) <= 1e-6 && (h > bestH || (h === bestH && pref(c) < pref(best))));
     if (better) {
@@ -150,10 +161,10 @@ export function chooseDock(o: {
     if (bar > hardBar) ys.push({ side: 'top', y: bar + GAP });
     let pillBest: Dock | null = null;
     let pillScore = Infinity;
-    for (const { side, y } of ys)
+    for (const { side, y } of ys.filter((p) => !o.lockSide || p.side === o.lockSide))
       for (const x of ['right', 'left'] as const) {
         const c: Dock = { side, y, x, compact: true };
-        const s = coverCost(boxOf(c, p.h, p.w), targets);
+        const s = coverCost(boxOf(c, p.h, p.w), targets, side);
         if (s < pillScore - 1e-6) {
           pillBest = c;
           pillScore = s;

@@ -135,3 +135,27 @@ test.describe('the bar covers no game control (R-002, D-089)', () => {
     });
   }
 });
+
+// UI review round 2 (P1): Start/Pause stays under the thumb – opening the sheet or another tab moves no button
+test.describe('no jump of Start/Pause (UI review round 2)', () => {
+  test.skip(!existsSync(join(CSS, 'main.css')), 'game CSS missing – run `npm run fetch:game-css` (D-089)');
+  for (const fx of ['title', 'map', 'chal-select']) {
+    test(`${fx}: opening the sheet and switching tabs keeps Start/Pause in place`, async ({ page }) => {
+      test.skip((page.viewportSize()?.width ?? 1000) > 520, 'phone only: the desktop panel starts open');
+      await open(page, fx);
+      const at = async () => (await page.locator('#pk-toggle').boundingBox())!;
+      const before = await at();
+      await page.locator('#pkbot-root .hud-main').click();
+      await expect(page.locator('#pkbot-root .panel')).toHaveClass(/\bopen\b/);
+      await page.waitForTimeout(300);
+      const opened = await at();
+      // the pill is 4 px lower than the bar – no jump the thumb notices
+      expect(Math.abs(opened.y - before.y), 'after opening').toBeLessThanOrEqual(4);
+      for (const tab of ['goals', 'settings', 'run']) {
+        await page.locator(`#pkbot-root [data-tab="${tab}"]`).click();
+        await page.waitForTimeout(250);
+        expect(Math.abs((await at()).y - before.y), `tab ${tab}`).toBeLessThanOrEqual(4);
+      }
+    });
+  }
+});

@@ -24,12 +24,24 @@ import { noteRejection } from '../core/log/note';
 import { isErrorKind, pauseAction, pauseHeadline, pauseMessage } from '../core/pause-reason';
 import { chooseDock, type Dock, type Rect } from './dock';
 import { GAME_MENUS } from '../core/screens/detector';
+import { explainLast } from './explain';
+
+/** a phone: narrow, or a touch screen lying on its side – landscape starts folded too (UI review round 2) */
+function isPhone(win: Window | null | undefined): boolean {
+  if (!win) return false;
+  if ((win.innerWidth || 1000) <= 520) return true;
+  const coarse = typeof win.matchMedia === 'function' && win.matchMedia('(pointer: coarse)').matches;
+  return coarse && (win.innerHeight || 1000) <= 520;
+}
 
 /** D-079: what the bot does right now, in plain German (line 2 of the bar while it runs), null when unknown */
-function activity(screen: string, boss: string | null): string | null {
+function activity(screen: string, boss: string | null, last = ''): string | null {
   // the bot reports the overlay by its element id (view.screen = "map + evo-overlay")
   const [kind, overlay] = screen.split(' + ');
-  if (overlay && GAME_MENUS.has(overlay)) return 'Spielmenü offen, wartet';
+  // D-082 + UI review round 2: the countdown until the bot closes a game menu nobody uses
+  const left = last.match(/closes in (\d+) s/);
+  if (overlay && GAME_MENUS.has(overlay))
+    return left ? `Wartet auf dich · Menü schließt in ${left[1]} s` : 'Spielmenü offen, wartet';
   switch (overlay) {
     case 'evo-overlay':
     case 'eevee-choice-overlay':
@@ -229,6 +241,8 @@ button.primary svg { margin-right: 8px; }
 .hp i.mid { background: var(--gold); } .hp i.low { background: var(--bad); }
 .now { margin:0; overflow-wrap: break-word; max-height: calc(3 * 1.45em); overflow:hidden; cursor:pointer; }
 .now.full { max-height:none; }
+/* the bot's own reason (English, technical) only on a tap – the German sentence comes first (UI review 2) */
+.now .raw { display:none; } .now.full .raw { display:block; color: var(--muted); font-size:12px; margin-top:4px; }
 .lbl { color: var(--muted); }
 .kv { display:grid; grid-template-columns: auto 1fr; gap:8px 12px; font-size:14px; }
 .kv .ln { display:block; }
@@ -259,7 +273,8 @@ select:disabled { opacity:.5; }
 .chev { transition: transform .15s ease; }
 .dock-bottom.open .chev, .dock-top:not(.open) .chev { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
-@media (max-width: 520px) {
+/* a phone: narrow, or a touch screen on its side (landscape, UI review round 2) */
+@media (max-width: 520px), (pointer: coarse) and (max-height: 520px) {
   .panel { left:8px; right:8px; width:auto; font-size:16px; }
   /* the open sheet plus the bar take at most half the screen (D-079 review) */
   .pane { max-height: max(160px, calc(50vh - 128px)); max-height: max(160px, calc(50dvh - 128px));
@@ -293,6 +308,10 @@ export class Overlay {
   /** D-089: height of the bar, the tabs and the borders of the open panel (all but the visible pane) */
   private paneChrome = 0;
   private scrollTimer = 0;
+  /** the side the bar keeps while only the sheet changes on one screen (cleared by a new screen or scrolling) */
+  private sheetLock: { screen: string; side: Dock['side'] } | null = null;
+  /** the player's own tap opened/closed the sheet or changed the tab (not the automatic fold on a phone) */
+  private userSheet = false;
   /** desktop: a panel the user dragged stays where it is */
   private dragged = false;
   private dragEnd = 0;
@@ -337,7 +356,7 @@ export class Overlay {
     this.doc.addEventListener(
       'pointerdown',
       (e) => {
-        if (!e.isTrusted || (this.doc.defaultView?.innerWidth ?? 1000) > 520) return;
+        if (!e.isTrusted || !isPhone(this.doc.defaultView)) return;
         if (e.composedPath().includes(this.host)) return;
         if (this.last && !this.last.settings.overlayCollapsed)
           noteRejection('overlay:fold', this.bot.updateSettings({ overlayCollapsed: true }));
@@ -355,6 +374,7 @@ export class Overlay {
         this.scrollTimer = win.setTimeout(() => {
           this.scrollTimer = 0;
           this.dockAt = 0;
+          this.sheetLock = null; // the game's content moved: the bar may move as well
           if (this.last && !this.choosing()) this.place(this.last);
         }, 200);
       },
@@ -424,7 +444,7 @@ export class Overlay {
     this.last = v;
     // R-150, D-079: on a phone the game comes first – the sheet folds away on the first render and whenever the bot
     // starts. A stop never unfolds it (it would cover the game's buttons): the bar itself says why and what to do.
-    const mobile = (this.doc.defaultView?.innerWidth ?? 1000) <= 520;
+    const mobile = isPhone(this.doc.defaultView);
     const was = this.prevStatus;
     this.prevStatus = v.status;
     const fold = was == null || (was !== v.status && v.status === 'running');
@@ -470,6 +490,7 @@ export class Overlay {
         b.textContent = t.label;
         b.onclick = () => {
           this.tab = t.id;
+          this.userSheet = true;
           this.redraw();
         };
         tabs.appendChild(b);
@@ -552,7 +573,7 @@ export class Overlay {
       subEl.textContent = pauseMessage(v.pauseKind);
     } else {
       const act =
-        (v.status === 'running' ? activity(v.screen, r?.boss ?? null) : null) ??
+        (v.status === 'running' ? activity(v.screen, r?.boss ?? null, v.lastDecision) : null) ??
         (r?.boss
           ? `${r.stage != null ? `Etappe ${r.stage + 1}/${r.stages} · ` : ''}${r.boss}`
           : (r?.title ?? challengeTitle(v.settings)));
@@ -574,6 +595,7 @@ export class Overlay {
     main.appendChild(subEl);
     const flip = () => {
       if (Date.now() - this.dragEnd < 400) return;
+      this.userSheet = true; // the player opened or closed the sheet: the bar stays under the thumb
       noteRejection('overlay:collapse', this.bot.updateSettings({ overlayCollapsed: open }));
     };
     main.onclick = flip;
@@ -608,6 +630,8 @@ export class Overlay {
     if (v.pauseReason && v.status !== 'running') pane.appendChild(this.pauseBox(v));
     if (v.storageProblem)
       pane.appendChild(this.h('div', { class: 'alert bad', id: 'pk-storage', role: 'status' }, v.storageProblem));
+    // the run comes first, the hints below it (UI review round 2)
+    pane.appendChild(this.runBox(v));
     if (v.versionWarning) {
       const w = this.h('div', { class: 'alert bad', id: 'pk-version' }, v.versionWarning + ' ');
       const ack = this.h('button', { id: 'pk-ack-version' }, 'Version bestätigen');
@@ -624,11 +648,13 @@ export class Overlay {
         ),
       );
     if (v.speedSuggestions.length) pane.appendChild(this.speedBox(v.speedSuggestions));
-    pane.appendChild(this.runBox(v));
-    const now = this.h('p', { class: this.nowFull ? 'now full' : 'now', title: 'Antippen für den ganzen Text' });
+    const now = this.h('p', { class: this.nowFull ? 'now full' : 'now', title: 'Antippen für die Begründung' });
+    const raw = v.lastDecision.replace(/^[a-zA-Z]+: /, '');
     now.append(
       this.h('span', { class: 'lbl' }, 'Zuletzt: '),
-      this.h('span', { id: 'pk-decision' }, v.lastDecision.replace(/^[a-zA-Z]+: /, '')),
+      this.h('span', { id: 'pk-why' }, v.lastDecision ? explainLast(v.lastDecision) : 'noch nichts'),
+      // the live test and the log read the bot's own words here
+      this.h('span', { id: 'pk-decision', class: 'raw' }, raw),
     );
     now.onclick = () => {
       this.nowFull = !this.nowFull;
@@ -762,13 +788,19 @@ export class Overlay {
     const key = `${v.screen}|${v.settings.overlayCollapsed ? 0 : 1}|${this.tab}|${v.settings.overlayDock}`;
     if (this.dock && key === this.dockKey && now - this.dockAt < 1500) return this.applyDock(this.dock);
     const sameScreen = v.screen === this.dockScreen;
+    // UI review round 2: opening or closing the sheet, or another tab, keeps the bar where it is – only the sheet
+    // grows or shrinks; Start/Pause stays under the thumb
+    const sheetOnly =
+      sameScreen && !!this.dock && this.dockKey.split('|')[3] === v.settings.overlayDock && this.dockKey !== key;
+    if (sheetOnly && this.userSheet && this.dock) this.sheetLock = { screen: v.screen, side: this.dock.side };
+    else if (this.sheetLock && this.sheetLock.screen !== v.screen) this.sheetLock = null;
     // D-089: measure the full panel – without the pill and without a cut sheet (no paint happens in between)
     this.panel.classList.remove('pill');
     this.panel.style.removeProperty('--pane-fit');
     const rect = this.panel.getBoundingClientRect();
     const vw = win.innerWidth || this.doc.documentElement.clientWidth || 390;
     const vh = win.innerHeight || this.doc.documentElement.clientHeight || 664;
-    const mobile = vw <= 520;
+    const mobile = isPhone(win);
     const h = rect.height || 64;
     const open = !v.settings.overlayCollapsed;
     const pane = this.root.querySelector('.pane:not([hidden])') as HTMLElement | null;
@@ -789,11 +821,13 @@ export class Overlay {
         current: sameScreen ? (this.dock?.side ?? null) : null,
         currentX: this.dock?.x ?? null,
         pill: { w: Math.min(PILL.w, vw / 2 - 12), h: PILL.h },
+        lockSide: this.sheetLock?.side ?? null,
         open,
         // the bar, the tabs and a readable part of the sheet
         minH: Math.min(h, this.paneChrome + 160),
       });
     }
+    this.userSheet = false;
     this.dockAt = now;
     this.dockKey = key;
     this.dockScreen = v.screen;
@@ -859,8 +893,12 @@ export class Overlay {
           : 1;
       const list = hard ? null : scroller(el);
       if (list) regions.add(list);
-      const weight = list ? base / 4 : base;
-      targets.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, weight, hard });
+      // how far the player can still scroll that list – a control can be scrolled out from under the bar only
+      // away from it: up from under a bar at the bottom (room down), down from under one at the top (room up)
+      const room = list
+        ? { roomDown: list.scrollHeight - list.clientHeight - list.scrollTop, roomUp: list.scrollTop }
+        : {};
+      targets.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, weight: base, hard, ...room });
     }
     // the visible part of such a list still counts as a whole: at the end of the list its last controls stay put
     for (const el of regions) {
@@ -882,7 +920,7 @@ export class Overlay {
   private applyDock(d: Dock): void {
     const s = this.panel.style;
     const win = this.doc.defaultView;
-    const mobile = (win?.innerWidth ?? 1000) <= 520;
+    const mobile = isPhone(win);
     this.panel.classList.toggle('dock-bottom', d.side === 'bottom');
     this.panel.classList.toggle('dock-top', d.side === 'top');
     this.panel.classList.toggle('pill', !!d.compact);
@@ -1044,6 +1082,8 @@ export class Overlay {
       b.onclick = () => {
         this.confirmKeys = keys;
         this.redraw();
+        // the question starts above the fold of a small phone – show its first line (UI review round 2)
+        this.root.getElementById('pk-speed')?.scrollIntoView?.({ block: 'nearest' });
         noteRejection('overlay:refresh', this.bot.refresh());
       };
       box.appendChild(b);
@@ -1081,7 +1121,7 @@ export class Overlay {
   private makeDraggable(handle: HTMLElement): void {
     handle.addEventListener('pointerdown', (ev) => {
       const view = this.doc.defaultView;
-      if (!view || view.innerWidth <= 520) return;
+      if (!view || isPhone(view)) return;
       if ((ev.target as HTMLElement).closest('button')) return;
       const r = this.panel.getBoundingClientRect();
       const dx = ev.clientX - r.left;

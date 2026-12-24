@@ -128,7 +128,12 @@ export function decide(state: GameState, doc: Document, s: BotSettings, mem: Eng
         const id = screen.overlayId ?? '';
         const idle = state.userIdleMs ?? Infinity;
         if (idle < MENU_GRACE_MS)
-          return { kind: 'wait', ms: 1000, why: `game menu ${id} open – the player uses it, the bot waits` };
+          return {
+            kind: 'wait',
+            ms: 1000,
+            // UI review round 2: say when the bot closes it, so nobody loses the menu without warning
+            why: `game menu ${id} open – the player uses it, the bot waits (closes in ${Math.ceil((MENU_GRACE_MS - idle) / 1000)} s without input)`,
+          };
         return {
           kind: 'click',
           selector: `#${id} .game-modal-header .btn-icon-close`,

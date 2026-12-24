@@ -110,3 +110,45 @@ describe('dock round 2 (R-002, R-155, D-089)', () => {
     expect(overlapArea(box, icons)).toBe(0);
   });
 });
+
+describe('dock: no jump when the sheet opens (UI review round 2)', () => {
+  it('opening the sheet on the same screen keeps the side, only the sheet is cut', () => {
+    const safari = { vw: 390, vh: 664, w: 374, mobile: true };
+    const hardBar = { ...r(0, 0, 390, 44), hard: true };
+    const cards = [r(8, 330, 180, 120), r(200, 330, 180, 120)].map((x) => ({ ...x, weight: 3 }));
+    // free: the top would be the better place for the open sheet, but the bar was at the bottom
+    const free = chooseDock({ ...safari, h: 420, targets: [hardBar, ...cards], open: true, minH: 224 });
+    expect(free.side).toBe('top');
+    const kept = chooseDock({
+      ...safari,
+      h: 420,
+      targets: [hardBar, ...cards],
+      open: true,
+      minH: 224,
+      lockSide: 'bottom',
+    });
+    expect(kept.side).toBe('bottom');
+    expect(kept.maxH).toBeGreaterThanOrEqual(224);
+  });
+});
+
+describe('dock: a list the player can still scroll (D-089)', () => {
+  it('covering a card at the bottom is cheap only while the list can still scroll down', () => {
+    const phone = { vw: 390, vh: 664, w: 374, h: 66, mobile: true, pill: { w: 176, h: 60 } };
+    const hardBar = { ...r(0, 0, 390, 44), hard: true };
+    const search = { ...r(16, 60, 300, 40), weight: 2 }; // filters at the top, not in the list
+    // the start of the list: room to scroll down, none up
+    const upper = { ...r(8, 110, 374, 460), weight: 3, roomDown: 400, roomUp: 0 };
+    const low = { ...r(200, 580, 180, 80), weight: 3, roomDown: 400, roomUp: 0 };
+    expect(chooseDock({ ...phone, targets: [hardBar, search, upper, low] }).side).toBe('bottom');
+    // the end of the list: the last row stays where it is – the bottom is expensive, the top is cheap now
+    const end = [
+      hardBar,
+      search,
+      { ...upper, roomDown: 0, roomUp: 400 },
+      { ...low, roomDown: 0, roomUp: 400 },
+      { ...r(8, 580, 180, 80), weight: 3, roomDown: 0, roomUp: 400 },
+    ];
+    expect(chooseDock({ ...phone, targets: end }).side).toBe('top');
+  });
+});
