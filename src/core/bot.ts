@@ -9,6 +9,7 @@ import {
   type PlanDecision,
 } from './strategy/plan';
 import type { ChallengeInfo } from './bridge/challenge-info';
+import { sanitizeSnapshot } from './log/snapshot';
 import { adoptRun, normalizeOwnRuns, OWN_RUNS_KEY, START_SCREENS, takeoverCheck } from './takeover';
 import { ForbiddenActionError, setResetUnguarded } from './actions/guard';
 import { Actor, humanDelay, resolve, sleep } from './actions/actor';
@@ -408,6 +409,8 @@ export class BotController {
     if (reason) {
       this.log.warn(`paused: ${reason}`);
       this.rec(() => this.runs.pause(kind, reason));
+      // R-215, D-088: an unknown screen leaves a cleaned copy of the page for a new fixture (in "Runs exportieren")
+      if (kind === 'unsupported') this.rec(() => this.runs.snapshot(this.view.screen, sanitizeSnapshot(this.doc).html));
     }
     this.rec(() => this.runs.suspend()); // paused minutes are no screen time
     this.emit();

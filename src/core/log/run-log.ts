@@ -106,11 +106,20 @@ export interface RunSummary {
   dropped: number;
 }
 
+/** R-215, D-088: a cleaned page copy of a screen the bot does not know – material for a new fixture */
+export interface RunSnapshot {
+  t: string;
+  run_id: string | null;
+  screen: string;
+  html: string;
+}
+
 export interface RunExport {
   format: 'pkbot-runs/1';
   exported: string;
   bot_version: string | null;
   runs: { summary: RunSummary; decisions: DecisionLine[] }[];
+  snapshots?: RunSnapshot[];
 }
 
 interface RunRecord {
@@ -160,6 +169,7 @@ export class RunRecorder {
   private screenSince = 0;
   /** boss of the last map simulation – valid only for that map and eliteIndex (Top-4 chain, failed sims) */
   private bossAt: { name: string; map: number; elite: number } | null = null;
+  private snaps: RunSnapshot[] = [];
 
   constructor(
     private readonly o: {
@@ -291,6 +301,11 @@ export class RunRecorder {
     book.base.set(key, e.count);
   }
 
+  /** R-215, D-088: keeps the newest 3 snapshots (each already cleaned, see core/log/snapshot.ts) */
+  snapshot(screen: string, html: string): void {
+    this.snaps = [...this.snaps, { t: iso(this.now()), run_id: this.open?.id ?? null, screen, html }].slice(-3);
+  }
+
   count(key: 'watchdogRereads'): void {
     if (this.open) this.open.counts[key]++;
   }
@@ -305,6 +320,7 @@ export class RunRecorder {
       exported: iso(this.now()),
       bot_version: this.o.botVersion ?? null,
       runs: this.runs.map((r) => ({ summary: this.summary(r), decisions: [...r.lines] })),
+      ...(this.snaps.length ? { snapshots: [...this.snaps] } : {}),
     };
   }
 

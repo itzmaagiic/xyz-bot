@@ -95,3 +95,48 @@ describe('writeRunDirs (R-007)', () => {
     expect(exportFileName(Date.UTC(2026, 10, 26, 20, 15, 30))).toBe('pkbot-runs-20261126-201530.json');
   });
 });
+
+// R-215, D-088: the cleaned page copy of an unknown screen travels with its run and passes the same secret scan
+describe('snapshots of unknown screens (R-215)', () => {
+  function withSnapshot(html: string) {
+    let t = Date.UTC(2026, 11, 24, 10, 0, 0);
+    const r = new RunRecorder({
+      context: () => ({ profile: {}, mode: { setting: 'challenge', region: 1, variant: 'classic' } }),
+      now: () => t,
+      rand: () => 0.5,
+    });
+    const st = {
+      screen: { kind: 'map' as const, screenId: 'map-screen', overlay: null, overlayId: null, signature: 'm' },
+      run: null,
+      version: '3.11',
+      settings: null,
+      bridge: true,
+    };
+    r.record({ kind: 'click', selector: '#a', why: 'route' }, st);
+    t += 1000;
+    r.pause('unsupported', 'unknown screen "x"');
+    for (let i = 0; i < 4; i++) r.snapshot(`unknown + x${i}`, html.replace('X', String(i)));
+    return r.exportBundle();
+  }
+
+  it('keeps the newest 3 in the export and writes them into the run directory', () => {
+    const b = withSnapshot('<!DOCTYPE html><html><body><div id="xX"></div></body></html>');
+    expect(b.snapshots?.map((x) => x.screen)).toEqual(['unknown + x1', 'unknown + x2', 'unknown + x3']);
+    const root = tmp();
+    const [d] = writeRunDirs(b, root);
+    expect(readdirSync(d!).sort()).toEqual([
+      'decisions.jsonl',
+      'snapshot-1.html',
+      'snapshot-2.html',
+      'snapshot-3.html',
+      'summary.json',
+    ]);
+    expect(readFileSync(join(d!, 'snapshot-3.html'), 'utf8')).toContain('id="x3"');
+  });
+
+  it('a snapshot with a secret stops the whole import', () => {
+    const root = tmp();
+    expect(() => writeRunDirs(withSnapshot('<p>max@example.org X</p>'), root)).toThrow(/email in .*snapshot-1\.html/);
+    expect(readdirSync(root)).toEqual([]);
+  });
+});

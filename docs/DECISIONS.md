@@ -1037,3 +1037,22 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Fragen, eigene Runs, neue Starts, Titel, fehlende Kennung.
   - Liste mit 30 Einträgen ohne Doppelte.
   - Der ganze Bot: Er pausiert ohne Klick, übernimmt nach ▶ und erkennt einen eigenen Start ohne Rückfrage.
+
+**D-088 – Bereinigter Schnappschuss bei unbekanntem Bildschirm (R-215)** (2026-12-24)
+- Befund:
+  - Hielt der Bot an einem unbekannten Bildschirm an, blieb nur der Log-Text. Für ein neues Fixture musste jemand den Bildschirm von Hand nachstellen. So war es beim Weihnachtsexpress (D-084).
+- Entscheidung:
+  - **Kopie:** Eine Pause der Art „unsupported“ legt eine bereinigte Kopie der Seite an (`core/log/snapshot.ts`). Gereinigt wird nur ein Klon, die echte Seite bleibt unverändert.
+  - **Ablage:** Die Kopie landet im Run-Export („Runs exportieren“), die neuesten 3. `npm run runs:import` schreibt sie als `snapshot-N.html` in den Run-Ordner. Vorher läuft derselbe Geheimnis-Scan wie für die Logs; ein Fund stoppt den ganzen Import.
+  - **Entfernt (R-148):**
+    - Skripte, Styles, das Overlay des Bots.
+    - Ranked, Bestenlisten und Freunde, also Namen anderer Spieler.
+    - Eingegebene Werte.
+  - **Ersetzt:**
+    - Kontonamen werden zu „Gast“, die Beschriftungen der Konto-Knöpfe zu „Konto“.
+    - E-Mail-Adressen und lange Zeichenketten aus Buchstaben und Ziffern (Token, IDs, Base64) werden zu `[mail]` bzw. `[token]`. SVG-Pfaddaten bleiben unverändert.
+  - Die Kopie ist höchstens 400 kB groß.
+  - Den Kontonamen liest der Bot dafür nicht aus dem Speicher des Spiels. Er ersetzt die Stellen im DOM, an denen das Spiel ihn zeigt.
+- Prüfung:
+  - `tests/unit/snapshot.test.ts`: Namen, Token, Mail, fremde Spieler, Overlay, Skript und Eingaben sind weg; die Fixture-Struktur bleibt. Kein vorhandenes Fixture verliert etwas an die Token-Regel. Der Bot hängt die Kopie nur bei „unsupported“ an.
+  - `tests/unit/runs-lib.test.ts`: Es bleiben die neuesten 3, sie werden in den Run-Ordner geschrieben, und ein Geheimnis stoppt den Import.

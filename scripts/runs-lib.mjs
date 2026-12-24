@@ -42,6 +42,11 @@ export function writeRunDirs(bundle, root) {
       'decisions.jsonl': decisions.map((l) => JSON.stringify(l)).join('\n') + (decisions.length ? '\n' : ''),
       'summary.json': JSON.stringify(r.summary, null, 2) + '\n',
     };
+    // R-215, D-088: the cleaned page copies of unknown screens of this run, as material for new fixtures
+    const snaps = Array.isArray(bundle.snapshots) ? bundle.snapshots : [];
+    snaps
+      .filter((x) => x && x.run_id === r?.summary?.run_id && typeof x.html === 'string')
+      .forEach((x, i) => (files[`snapshot-${i + 1}.html`] = x.html));
     for (const [file, text] of Object.entries(files)) {
       const hits = scanSecrets(text);
       if (hits.length)
