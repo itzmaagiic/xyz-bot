@@ -17,7 +17,8 @@ async function openSheet(page: import('@playwright/test').Page) {
   await expect(page.locator('#pk-toggle')).toBeVisible({ timeout: 10_000 });
   if ((page.viewportSize()?.width ?? 1000) <= 520) {
     await expect(panel).toHaveClass(/collapsed/);
-    await page.locator('#pk-collapse').click();
+    // the status area unfolds the sheet – in the full bar and in the pill (D-089), where the chevron is hidden
+    await page.locator('#pkbot-root .hud-main').click();
   }
   await expect(panel).toHaveClass(/\bopen\b/);
 }

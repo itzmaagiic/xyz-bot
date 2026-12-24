@@ -20,6 +20,7 @@ Falls WebKit noch nicht läuft (D-011), ist Chromium-Emulation nur als **gemelde
 - **Pflichtzustände** (R-180): eingeklappt (Pille) · läuft · pausiert · Fehler (z. B. unbekannter Bildschirm) · Einstellungen · Log · Statistik · erster Start ohne Daten. Dazu kommen „Nur vorschlagen“ mit hervorgehobener Option im Spiel, Popup und Optionsseite (Chrome).
 - Die Bot-Oberfläche wird **über jedem relevanten Spielbildschirm** gezeigt: Hauptmenü, Starterwahl, Karte, „Choose Your Order“, Kampf, Item, Relikt, Tausch, „Team Full“, Orden, Shop, Game Over und Champion. Gezeigt wird das jeweils im dunklen und im hellen Spielmodus (R-218).
 - Ein Screenshot ist veraltet, wenn sich der UI-Code danach geändert hat (Vergleich über `git log`).
+- **Überdeckungstest (D-089):** `npm run e2e:cover` lädt das öffentliche Spiel-CSS (`npm run fetch:game-css`, gitignoriert) und prüft 22 Bildschirme auf allen Viewports. Keine Mitte eines antippbaren Spielknopfs darf unter dem Overlay liegen, auch nach dem Scrollen ans Ende nicht. Die Bilder landen unter `test-results/cover/`. Testseiten ohne Spiel-CSS taugen für Kriterium 6 nicht: inaktive Bildschirme liegen dort sichtbar übereinander.
 
 ## 3. Bestand (aus dem Vorgänger-Branch, D-016)
 - Das Overlay lässt sich zusammenklappen und verschieben. Es zeigt Start/Pause, Schritt, „Log kopieren“, den Status (Bildschirm, Entscheidung mit Begründung, Datenquelle, Version, Runs), die Einstellungen und das Log.

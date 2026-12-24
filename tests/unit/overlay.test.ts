@@ -336,7 +336,7 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     expect(root.getElementById('pk-status')?.textContent).toBe('Pausiert');
     expect(root.getElementById('pk-hud-sub')?.classList.contains('warn')).toBe(true);
     expect(root.getElementById('pk-hud-sub')?.textContent).toBe(
-      'Unbekannter Bildschirm. Klick einmal selbst weiter, dann ▶.',
+      'Unbekannter Bildschirm. Einmal selbst weiter, dann ▶.',
     );
   });
 

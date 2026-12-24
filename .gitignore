@@ -10,3 +10,5 @@ artifacts/
 tests/fixtures/private/
 *.save.json
 .profiles/
+# the game's public stylesheets for the coverage test – fetched, never committed (D-089)
+tests/fixtures/game-css/

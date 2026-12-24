@@ -1056,3 +1056,47 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Prüfung:
   - `tests/unit/snapshot.test.ts`: Namen, Token, Mail, fremde Spieler, Overlay, Skript und Eingaben sind weg; die Fixture-Struktur bleibt. Kein vorhandenes Fixture verliert etwas an die Token-Regel. Der Bot hängt die Kopie nur bei „unsupported“ an.
   - `tests/unit/runs-lib.test.ts`: Es bleiben die neuesten 3, sie werden in den Run-Ordner geschrieben, und ein Geheimnis stoppt den Import.
+
+**D-089 – Platz des Overlays über dem echten Spiel-Layout, Pille, gekürztes Blatt (UI-Review Runde 2, R-002, R-155)** (2026-12-24)
+- Befund (ui-reviewer, Runde 2):
+  - Nachgemessen wurde mit dem öffentlichen CSS des Spiels. Dabei zeigten sich 7 P0-Funde: Die Leiste verdeckte „Play Again“ und „Main Menu“ auf dem Game-Over-Bildschirm, Schalter in den Spiel-Einstellungen, „Daily Pokésort“, Filter und Karten der PC-Box sowie die angebotene Karte beim Tausch. Am PC verdeckte das offene Panel Wahlkarten.
+  - Ursachen:
+    - Reine Anzeige-Karten (Team auf Game Over) zählten wie Wahlkarten.
+    - Gezählt wurde nur, ob etwas verdeckt ist, nicht ob die Mitte eines Knopfs getroffen wird.
+    - Knöpfe hinter einem Spielmenü zählten mit.
+    - Es gab keinen Platz, der nichts verdeckt, und keine kleinere Form.
+    - Die Testseiten hatten kein Spiel-CSS, darum blieben die Funde unentdeckt.
+- Entscheidung (`src/ui/dock.ts`, `src/ui/overlay.ts`):
+  - **Kosten statt Zählen:**
+    - Wer die Mitte eines Knopfs verdeckt, zahlt 100 × Gewicht. Wer nur den Rand verdeckt, zahlt Gewicht × (1 + verdeckter Anteil).
+    - Gewichte: Wahlkarten und große Spielknöpfe (`.btn-primary`, `.btn-secondary`, `.btn-lg`) 3, Filter und Sortierknöpfe 2, der Rest 1.
+    - Hart (nie verdecken): die Spielleiste oben und der Schließen-Knopf eines Spielmenüs.
+  - **Nur was der Spieler gerade antippen kann:**
+    - `elementsFromPoint` an Mitte und Ecken, die eigene Ebene ausgenommen. Was hinter einem Spielmenü liegt, zählt nicht.
+    - Karten zählen nur, wenn das Spiel sie antippbar macht (`role="button"`, `tabindex`, `data-shortcut`, `cursor: pointer`).
+  - **Scrollbare Listen:**
+    - Ein Knopf in einer Liste, die scrollt, kostet ein Viertel, denn der Spieler kann ihn unter der Leiste hervorscrollen. Die sichtbare Liste selbst zählt als Fläche.
+    - Der Inhalt eines Spielmenüs, der scrollt, zählt mit Gewicht 2.
+    - Nach dem Scrollen (200 ms Ruhe) sucht die Leiste ihren Platz neu.
+  - **Pille:**
+    - Verdeckt die eingeklappte Leiste überall etwas, schrumpft sie zu einer Pille in der Ecke, die am wenigsten verdeckt, bevorzugt unten rechts.
+    - Die Pille zeigt Status, Pfeil und Start/Pause. Ein Tippen auf den Status klappt das Blatt auf.
+    - Sie ist höchstens 176 px und nie breiter als die halbe Breite des Bildschirms. So bleibt die Mitte eines Knopfs über die ganze Breite frei.
+  - **Offenes Blatt:**
+    - Es wächst von seinem Rand nur bis vor den nächsten Spielknopf (`--pane-fit`).
+    - Mindesthöhe: Leiste, Reiter und 160 px Inhalt.
+    - Am PC wählt der Bot die Ecke, in der das volle Panel nichts verdeckt, sonst die mit dem längsten freien Blatt.
+  - **Ausnahme mit Absicht:** Öffnet der Spieler das Blatt auf dem iPhone, darf es Knöpfe verdecken. Er hat es selbst geöffnet, und ein Tippen ins Spiel klappt es wieder zu (D-079).
+  - **Spiel-CSS für den Test:**
+    - `npm run fetch:game-css` lädt die öffentlichen Stylesheets des Spiels nur lesend nach `tests/fixtures/game-css/`.
+    - Der Ordner ist gitignoriert, denn es ist die Arbeit des Spiels und nicht unsere zum Veröffentlichen.
+- Weitere Funde aus Runde 2, gleich mit behoben:
+  - Haltetext kürzer („Einmal selbst weiter, dann ▶.“), bis zu drei Zeilen.
+  - Die Statuszeile hat auf dem iPhone 16 px.
+  - Nur noch eine Hauptaktion beim Halt: „Nochmal versuchen“ ist entfallen, es gilt ▶ in der Leiste.
+  - Kein Toast, solange das Overlay sichtbar ist (die Leiste sagt es schon).
+  - Sichere Ränder (`env(safe-area-inset-*)`) jetzt auch links, rechts und oben mit Abstand.
+- Prüfung:
+  - `tests/unit/dock.test.ts` („dock round 2“, 6 Tests).
+  - Neu: `tests/e2e/cover.spec.ts`. 22 Spielbildschirme und Menüs auf 4 Viewports, je beim Start und nach dem Scrollen aller Listen ans Ende. Keine Mitte eines antippbaren Spielknopfs liegt unter dem Overlay. Stand: 88/88 bestanden, Bilder unter `test-results/cover/`.
+  - Gegenprobe: Die Messung des Reviewers ergab vorher 7 P0. Mit dem neuen Stand fand sie auf dem Desktop noch 3 Randtreffer von 131 Szenen, alle nach dem Scrollen ans Ende und keiner in der Mitte.

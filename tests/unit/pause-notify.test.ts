@@ -22,9 +22,7 @@ describe('pause notification (R-101)', () => {
     b.view.status = 'running';
     b.pause('unknown screen "none"', true, 'unsupported');
     await new Promise((r) => setTimeout(r, 0));
-    expect(sent).toEqual([
-      ['Pokelike-Bot hat angehalten', 'Unbekannter Bildschirm. Klick einmal selbst weiter, dann ▶.'],
-    ]);
+    expect(sent).toEqual([['Pokelike-Bot hat angehalten', 'Unbekannter Bildschirm. Einmal selbst weiter, dann ▶.']]);
     expect(pauseMessage('finished')).toBe('Run beendet');
   });
 });

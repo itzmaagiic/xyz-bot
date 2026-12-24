@@ -139,6 +139,7 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
   - Live `v311c` (25 min, 3.11): Der Hinweis zur Ultra-Warp-Fahrt kam in diesem Lauf nicht, R-278 bleibt 🟡.
   - **Fair Play im Sim-Fenster (D-085, R-249 🟡):** Jedes `await` bei gesetztem Sim-Seed läuft nur noch durch Mikrotasks. In dieser Zeit kann kein Spielcode laufen. Ein Quelltext-Scan prüft das. Offen ist der Restfall nach einem Abbruch.
   - **Fremder Run (D-087, R-214 ✅):** Der Bot spielt nur Runs, die er selbst begonnen hat oder die ihm der Spieler mit ▶ übergeben hat. Bei allen anderen fragt er vorher.
+  - **UI-Review Runde 2 (D-089):** 7 P0 (verdeckte Spielknöpfe) behoben. Neuer Test `tests/e2e/cover.spec.ts` über dem echten Spiel-CSS: 88/88 frei. Offen sind die restlichen P1 und Runde 3.
   - **Live `sleigh1` (2026-12-24, 20 min Weihnachtsexpress):** 10 Runs, 1 Sieg (Teilstufe „midnight“). 37 Geschenk-Boxen hat der Bot begründet geöffnet oder aufgehoben. Der Abschluss lief ohne Hänger zurück zur Teilstufenwahl. R-270 ✅, R-275 🟡 (Fixture fehlt, der Live-Test hebt Kandidaten jetzt auf).
   - **Schnappschuss bei unbekanntem Bildschirm (D-088, R-215 ✅):** Eine bereinigte Kopie der Seite kommt in den Run-Export. Daraus entsteht schneller ein neues Fixture.
   - **Reset ohne Rückfrage (D-086, R-226 ✅):** Ist die Spieleinstellung an, warnt das Overlay, und der Bot meidet das ganze Run-Menü.

@@ -111,7 +111,18 @@ const GAME_CONTROLS =
 /** D-079: the game's top bar – never covered */
 const HARD_CONTROLS = '#run-menu-toggle, .map-menu-icons, #btn-mart-nav, #btn-fullscreen, [data-menu]';
 /** D-079: what a player taps most – covering it costs the most */
-const MAIN_CONTROLS = '.item-card, .dex-card, .poke-card, .gift-card, .gym-pick, .btn-primary, .choice-skip-btn';
+const MAIN_CONTROLS =
+  '.item-card, .dex-card, .poke-card, .gift-card, .gym-pick, .btn-primary, .btn-secondary, .btn-lg, .choice-skip-btn';
+/** D-089: filters and sorting rows of a list (PC box) – a tap more than once a run */
+const ROW_CONTROLS = '.hof-sort-btn, .pc-filter-btn, [class*="filter-btn"], [class*="sort-btn"]';
+/** D-089: cards are controls only when the game makes them tappable; the team cards on Game Over are not */
+const CARDS = '.item-card, .dex-card, .poke-card';
+const TAPPABLE = '[role="button"], [tabindex], [onclick], [data-shortcut], [data-gift]';
+/** D-089: the close button of a game menu is never covered */
+const MODAL_CLOSE =
+  '.game-modal .btn-icon-close, .game-modal [aria-label="Schließen"], .game-modal [aria-label="Close"]';
+/** D-089: the pill (status and Start/Pause) when the bar covers a control everywhere */
+const PILL = { w: 176, h: 60 };
 
 const CSS = `
 :host { all: initial; }
@@ -127,6 +138,19 @@ const CSS = `
   box-shadow: inset 0 0 0 2px #0e1330, 0 8px 24px rgba(4,8,24,.55);
   font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
 .panel.dock-bottom { flex-direction: column-reverse; }
+/* D-089: the pill – status and Start/Pause only, in a free corner, when the bar would cover a game control */
+/* never across the middle of the screen: a full-width game button keeps its centre free */
+.panel.pill { width:176px; width:min(176px, calc(50vw - 12px)); }
+.panel.pill .hud { min-height:56px; padding:6px 6px 6px 10px; gap:6px; }
+.panel.pill .hud-main { flex:1; gap:0; }
+.pill-chev { display:none; color: var(--muted); }
+.panel.pill .pill-chev { display:inline-flex; }
+.pill-chev svg { width:16px; height:16px; }
+.panel.pill .hud-sub, .panel.pill .case, .panel.pill #pk-collapse { display:none; }
+.panel.pill #pk-toggle { min-width:48px; padding:8px 10px; }
+.panel.pill #pk-toggle svg { margin-right:0; }
+.panel.pill #pk-toggle .tlabel { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);
+  white-space:nowrap; }
 button, select, input { font: inherit; color: inherit; }
 button { min-height:44px; min-width:44px; padding:8px 16px; border-radius:10px; border:1px solid var(--line);
   background: var(--surface); cursor:pointer; }
@@ -157,7 +181,8 @@ button.primary svg { margin-right: 8px; }
 .hud-sub .act { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hud-sub .sep, .hud-sub .odds-label { flex:none; }
 /* a stop that needs the player: two lines, in the pause colour (orange) or the problem colour (red) */
-.hud-sub.bad, .hud-sub.warn { display:block; white-space:normal; overflow:hidden; max-height:2.9em; }
+/* three lines at most: the action at the end ("dann ▶") must never be cut (UI review round 2) */
+.hud-sub.bad, .hud-sub.warn { display:block; white-space:normal; overflow:hidden; max-height:4.4em; }
 .hud-sub.bad { color: var(--bad); } .hud-sub.warn { color: var(--pause); }
 #pk-status.problem { color: var(--bad); }
 #pk-toggle { flex:none; min-width:104px; }
@@ -172,7 +197,8 @@ button.primary svg { margin-right: 8px; }
   font-size:14px; box-shadow: inset 0 -2px 0 var(--line); }
 .tabs button[aria-selected="true"] { color: var(--fg); font-weight:700; box-shadow: inset 0 -3px 0 var(--gold); }
 .pane { overflow:auto; padding:12px 16px 24px; display:flex; flex-direction:column; gap:12px;
-  max-height: calc(100vh - 220px); overscroll-behavior: contain; }
+  max-height: calc(100vh - 220px); max-height: min(calc(100vh - 220px), var(--pane-fit, 100vh));
+  overscroll-behavior: contain; }
 .pane[hidden] { display:none; }
 .row { display:flex; gap:8px; flex-wrap:wrap; }
 .alert { border-radius:8px; padding:8px 12px; background: var(--surface); border-left:4px solid var(--pause); }
@@ -236,8 +262,9 @@ select:disabled { opacity:.5; }
 @media (max-width: 520px) {
   .panel { left:8px; right:8px; width:auto; font-size:16px; }
   /* the open sheet plus the bar take at most half the screen (D-079 review) */
-  .pane { max-height: max(160px, calc(50vh - 128px)); max-height: max(160px, calc(50dvh - 128px)); }
-  .kv, .team { font-size:16px; }
+  .pane { max-height: max(160px, calc(50vh - 128px)); max-height: max(160px, calc(50dvh - 128px));
+    max-height: min(max(160px, calc(50dvh - 128px)), var(--pane-fit, 100vh)); }
+  .kv, .team, .hud-sub { font-size:16px; }
   .panel { left: calc(8px + env(safe-area-inset-left, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); }
   .hint { display:none; }
   /* a phone: the primary action as a big icon button, the word only for screen readers */
@@ -263,6 +290,9 @@ export class Overlay {
   private dockAt = 0;
   private dockScreen = '';
   private dockKey = '';
+  /** D-089: height of the bar, the tabs and the borders of the open panel (all but the visible pane) */
+  private paneChrome = 0;
+  private scrollTimer = 0;
   /** desktop: a panel the user dragged stays where it is */
   private dragged = false;
   private dragEnd = 0;
@@ -283,6 +313,11 @@ export class Overlay {
     /** render at most once per frame (the live page); tests render at once */
     private readonly opts: { throttle?: boolean } = {},
   ) {}
+
+  /** the overlay is on screen (not hidden with the shortcut) – then a toast would only repeat the bar */
+  isVisible(): boolean {
+    return !this.hidden;
+  }
 
   mount(): void {
     this.host = this.doc.createElement('div');
@@ -308,6 +343,22 @@ export class Overlay {
           noteRejection('overlay:fold', this.bot.updateSettings({ overlayCollapsed: true }));
       },
       true,
+    );
+    // D-089: scrolling moves the game's controls under the bar – look again once the scrolling stops
+    this.doc.addEventListener(
+      'scroll',
+      (e) => {
+        if (e.composedPath().includes(this.host)) return;
+        const win = this.doc.defaultView;
+        if (!win) return;
+        if (this.scrollTimer) win.clearTimeout(this.scrollTimer);
+        this.scrollTimer = win.setTimeout(() => {
+          this.scrollTimer = 0;
+          this.dockAt = 0;
+          if (this.last && !this.choosing()) this.place(this.last);
+        }, 200);
+      },
+      { capture: true, passive: true },
     );
   }
 
@@ -488,6 +539,10 @@ export class Overlay {
         );
       top.appendChild(c);
     }
+    // D-089: in the pill the status itself unfolds the sheet – a small arrow says so
+    const hint = this.h('span', { class: 'pill-chev', 'aria-hidden': 'true' });
+    hint.innerHTML = `<span class="chev" style="display:inline-flex">${ICON_CHEVRON}</span>`;
+    top.appendChild(hint);
     main.appendChild(top);
     // line 2: why it stopped and what to do (two lines at most), else what the bot does right now and its odds
     const stopped = v.status !== 'running' && !!v.pauseReason;
@@ -707,36 +762,36 @@ export class Overlay {
     const key = `${v.screen}|${v.settings.overlayCollapsed ? 0 : 1}|${this.tab}|${v.settings.overlayDock}`;
     if (this.dock && key === this.dockKey && now - this.dockAt < 1500) return this.applyDock(this.dock);
     const sameScreen = v.screen === this.dockScreen;
+    // D-089: measure the full panel – without the pill and without a cut sheet (no paint happens in between)
+    this.panel.classList.remove('pill');
+    this.panel.style.removeProperty('--pane-fit');
     const rect = this.panel.getBoundingClientRect();
     const vw = win.innerWidth || this.doc.documentElement.clientWidth || 390;
     const vh = win.innerHeight || this.doc.documentElement.clientHeight || 664;
     const mobile = vw <= 520;
     const h = rect.height || 64;
+    const open = !v.settings.overlayCollapsed;
+    const pane = this.root.querySelector('.pane:not([hidden])') as HTMLElement | null;
+    this.paneChrome = open && pane ? h - pane.getBoundingClientRect().height : 0;
     const fixed = v.settings.overlayDock;
     if (fixed === 'bottom' || fixed === 'top') {
       const gap = mobile ? 8 : 16;
       this.dock = { side: fixed, x: this.dock?.x ?? 'left', y: fixed === 'bottom' ? vh - h - gap : gap };
     } else {
-      const targets: Rect[] = [];
-      for (const el of Array.from(this.doc.querySelectorAll(`${GAME_CONTROLS}, ${HARD_CONTROLS}`))) {
-        if (el === this.host || this.host.contains(el)) continue;
-        const r = (el as HTMLElement).getBoundingClientRect?.();
-        if (!r || r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.top >= vh) continue;
-        // the game's top bar (₽, menu, mart, full screen) is never covered; choice cards and main buttons weigh most
-        const hard = el.matches(HARD_CONTROLS) || r.bottom <= 60;
-        const weight = el.matches(MAIN_CONTROLS) ? 3 : el.matches('.map-node--clickable') ? 2 : 1;
-        targets.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, weight, hard });
-      }
       this.dock = chooseDock({
         vw,
         vh,
-        w: rect.width || Math.min(400, vw - 32),
+        w: mobile ? vw - 16 : Math.min(400, vw - 32),
         h,
         mobile,
-        targets,
+        targets: this.gameTargets(vh),
         // hysteresis only on the same screen: a new screen gets the best place, not the old one
         current: sameScreen ? (this.dock?.side ?? null) : null,
         currentX: this.dock?.x ?? null,
+        pill: { w: Math.min(PILL.w, vw / 2 - 12), h: PILL.h },
+        open,
+        // the bar, the tabs and a readable part of the sheet
+        minH: Math.min(h, this.paneChrome + 160),
       });
     }
     this.dockAt = now;
@@ -745,28 +800,115 @@ export class Overlay {
     this.applyDock(this.dock);
   }
 
+  /**
+   * R-002, D-089: the game controls a player can tap right now. A control hidden behind a game menu or another
+   * layer does not count (elementsFromPoint, the bot's own layer skipped); a card counts only if the game makes it
+   * tappable. The game's top bar and the close button of a game menu are hard; a scrolling list in a game menu
+   * counts as a whole, because its controls scroll under the bar.
+   */
+  private gameTargets(vh: number): Rect[] {
+    const doc = this.doc;
+    const win = doc.defaultView;
+    const pick = typeof doc.elementsFromPoint === 'function' ? doc.elementsFromPoint.bind(doc) : null;
+    const host = this.host;
+    const onTop = (el: Element, r: DOMRect): boolean => {
+      if (!pick) return true;
+      const pts: [number, number][] = [
+        [(r.left + r.right) / 2, (r.top + r.bottom) / 2],
+        [r.left + 3, r.top + 3],
+        [r.right - 3, r.top + 3],
+        [r.left + 3, r.bottom - 3],
+        [r.right - 3, r.bottom - 3],
+      ];
+      for (const [x, y] of pts) {
+        if (x < 0 || y < 0 || y >= vh) continue;
+        const hit = pick(x, y).find((e) => e !== host && !host.contains(e) && e.id !== 'pkbot-toasts');
+        // nothing there (a test page without layout) or the control itself
+        if (!hit || hit === el || el.contains(hit)) return true;
+      }
+      return false;
+    };
+    // D-089: a control in a list that scrolls can be scrolled out from under the bar – it costs less
+    const scrolls = new Map<Element, boolean>();
+    const scroller = (el: Element): Element | null => {
+      for (let p = el.parentElement; p && p !== doc.body && p !== doc.documentElement; p = p.parentElement) {
+        let yes = scrolls.get(p);
+        if (yes === undefined) {
+          const oy = win?.getComputedStyle(p).overflowY ?? '';
+          yes = (oy === 'auto' || oy === 'scroll') && p.scrollHeight > p.clientHeight + 4;
+          scrolls.set(p, yes);
+        }
+        if (yes) return p;
+      }
+      return null;
+    };
+    const regions = new Set<Element>();
+    const targets: Rect[] = [];
+    for (const el of Array.from(doc.querySelectorAll(`${GAME_CONTROLS}, ${HARD_CONTROLS}, ${ROW_CONTROLS}`))) {
+      if (el === host || host.contains(el)) continue;
+      const r = (el as HTMLElement).getBoundingClientRect?.();
+      if (!r || r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.top >= vh) continue;
+      if (el.matches(CARDS) && !el.matches(TAPPABLE) && win?.getComputedStyle(el).cursor !== 'pointer') continue;
+      if (!onTop(el, r)) continue;
+      // the game's top bar (₽, menu, mart, full screen) is never covered; choice cards and main buttons weigh most
+      const hard = el.matches(HARD_CONTROLS) || el.matches(MODAL_CLOSE) || r.bottom <= 60;
+      const base = el.matches(MAIN_CONTROLS)
+        ? 3
+        : el.matches(ROW_CONTROLS) || el.matches('.map-node--clickable')
+          ? 2
+          : 1;
+      const list = hard ? null : scroller(el);
+      if (list) regions.add(list);
+      const weight = list ? base / 4 : base;
+      targets.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, weight, hard });
+    }
+    // the visible part of such a list still counts as a whole: at the end of the list its last controls stay put
+    for (const el of regions) {
+      if (el.matches('.game-modal-body')) continue; // counted below with the weight of a game menu
+      const r = (el as HTMLElement).getBoundingClientRect?.();
+      if (r && r.width > 0 && r.height > 0)
+        targets.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, weight: 1, region: true });
+    }
+    // D-089: the scrolling body of an open game menu – its controls pass under the bar when the player scrolls
+    for (const el of Array.from(doc.querySelectorAll('.game-modal .game-modal-body'))) {
+      const r = (el as HTMLElement).getBoundingClientRect?.();
+      if (!r || r.width <= 0 || r.height <= 0 || el.scrollHeight <= el.clientHeight + 4) continue;
+      if (!onTop(el, r)) continue;
+      targets.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom, weight: 2, region: true });
+    }
+    return targets;
+  }
+
   private applyDock(d: Dock): void {
     const s = this.panel.style;
     const win = this.doc.defaultView;
     const mobile = (win?.innerWidth ?? 1000) <= 520;
     this.panel.classList.toggle('dock-bottom', d.side === 'bottom');
     this.panel.classList.toggle('dock-top', d.side === 'top');
+    this.panel.classList.toggle('pill', !!d.compact);
+    // D-089: an open sheet ends before the next game control
+    if (d.maxH != null && this.paneChrome > 0)
+      s.setProperty('--pane-fit', `${Math.max(120, Math.round(d.maxH - this.paneChrome))}px`);
+    else s.removeProperty('--pane-fit');
+    const inset = (side: 'left' | 'right' | 'top' | 'bottom', px: number) =>
+      mobile ? `calc(${px}px + env(safe-area-inset-${side}, 0px))` : `${px}px`;
     if (d.side === 'bottom') {
       s.top = 'auto';
-      s.bottom = mobile ? 'calc(8px + env(safe-area-inset-bottom, 0px))' : '16px';
+      s.bottom = inset('bottom', mobile ? 8 : 16);
     } else {
       s.bottom = 'auto';
-      s.top = `max(${Math.round(d.y)}px, env(safe-area-inset-top, 0px))`;
+      s.top = mobile ? `max(${Math.round(d.y)}px, calc(env(safe-area-inset-top, 0px) + 8px))` : `${Math.round(d.y)}px`;
     }
-    if (mobile) {
-      s.left = '8px';
-      s.right = '8px';
+    const edge = mobile ? 8 : 16;
+    if (mobile && !d.compact) {
+      s.left = inset('left', edge);
+      s.right = inset('right', edge);
     } else if (d.x === 'right') {
       s.left = 'auto';
-      s.right = '16px';
+      s.right = inset('right', edge);
     } else {
       s.right = 'auto';
-      s.left = '16px';
+      s.left = inset('left', edge);
     }
   }
 
@@ -785,15 +927,14 @@ export class Overlay {
     if (todo) box.append(this.h('span', { class: 'todo' }, todo));
     box.append(this.h('span', { class: 'detail' }, v.pauseReason ?? ''));
     if (todo) {
+      // one primary action only: ▶ in the bar (UI review round 2) – here just the way to the log
       const row = this.h('div', { class: 'row' });
-      const retry = this.h('button', { id: 'pk-retry', class: 'primary' }, 'Nochmal versuchen');
-      retry.onclick = () => this.bot.start();
       const log = this.h('button', { id: 'pk-showlog' }, 'Log ansehen');
       log.onclick = () => {
         this.tab = 'more';
         this.redraw();
       };
-      row.append(retry, log);
+      row.append(log);
       box.append(row);
     }
     return box;

@@ -38,6 +38,7 @@ export async function startApp(platform: Platform, doc: Document = document): Pr
   const w = doc.defaultView as (Window & { __pkbotApp?: Promise<App> }) | null;
   if (w?.__pkbotApp) return w.__pkbotApp; // never start twice (e.g. extension + userscript installed)
   const p = (async () => {
+    let overlay: Overlay | null = null;
     const bridgeOk = await platform.ensureBridge();
     const client = new BridgeClient(doc);
     const ready = bridgeOk && (await client.waitReady(4000));
@@ -46,7 +47,8 @@ export async function startApp(platform: Platform, doc: Document = document): Pr
         ...platform,
         notify: async (title, body) => {
           const sys = await platform.notify(title, body);
-          if (!sys) toast(`${title}: ${body}`, 6000, doc);
+          // no system notification: a toast – unless the overlay is on screen and already says it (UI review 2)
+          if (!sys && !overlay?.isVisible()) toast(`${title}: ${body}`, 6000, doc);
           return true;
         },
       },
@@ -56,7 +58,7 @@ export async function startApp(platform: Platform, doc: Document = document): Pr
     // R-200: whatever no code handled in the bot's world is logged and reported (game errors are left alone)
     bot.onUnexpectedToast = (t) => toast(t, 6000, doc);
     if (w) installGlobalErrorHandlers(w, (where, e) => bot.reportUnexpected(where, e));
-    const overlay = new Overlay(bot, platform, doc, { throttle: true });
+    overlay = new Overlay(bot, platform, doc, { throttle: true });
     overlay.mount();
     await bot.init();
     bot.log.info(`pokelike bot ready (${platform.name}, ${ready ? 'bridge' : 'DOM fallback'})`);

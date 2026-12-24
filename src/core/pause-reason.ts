@@ -72,7 +72,7 @@ export function pauseAction(kind: PauseKind | null): string | null {
     case 'user':
       return 'Mit ▶ übernimmt der Bot wieder.';
     case 'unsupported':
-      return 'Klick einmal selbst weiter, dann ▶.';
+      return 'Einmal selbst weiter, dann ▶.';
     case 'takeover':
       return 'Mit ▶ übernimmt der Bot ihn, sonst spiel selbst weiter.';
     case 'config':

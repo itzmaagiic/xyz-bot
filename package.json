@@ -16,6 +16,8 @@
     "runs:import": "node scripts/import-runs.mjs",
     "test": "vitest run",
     "e2e": "npm run build && playwright test --trace off",
+    "fetch:game-css": "node scripts/fetch-game-css.mjs",
+    "e2e:cover": "npm run build:userscript && node scripts/fetch-game-css.mjs && playwright test tests/e2e/cover.spec.ts --trace off",
     "e2e:live": "npm run build:chrome && LIVE=1 playwright test --trace off"
   },
   "devDependencies": {

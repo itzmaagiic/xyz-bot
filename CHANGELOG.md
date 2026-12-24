@@ -6,6 +6,7 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ### Neu
 
+- Das Overlay verdeckt keine Spielknöpfe mehr, gemessen über dem echten Layout des Spiels auf PC und drei iPhone-Größen. „Play Again“, „Main Menu“, Schalter in den Spiel-Einstellungen und Karten bleiben frei. Ist nirgends Platz, wird die Leiste zu einer kleinen Pille in der Ecke (D-089).
 - Hält der Bot an einem unbekannten Bildschirm an, kommt eine bereinigte Kopie der Seite in „Runs exportieren“, ohne Namen, Token oder E-Mail. Schick mir den Export, dann kann ich den Bildschirm schnell einbauen (D-088).
 - **Weihnachtsexpress (Wochen-Challenge in 3.11):** Vor jedem Boss steht eine Geschenk-Box. Der Bot rechnet aus, ob er den Boss auch ohne sie sicher schlägt. Dann hebt er sie für ein größeres Geschenk auf, sonst öffnet er sie. Bisher blieb er hier mit „Unbekannter Bildschirm“ stehen (D-084).
 - **Wählst du selbst etwas im Spiel, während der Bot läuft, hält er an.** So spielt ihr nicht gegeneinander. Die Leiste sagt „Du hast selbst gewählt. Mit ▶ übernimmt der Bot wieder.“ Menüs ansehen, die Symbole rechts und ein Tippen auf freie Fläche stören ihn nicht (D-083).

@@ -48,3 +48,65 @@ describe('dock of the overlay (R-002, R-155)', () => {
     expect(chooseDock({ ...desk, targets: [leftCol] })).toMatchObject({ x: 'right' });
   });
 });
+
+// D-089 (UI review round 2): the centre of a control counts most; a pill when the bar covers something everywhere;
+// an open sheet shrinks to the free space
+describe('dock round 2 (R-002, R-155, D-089)', () => {
+  const safari = { vw: 390, vh: 664, w: 374, h: 66, mobile: true };
+  const hardBar = { ...r(0, 0, 390, 44), hard: true };
+
+  it('covering the centre of a button loses against covering only the edge of a card (main menu, safari)', () => {
+    const pokesort = { ...r(8, 604, 374, 56), weight: 1 }; // the bottom bar would sit on its centre
+    const label = { ...r(150, 110, 90, 30), weight: 1 }; // below the game bar: the bar touches only its upper edge
+    const d = chooseDock({ ...safari, targets: [hardBar, pokesort, label] });
+    expect(d).toMatchObject({ side: 'top', y: 52 });
+    expect(d.compact).toBeFalsy();
+  });
+
+  it('game over: Play Again and Main Menu at the bottom stay free, the bar goes below the game bar', () => {
+    const retry = { ...r(8, 618, 183, 42), weight: 3 };
+    const menu = { ...r(199, 618, 183, 42), weight: 3 };
+    const d = chooseDock({ ...safari, targets: [hardBar, retry, menu] });
+    expect(d).toMatchObject({ side: 'top', y: 52 });
+  });
+
+  it('a pill in a free corner when the full bar covers a control everywhere (swap screen, settings modal)', () => {
+    const offer = { ...r(8, 52, 374, 130), weight: 3 }; // the offered card right below the game bar
+    const list = { ...r(8, 190, 374, 360), weight: 1 }; // the team list in the middle
+    const buttons = { ...r(8, 600, 180, 56), weight: 3 }; // a button bottom left
+    const targets = [hardBar, offer, list, buttons];
+    const d = chooseDock({ ...safari, targets, pill: { w: 168, h: 56 } });
+    expect(d).toMatchObject({ compact: true, side: 'bottom', x: 'right' });
+    const box = { left: 390 - 8 - 168, right: 390 - 8, top: d.y, bottom: d.y + 56 };
+    for (const t of targets) expect(overlapArea(box, t)).toBe(0);
+  });
+
+  it('no pill while the full bar has a free place', () => {
+    const d = chooseDock({ ...safari, targets: [hardBar], pill: { w: 168, h: 56 } });
+    expect(d).toMatchObject({ side: 'bottom' });
+    expect(d.compact).toBeFalsy();
+  });
+
+  it('an open sheet shrinks to the free space above the bottom anchor instead of covering cards', () => {
+    const cards = [r(8, 120, 120, 160), r(135, 120, 120, 160), r(262, 120, 120, 160)].map((x) => ({ ...x, weight: 3 }));
+    const d = chooseDock({ ...safari, h: 420, targets: [hardBar, ...cards], open: true, minH: 224 });
+    expect(d.side).toBe('bottom');
+    expect(d.maxH).toBeDefined();
+    expect(d.maxH!).toBeGreaterThanOrEqual(224);
+    // bottom anchor 656: the box ends above the cards (bottom 280)
+    expect(656 - d.maxH!).toBeGreaterThanOrEqual(280);
+  });
+
+  it('desktop: an open panel never runs into the choice cards – a free corner or a shorter sheet', () => {
+    const desk = { vw: 1440, vh: 900, w: 400, h: 590, mobile: false };
+    const icons = { ...r(1380, 0, 60, 330), hard: true }; // the game's icon column on the right
+    const story = { ...r(40, 250, 300, 200), weight: 3 };
+    const d = chooseDock({ ...desk, targets: [icons, story], open: true, minH: 224 });
+    const left = d.x === 'left' ? 16 : 1440 - 400 - 16;
+    const h = d.maxH ?? 590;
+    const top = d.side === 'bottom' ? 900 - 16 - h : 16;
+    const box = { left, right: left + 400, top, bottom: top + h };
+    expect(overlapArea(box, story)).toBe(0);
+    expect(overlapArea(box, icons)).toBe(0);
+  });
+});
