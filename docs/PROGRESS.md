@@ -132,6 +132,9 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-12-24 · **Zustands-Tests mit echtem Run (R-219 ✅) und Bereinigungsskript (R-245 ✅):**
+  - `tests/unit/state-reader.test.ts` liest das anonymisierte Run-Beispiel: Wochen-Run, geparkter Endlos-Run und Einstellungen.
+  - `scripts/sanitize-save.mjs` (`npm run sanitize:save`) arbeitet mit Allowlist, entfernt Spitznamen, scannt auf Geheimnisse und prüft die Werte der Kontoschlüssel. Dazu 8 Tests.
 - 2026-12-24 · **Ein Bot pro Spielstand (D-090, R-108 ✅, R-229 ✅):**
   - Web Locks über Tabs, `data-pkbot` auf der Seite für Erweiterung oder Userscript.
   - Ein zweiter Tab pausiert mit „Der Bot läuft schon woanders“, das zweite Build bleibt still aus.

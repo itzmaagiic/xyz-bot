@@ -6,6 +6,7 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ### Neu
 
+- `npm run sanitize:save -- <spielstand.json> <fixture.json>` macht aus einem Spielstand ein anonymes Test-Fixture und bricht bei jedem Rest von Token, Benutzername, Owner, UUID oder E-Mail ab (R-245).
 - Ein Bot pro Spielstand: Läuft er schon in einem anderen Tab, startet ▶ nicht und sagt das. Sind Erweiterung und Userscript beide installiert, bleibt das zweite aus (D-090).
 - Die Leiste zeigt die KP des Teams als schmale Linie. Im Spielmenü steht „Wartet“ mit Countdown, auch in der kleinen Pille. Finale Screenshots aller Zustände unter `docs/screenshots/overlay/`.
 - „Zuletzt“ sagt auf Deutsch, was der Bot getan hat. Im Spielmenü steht, wann der Bot es schließt. Start/Pause springt beim Aufklappen nicht mehr. iPhone quer startet eingeklappt.

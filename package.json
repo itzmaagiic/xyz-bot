@@ -19,7 +19,8 @@
     "fetch:game-css": "node scripts/fetch-game-css.mjs",
     "e2e:cover": "npm run build:userscript && node scripts/fetch-game-css.mjs && playwright test tests/e2e/cover.spec.ts --trace off",
     "e2e:live": "npm run build:chrome && LIVE=1 playwright test --trace off",
-    "shots": "npm run build:userscript && npm run fetch:game-css && SHOTS=1 SHOTS_OUT=docs/screenshots/overlay playwright test tests/e2e/shots.spec.ts --project userscript-desktop --project userscript-iphone --trace off"
+    "shots": "npm run build:userscript && npm run fetch:game-css && SHOTS=1 SHOTS_OUT=docs/screenshots/overlay playwright test tests/e2e/shots.spec.ts --project userscript-desktop --project userscript-iphone --trace off",
+    "sanitize:save": "node scripts/sanitize-save.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
