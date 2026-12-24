@@ -980,3 +980,20 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Ein Run der Wochen-Challenge endet mit der ersten Niederlage. Ein Level zu wenig vor einem knappen Boss kostet mehr als eine größere Box später.
   - Ist der Boss sicher, lohnt das Sparen, weil der Lohn überproportional wächst.
 - Prüfung: `tests/unit/gift.test.ts` („Christmas Express box“: Lesen, Aufheben gegen Öffnen, Annehmen, Erwartungswert wie im Spiel, Team-Kopie). Live: `sleigh1`.
+
+**D-085 – Simulationsfenster nur aus Mikrotasks (R-249)** (2026-12-24, Auftrag „Werde fertig“)
+- Befund:
+  - In `simulateNodes` und `simulatePaths` wartete der Simulator bei gesetztem Sim-Seed auf die asynchronen Gegner-Generatoren des Spiels (`wildEnemy`, `trainerEnemies`, `sampleCatch`, `legendaryEnemy`, `playNextMap`).
+  - Hätte ein Generator auf das Netz oder einen Timer gewartet, wäre dazwischen Spielcode gelaufen, etwa ein Klick des Spielers oder ein Timer. Dieser Code hätte den Seed des Bots benutzt, und die Wiederherstellung hätte den echten Zufall danach zurückgespult. Das wäre ein Eingriff in den Zufall des Spiels (R-145, R-239).
+- Entscheidung:
+  - **Grundsatz:** Ein Sim-Fenster besteht nur aus Mikrotasks. Jedes `await` nach dem Setzen des Sim-Seeds läuft über `inWindow(promise)` (`core/bridge/sim-window.ts`). Das wartet höchstens 10 000 Mikrotask-Runden.
+  - **Warum das reicht:** Solange die Mikrotask-Schlange nicht leer ist, führt der Browser keinen Timer, kein Ereignis und keine Netzantwort aus. In dieser Zeit läuft also nur die Simulation selbst.
+  - **Abbruch:** Wartet ein Generator länger, wirft `inWindow` `SimYield`, noch innerhalb der Mikrotasks. Das `finally` der Simulation stellt den echten Seed wieder her, bevor irgendetwas anderes laufen kann. Der Fall wird mit `noteError('sim-window:yield')` protokolliert. Danach bleiben die Simulationen mit Generatoren für diese Seite aus (`windowStopped`). Der Bot spielt dann mit den Regeln ohne Simulation weiter.
+  - **Wortlaut von R-249:** Die Forderung „kein `await`“ ist so wörtlich nicht erfüllbar, weil die Generatoren des Spiels `async` sind. Ein synchroner Nachbau wäre fehleranfällig und müsste mit jeder Spielversion nachgezogen werden. Den Zweck der Forderung, dass kein Spielcode mit dem Seed des Bots läuft, erfüllt die Mikrotask-Regel.
+- Restfall:
+  - Nach einem `SimYield` läuft der wartende Generator später mit dem echten Seed weiter und kann echten Zufall verbrauchen.
+  - In 3.11 kommt das nicht vor, weil alle Daten der Generatoren lokal in `window.__POKEDEX__` liegen. Kommt es doch einmal vor, steht es im Log. Wegen `windowStopped` passiert es höchstens einmal je Seite.
+- Prüfung: `tests/unit/sim-window.test.ts`.
+  - Eine tiefe Kette von Awaits bleibt erlaubt.
+  - Ein Generator mit Timer wird abgebrochen, und ein schon fälliger „Spiel-Timer“ sieht den echten Seed.
+  - Ein Quelltext-Scan prüft, dass im Simulator nach `seedRng` oder einem Seed-Helfer jedes `await` über `inWindow` läuft. Gegenprobe: Ein entferntes `inWindow` lässt den Test scheitern.

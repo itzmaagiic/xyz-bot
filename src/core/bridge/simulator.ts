@@ -13,6 +13,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { FLAGS } from '../flags';
 import { simBase } from './sim-seed';
+import { inWindow, windowStopped } from './sim-window';
 import { noteError } from '../log/note';
 import { arenaLeagueSpecs, leagueBoost } from './league';
 import { questionOutcome } from '../data/question';
@@ -744,6 +745,7 @@ export async function simulateNodes(req: NodeSimRequest): Promise<NodeSimResult>
   }
   const out: NodeSimResult = { rates: {}, restored: false };
   try {
+    if (windowStopped()) return out; // R-249, D-085: a generator waited once – no generator sims on this page
     const s = state;
     if (!s?.map?.nodes) return out;
     const boosts = req.boosts?.length ? req.boosts : [0];
@@ -764,7 +766,8 @@ export async function simulateNodes(req: NodeSimRequest): Promise<NodeSimResult>
           seedRng((sb ^ Math.imul(k + 7, 0x85ebca6b) ^ (boost * 0x27d4eb2d)) >>> 0);
           // a "?" splits its fights 22 : 20 into wild and trainer (both modes) – sample only the fights here (D-064)
           const asTrainer = kind === 'trainer' || (kind === 'question' && k % 2 === 1);
-          const enemy = asTrainer ? await trainerEnemies(node) : await wildEnemy(node);
+          // R-249, D-085: the sim seed is set – the generator may only run in the microtask queue
+          const enemy = await inWindow(asTrainer ? trainerEnemies(node) : wildEnemy(node));
           if (!enemy?.length) continue;
           const p = clone(team);
           if (typeof applyMegaEvolution === 'function') p.forEach((m: any) => applyMegaEvolution(m));
@@ -1058,6 +1061,35 @@ function giftNodeTeam(team: any[]): any[] | null {
   }
 }
 
+/**
+ * D-084: Christmas Express – the box opened with the expected visitor (never the seeded one, R-239) against the team
+ * as it is; both against the boss right behind the box.
+ */
+async function simulateSleigh(req: GiftSimRequest, sb: number, out: GiftSim): Promise<GiftSim> {
+  const kinds = req.kinds ?? [];
+  if (!kinds.includes('open') || !kinds.includes('pack') || !state?.challengeSleigh) return out;
+  const lv =
+    typeof giftLevels === 'function'
+      ? giftLevels
+      : typeof delibirdGiftLevels === 'function'
+        ? delibirdGiftLevels
+        : null;
+  const team: any[] = state.team ?? [];
+  const cur = await bossChain(0);
+  if (!lv || !cur || !team.length) return out;
+  const tiers =
+    typeof SLEIGH_GIFTS !== 'undefined' && Array.isArray(SLEIGH_GIFTS) && SLEIGH_GIFTS.length === 3
+      ? SLEIGH_GIFTS
+      : SLEIGH_FALLBACK;
+  const tier = tiers[Math.min(2, Math.max(0, state.sleighPacked | 0))]!;
+  const opened = sleighVariant(team, sleighExpected(tier, team, state.lastSleighGuest ?? null), lv);
+  const n = Math.max(8, Math.min(60, req.n ?? 24));
+  const rate = (t2: any[]) => chainRate(sb, projectTeam(t2, 0, false), cur.teams, n, 11, cur.metas);
+  out.options.push({ kind: 'open', value: rate(opened), targetIndex: -1, uid: null });
+  out.options.push({ kind: 'pack', value: rate(team), targetIndex: -1, uid: null });
+  return out;
+}
+
 export async function simulateGifts(req: GiftSimRequest): Promise<GiftSim> {
   const seed0 = getRngSeed();
   const sb = simBase(typeof state !== 'undefined' ? state : null);
@@ -1071,31 +1103,7 @@ export async function simulateGifts(req: GiftSimRequest): Promise<GiftSim> {
   const out: GiftSim = { phase: giftPhase(), options: [], restored: false };
   try {
     if (out.phase !== 'options' && out.phase !== 'types') return out;
-    if (req.kinds?.some((k) => SLEIGH_KINDS.includes(k))) {
-      // D-084: Christmas Express – the box opened with the expected visitor (never the seeded one, R-239) against
-      // the team as it is; both against the boss right behind the box
-      if (!req.kinds.includes('open') || !req.kinds.includes('pack') || !state?.challengeSleigh) return out;
-      const lv =
-        typeof giftLevels === 'function'
-          ? giftLevels
-          : typeof delibirdGiftLevels === 'function'
-            ? delibirdGiftLevels
-            : null;
-      const team: any[] = state.team ?? [];
-      const cur = await bossChain(0);
-      if (!lv || !cur || !team.length) return out;
-      const tiers =
-        typeof SLEIGH_GIFTS !== 'undefined' && Array.isArray(SLEIGH_GIFTS) && SLEIGH_GIFTS.length === 3
-          ? SLEIGH_GIFTS
-          : SLEIGH_FALLBACK;
-      const tier = tiers[Math.min(2, Math.max(0, state.sleighPacked | 0))]!;
-      const opened = sleighVariant(team, sleighExpected(tier, team, state.lastSleighGuest ?? null), lv);
-      const n = Math.max(8, Math.min(60, req.n ?? 24));
-      const rate = (t2: any[]) => chainRate(sb, projectTeam(t2, 0, false), cur.teams, n, 11, cur.metas);
-      out.options.push({ kind: 'open', value: rate(opened), targetIndex: -1, uid: null });
-      out.options.push({ kind: 'pack', value: rate(team), targetIndex: -1, uid: null });
-      return out;
-    }
+    if (req.kinds?.some((k) => SLEIGH_KINDS.includes(k))) return await simulateSleigh(req, sb, out);
     if (
       typeof delibirdGiftLevels !== 'function' ||
       typeof delibirdFittingItem !== 'function' ||
@@ -1527,6 +1535,7 @@ export async function simulatePaths(req: PathSimRequest): Promise<PathSimResult>
   }
   const out: PathSimResult = { results: [], targetLevel: null, restored: false };
   try {
+    if (windowStopped()) return out; // R-249, D-085: a generator waited once – no generator sims on this page
     const s = state;
     if (!s?.map?.nodes) return out;
     const boss = await bossChain(0);
@@ -1579,23 +1588,25 @@ export async function simulatePaths(req: PathSimRequest): Promise<PathSimResult>
             kind = q === 'shiny' ? 'catch' : q === 'battle' || q === 'trainer' || q === 'catch' ? q : 'none';
           }
           if (kind === 'battle' || kind === 'trainer') {
-            const enemy = kind === 'trainer' ? await trainerEnemies(node) : await wildEnemy(node);
+            const enemy = await inWindow(kind === 'trainer' ? trainerEnemies(node) : wildEnemy(node)); // D-085
             if (enemy?.length && !fightInto(team, enemy, { kind: kind === 'trainer' ? 'trainer' : 'wild' })) {
               alive = false;
               break;
             }
           } else if (kind === 'catch' && team.length < 6) {
-            const mon = await sampleCatch(node);
+            const mon = await inWindow(sampleCatch(node)); // D-085
             if (mon) team.push(mon);
           } else if (kind === 'gift') {
             // D-078: Delibird's Delivery – another Delibird while there is room, else +3 levels
             const g = giftNodeTeam(team);
             if (g) team.splice(0, team.length, ...g);
           } else if (kind === 'legendary') {
-            const leg = await legendaryEnemy(node, team).catch((e: unknown) => {
-              noteError('simulator:legendary', e);
-              return null;
-            });
+            const leg = await inWindow(
+              legendaryEnemy(node, team).catch((e: unknown) => {
+                noteError('simulator:legendary', e);
+                return null;
+              }),
+            ); // D-085
             if (leg) {
               if (!fightInto(team, [leg], { kind: 'wild' })) {
                 alive = false;
@@ -1639,7 +1650,8 @@ export async function simulatePaths(req: PathSimRequest): Promise<PathSimResult>
             // trainer fights of the next map's level table, one Pokécenter, then the next boss
             const t2 = team.map((m) => ({ ...m }));
             // smooth signal: share of the next boss chain won (a full E4 clear is rare, partial progress still counts)
-            if (await playNextMap(t2, s.currentMap + 1))
+            if (await inWindow(playNextMap(t2, s.currentMap + 1)))
+              // D-085
               nextWins += fightChainCount(t2, next.teams, next.metas) / next.teams.length;
           } else {
             // legacy: heal + `nextGain` levels, then the next boss
