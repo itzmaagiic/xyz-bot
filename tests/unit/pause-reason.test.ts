@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { errorPause, isErrorKind, isErrorPause, type PauseKind } from '../../src/core/pause-reason';
+import {
+  errorPause,
+  isErrorKind,
+  isErrorPause,
+  pauseAction,
+  pauseShort,
+  type PauseKind,
+} from '../../src/core/pause-reason';
 
 describe('pause reasons (R-082, R-190)', () => {
   it.each(['action keeps failing: no effect after clicking #x', 'internal error: TypeError', 'blocked: reset'])(
@@ -29,5 +36,29 @@ describe('pause reasons (R-082, R-190)', () => {
     for (const k of errors) expect(isErrorKind(k)).toBe(true);
     for (const k of wanted) expect(isErrorKind(k)).toBe(false);
     expect(isErrorKind(null)).toBe(false);
+  });
+});
+
+describe('pauseShort (UI review round 3)', () => {
+  const kinds = [
+    'user',
+    'finished',
+    'config',
+    'unsupported',
+    'inconsistent',
+    'takeover',
+    'elsewhere',
+    'failing',
+    'internal',
+    'blocked',
+    'stalled',
+    null,
+  ] as const;
+  it('fits in two lines of the bar (at most 48 characters) and ends with what to do', () => {
+    for (const k of kinds) {
+      const t = pauseShort(k);
+      expect(t.length, `${k}: ${t}`).toBeLessThanOrEqual(48);
+      if (pauseAction(k)) expect(t, String(k)).toMatch(/▶/);
+    }
   });
 });

@@ -5,6 +5,18 @@ import { serveFixture } from './game-stub';
 
 const EXT = join(import.meta.dirname, '..', '..', 'dist', 'chrome');
 
+/**
+ * D-092: on the desktop the sheet folds to the bar where it would cover a game control (the test pages place their
+ * buttons differently from the game) – open it like a player, with a tap on the bar
+ */
+async function openSheet(page: import('@playwright/test').Page) {
+  const panel = page.locator('#pkbot-root .panel');
+  await expect(page.locator('#pk-toggle')).toBeVisible({ timeout: 10_000 });
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null)))));
+  if (!/\bopen\b/.test((await panel.getAttribute('class')) ?? '')) await page.locator('#pkbot-root .hud-main').click();
+  await expect(panel).toHaveClass(/\bopen\b/);
+}
+
 async function launch(): Promise<{ ctx: BrowserContext; extId: string }> {
   const ctx = await chromium.launchPersistentContext('', {
     channel: 'chromium', // full Chromium in new headless mode – required for extensions
@@ -84,6 +96,7 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     const page = await ctx.newPage();
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await openSheet(page);
     await page.locator('#pk-step').click();
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __clicks: string[] }).__clicks))
@@ -96,6 +109,7 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     const page = await ctx.newPage();
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await openSheet(page);
     await page.locator('#pk-step').click();
     await expect(page.locator('#pk-screen')).toHaveText('trainer', { timeout: 5000 });
     await page.locator('[data-tab="more"]').click();
@@ -111,6 +125,7 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     const page = await ctx.newPage();
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await openSheet(page);
     await page.locator('#pk-step').click();
     await expect
       .poll(() => page.evaluate(() => (window as unknown as { __clicks: string[] }).__clicks))
@@ -121,6 +136,7 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     await serveFixture(ctx, 'title');
     const page = await ctx.newPage();
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
+    await openSheet(page);
     await expect(page.locator('#pk-speed-ask')).toBeVisible({ timeout: 10_000 });
     expect(
       await page.evaluate(() => (window as unknown as { __savedSettings?: number }).__savedSettings),
@@ -147,6 +163,11 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     await opts.goto(`chrome-extension://${extId}/options.html`);
     await opts.locator('#pk-chalkind').selectOption('weekly');
     await expect(opts.locator('#saved')).toHaveText(/Gespeichert/);
+    // R-183: the final screenshot of the options page (npm run shots)
+    if (process.env.CHROME_SHOTS)
+      await opts.screenshot({ path: join(process.env.CHROME_SHOTS, 'optionsseite.png'), fullPage: true });
+    await page.bringToFront();
+    await openSheet(page);
     await page.locator('[data-tab="settings"]').click();
     await expect(page.locator('#pk-chalkind')).toHaveValue('weekly');
   });
@@ -156,5 +177,10 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     await popup.goto(`chrome-extension://${extId}/popup.html`);
     await expect(popup.locator('#open')).toBeVisible();
     await expect(popup.locator('#options')).toBeVisible();
+    // R-183: the popup at its own size (Chrome draws it about 360 px wide)
+    if (process.env.CHROME_SHOTS) {
+      await popup.setViewportSize({ width: 360, height: 480 });
+      await popup.screenshot({ path: join(process.env.CHROME_SHOTS, 'popup.png'), fullPage: true });
+    }
   });
 });

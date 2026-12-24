@@ -132,6 +132,25 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-12-24 · **UI-Review Runde 3 behoben (D-092, R-002 ✅, R-182 ✅):**
+  - Befund des ui-reviewers: 3 P0, 7 P1, 13 P2.
+  - **P0:**
+    - Tauschzeilen und andere Flächen, die das Spiel nur über `cursor: pointer` antippbar macht, zählen jetzt als Spielknöpfe.
+    - Neuer Platz direkt über der untersten Knopfreihe (SKIP, DECLINE).
+    - Am PC klappt das Panel zur Leiste ein, wo es verdecken würde.
+    - Für Bildschirme ohne freien Platz gilt eine feste Grenze: höchstens 10 % Rand, nie die Mitte. Betroffen sind nur das iPhone SE und Safari, mit 4–5 %.
+  - **P1:**
+    - Start/Pause sitzt am äußeren Rand und springt weder beim Anhalten noch beim Aufklappen.
+    - Ein Halt zeigt in der Leiste eine Kurzform (≤ 48 Zeichen), in der Pille „!“.
+    - „Zuletzt“ und das Log behalten ihre Höhe. Der Countdown heißt „Menü schließt in 25 s“.
+    - Der echte erste Start ist im Screenshot.
+  - **P2:** 10 von 13 behoben, darunter K.O. in Worten, Kontrast der leeren Spur, „Siegchance“ einheitlich, Raster der Pille, Statusfläche 44 px und ein weicher Rand am gekürzten Blatt. Offen und gewollt bleiben die technischen Begriffe im Reiter „Mehr“.
+  - **Tests:**
+    - `cover.spec.ts`: 176/176 Überdeckung, bereit und angehalten, 22 Bildschirme, 5 Geräte. Dazu 33/33 „no jump“.
+    - `dock.test.ts`: 20 Tests.
+    - `npm run shots`: 63 Bilder (15 Zustände auf 4 Geräten, dazu quer), dazu Popup und Optionsseite der Erweiterung. Die Optionsseite hatte einen Layoutfehler, er ist behoben.
+    - Volle E2E-Suite: 279 bestanden, 74 gewollt übersprungen (Live und Screenshots). `vitest` grün.
+  - **Live-Lauf `wk4`** (25 min Wochen-Challenge, Build vor D-090): 7 Runs, 1 Sieg. Weihnachtsexpress „ride“ gewonnen. „midnight“ verliert früh, 3 Niederlagen in Etappe 0 bis 2, offen für die Strategie.
 - 2026-12-24 · **Nach Neuladen weiterspielen (D-091, R-109 ✅):**
   - Markierung `pkbot.running` alle 30 s, die Pause löscht sie.
   - Weiter innerhalb von 15 min, Bremse bei 3 Neuladungen in 10 min, Einstellung „Nach Neuladen weiterspielen“.

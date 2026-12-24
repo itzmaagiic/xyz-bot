@@ -79,5 +79,7 @@ export function explainDecision(why: string): string {
 
 /** the overlay's "Zuletzt" line: `view.lastDecision` is "<kind>: <why>" (bot.ts) */
 export function explainLast(lastDecision: string): string {
+  // nothing decided yet (the bot's placeholder is "-"): say so in words (UI review round 3)
+  if (!lastDecision.trim() || lastDecision.trim() === '-') return 'noch nichts';
   return explainDecision(lastDecision.replace(/^(click|swapTeam|reorder|openBag|wait|pause|stop): /, ''));
 }

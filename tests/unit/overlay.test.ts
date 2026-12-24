@@ -350,7 +350,7 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
       'wait: game menu mega-stones-modal open – the player uses it, the bot waits (closes in 25 s without input)';
     emit();
     expect(root.querySelector('#pk-status')?.textContent).toBe('Wartet');
-    expect(root.querySelector('#pk-hud-sub .act')?.textContent).toBe('Spielmenü offen · schließt in 25 s');
+    expect(root.querySelector('#pk-hud-sub .act')?.textContent).toBe('Menü schließt in 25 s');
     // the pill hides the second line – the seconds stay next to the status
     expect(root.querySelector('.hud-top .pill-note')?.textContent).toBe('25s');
     // the bot closes the menu: back to work
@@ -372,16 +372,28 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     expect(root.getElementById('pk-status')?.classList.contains('problem')).toBe(true);
     const sub = root.getElementById('pk-hud-sub')!;
     expect(sub.classList.contains('bad')).toBe(true);
-    expect(sub.textContent).toBe('Der Bot hat angehalten. Prüf, ob das Spiel noch reagiert, dann ▶.');
+    // UI review round 3: the short form – two lines at most, the bar keeps its height
+    expect(sub.textContent).toBe('Keine Reaktion. Prüf das Spiel, dann ▶.');
+    expect(sub.getAttribute('data-kind')).toBe('stalled');
+    expect(root.querySelector('.hud')?.classList.contains('stopped')).toBe(true);
+    // the pill hides line 2: "!" in the problem colour says there is something to read
+    expect(root.querySelector('.hud-top .pill-alert.bad')?.textContent).toBe('!');
+    expect(root.querySelector('.hud-main .sr')?.textContent).toMatch(/Der Bot hat angehalten/);
     expect(root.querySelector('.panel')?.classList.contains('collapsed')).toBe(true);
     bot.view.pauseKind = 'unsupported';
     bot.view.pauseReason = 'unknown screen: foo';
     emit();
     expect(root.getElementById('pk-status')?.textContent).toBe('Pausiert');
     expect(root.getElementById('pk-hud-sub')?.classList.contains('warn')).toBe(true);
-    expect(root.getElementById('pk-hud-sub')?.textContent).toBe(
-      'Unbekannter Bildschirm. Einmal selbst weiter, dann ▶.',
-    );
+    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Unbekannter Bildschirm: selbst weiter, dann ▶.');
+    expect(root.querySelector('.hud-top .pill-alert:not(.bad)')).not.toBeNull();
+    // running again: no "!" and the normal bar
+    bot.view.status = 'running';
+    bot.view.pauseReason = null;
+    bot.view.pauseKind = null;
+    emit();
+    expect(root.querySelector('.pill-alert')).toBeNull();
+    expect(root.querySelector('.hud')?.classList.contains('stopped')).toBe(false);
   });
 
   it("a pause shows its headline in the bar: orange when it is the player's turn, red for a problem", () => {

@@ -6,6 +6,12 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ### Neu
 
+- Overlay (UI-Review Runde 3, D-092):
+  - Die Leiste sitzt auf dem iPhone, wo es geht, direkt über der untersten Spielknopf-Reihe, etwa im Kampf über SKIP, in Daumenreichweite.
+  - Tauschzeilen und andere Spielflächen gelten jetzt als Spielknöpfe und bleiben frei.
+  - Am PC klappt das Panel auf Bildschirmen, wo es etwas verdecken würde, zur Leiste ein. Ein Tippen öffnet es wieder.
+  - Start/Pause springt beim Anhalten nicht mehr, und die Pille zeigt bei einem Halt „!“.
+  - „Zuletzt“ und das Log sind auf kleinen iPhones wieder sichtbar.
 - Nach dem Neuladen der Seite spielt der Bot von selbst weiter, wenn er vorher lief, etwa wenn Safari den Tab neu lädt. Nach einer Pause nicht. Bei einer Schleife aus Neuladungen hält er an. Abschaltbar unter Einstellungen (D-091).
 - `npm run sanitize:save -- <spielstand.json> <fixture.json>` macht aus einem Spielstand ein anonymes Test-Fixture und bricht bei jedem Rest von Token, Benutzername, Owner, UUID oder E-Mail ab (R-245).
 - Ein Bot pro Spielstand: Läuft er schon in einem anderen Tab, startet ▶ nicht und sagt das. Sind Erweiterung und Userscript beide installiert, bleibt das zweite aus (D-090).

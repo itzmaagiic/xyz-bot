@@ -97,6 +97,15 @@ label {
   gap: 6px;
   align-items: center;
 }
+/* UI review round 3: a checkbox row spans both columns – else every row below it slips one column */
+.grid > label.check {
+  grid-column: 1 / -1;
+}
+.grid > .hint,
+.grid > .warn,
+.grid > .row {
+  grid-column: 1 / -1;
+}
 select,
 input[type='number'] {
   background: var(--bg);

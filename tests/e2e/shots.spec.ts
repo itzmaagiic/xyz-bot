@@ -33,11 +33,22 @@ type Look = {
   dark?: boolean;
   /** text the bar or the sheet shows in this state */
   expect: [string, string | RegExp];
+  /** UI review round 3: at least one of these is really visible (not only in the DOM), with its text uncut */
+  visible?: string[];
   then?: (page: Page) => Promise<void>;
 };
 
 const STATES: Record<string, [fixture: string, look: Look]> = {
-  'erster-start': ['title', { view: {}, expect: ['#pk-status', 'Bereit'] }],
+  // UI review round 3: a real first start – no run, no statistics yet
+  'erster-start': [
+    'title',
+    {
+      view: { run: null, stats: { runs: 0, wins: 0, losses: 0, actions: 0 }, lastDecision: '' },
+      open: true,
+      expect: ['.run.empty', /Noch kein Run/],
+      visible: ['.run.empty'],
+    },
+  ],
   'laeuft-karte': [
     'map',
     {
@@ -76,6 +87,23 @@ const STATES: Record<string, [fixture: string, look: Look]> = {
       expect: ['#pk-status', 'Pausiert'],
     },
   ],
+  // Pause with ▶ – no reason, nothing to do but ▶
+  'pausiert-ohne-grund': [
+    'map',
+    {
+      view: { status: 'paused', screen: 'map', run: RUN, pauseReason: null, pauseKind: null },
+      expect: ['#pk-status', 'Pausiert'],
+    },
+  ],
+  // R-157: a stop condition – the run is over
+  'run-beendet': [
+    'gameover',
+    {
+      view: { status: 'paused', screen: 'gameover', run: null, pauseReason: 'run finished', pauseKind: 'finished' },
+      expect: ['#pk-status', 'Pausiert'],
+      visible: ['#pk-hud-sub', '.pill-alert'],
+    },
+  ],
   problem: [
     'map',
     {
@@ -95,6 +123,8 @@ const STATES: Record<string, [fixture: string, look: Look]> = {
     {
       view: { status: 'paused', screen: 'unknown', pauseReason: 'unknown screen', pauseKind: 'unsupported' },
       expect: ['#pk-hud-sub', /Unbekannter Bildschirm/],
+      // the bar shows the reason, the pill an "!" (UI review round 3)
+      visible: ['#pk-hud-sub', '.pill-alert'],
     },
   ],
   'spielmenue-offen': [
@@ -118,6 +148,7 @@ const STATES: Record<string, [fixture: string, look: Look]> = {
         megaTokenTip: { name: 'Despotar', mvp: 3, hours: 60 },
         ladder: { level: 5, attempt: 2, resting: false },
         plan: { line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche 0/1 · dann Arena', gift: 500 },
+        stats: { runs: 23, wins: 6, losses: 17, actions: 4210 },
       },
       open: true,
       tab: 'goals',
@@ -125,6 +156,32 @@ const STATES: Record<string, [fixture: string, look: Look]> = {
     },
   ],
   einstellungen: ['title', { view: {}, open: true, tab: 'settings', expect: ['#pk-dock', /./] }],
+  // the log under "Mehr" (UI review round 3: it was one line high on small phones)
+  log: [
+    'map',
+    {
+      view: { status: 'running', screen: 'map', run: RUN },
+      open: true,
+      tab: 'more',
+      expect: ['#pk-log', /./],
+      visible: ['#pk-log'],
+      then: async (page) => {
+        await page.evaluate(async () => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const app = await (window as any).__pkbotApp;
+          const lines = [
+            ['info', 'bot started'],
+            ['decision', 'sim route catch→trainer→boss: survive + beat Pryce 100 %'],
+            ['decision', 'FIGHT! (simulated win chance 87 %)'],
+            ['info', 'battle won · team Ø Lv 47'],
+            ['decision', 'catch Crobat: beats the boss 100 %'],
+            ['warn', 'game menu mega-stones-modal open – the bot waits'],
+          ];
+          for (const [level, msg] of lines) app.bot.log.log(level, msg);
+        });
+      },
+    },
+  ],
   'tempo-rueckfrage': [
     'title',
     {
@@ -167,6 +224,23 @@ async function look(page: Page, l: Look) {
   await page.waitForTimeout(400);
   const [sel, text] = l.expect;
   await expect(page.locator(`#pkbot-root ${sel}`).first()).toHaveText(text);
+  if (l.visible) {
+    // the shown element has a real size and its text is not cut (UI review round 3)
+    const seen = await page.evaluate((sels) => {
+      const root = document.getElementById('pkbot-root')!.shadowRoot!;
+      return sels.some((s) => {
+        const el = root.querySelector(s) as HTMLElement | null;
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        const css = getComputedStyle(el);
+        const shown = r.height > 8 && r.width > 8 && css.display !== 'none';
+        // a scrolling box (the log) shows several lines; any other text is not cut
+        if (css.overflowY === 'auto' || css.overflowY === 'scroll') return shown && r.height >= 100;
+        return shown && el.scrollHeight <= el.clientHeight + 2;
+      });
+    }, l.visible);
+    expect(seen, `visible: ${l.visible.join(' or ')}`).toBe(true);
+  }
 }
 
 test.describe('final screenshots (R-183)', () => {

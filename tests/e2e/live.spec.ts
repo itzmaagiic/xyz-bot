@@ -202,11 +202,11 @@ test('bot plays the real game without getting stuck', async () => {
       console.log(`[live]    candidate fixture kept: ${st.screen}`);
     }
     // R-214, D-087: the save's run was not started by this bot – the live test hands it over like the player would
-    const sub = await page
-      .locator('#pk-hud-sub')
-      .textContent()
-      .catch(() => '');
-    if (sub?.startsWith('Fremder Run')) {
+    const takeover = await page
+      .locator('#pk-hud-sub[data-kind="takeover"]')
+      .count()
+      .catch(() => 0);
+    if (takeover > 0) {
       console.log('[live]    takeover: ▶ hands the run over (R-214)');
       await page.locator('#pk-toggle').click();
     }

@@ -10,6 +10,8 @@
  * - Pill (D-089): when the collapsed bar covers a control wherever it goes, it shrinks to a small pill (status and
  *   Start/Pause) in the corner that covers least – bottom right first, the thumb of a right hand.
  * - Open sheet (D-089): the panel grows away from its anchor only as far as the next control; at least `minH`.
+ * - Round 3: right above the game's bottom row of buttons (SKIP, DECLINE) is a place too – the thumb reaches it.
+ *   A sheet the player did not open on this screen folds to the bar where it would cover a control (`fold`).
  */
 export interface Rect {
   left: number;
@@ -37,6 +39,10 @@ export interface Dock {
   compact?: boolean;
   /** D-089: the open panel is cut to this height (px) so it ends before the next game control */
   maxH?: number;
+  /** UI review round 3: a bar at the bottom lifted this far (px) – right above the game's bottom row of buttons */
+  lift?: number;
+  /** UI review round 3: the sheet the bot left open would cover a control – only the bar shows until a tap */
+  folded?: boolean;
 }
 
 export function overlapArea(a: Rect, b: Rect): number {
@@ -89,6 +95,11 @@ export function chooseDock(o: {
   minH?: number;
   /** only the sheet opened or closed on the same screen: the bar keeps this side (no jump under the thumb) */
   lockSide?: Dock['side'] | null;
+  /** with lockSide: the lift it keeps as well (0 = the plain edge) – the bar right above the bottom row stays there */
+  lockLift?: number | null;
+  /** UI review round 3: the sheet was not opened by the player on this screen – where it would cover a control,
+   *  only the bar (this high) shows */
+  fold?: { barH: number } | null;
 }): Dock {
   const targets = o.targets.filter((t) => t.hard || (t.weight ?? 1) > 0);
   const cands: Dock[] = [];
@@ -96,8 +107,28 @@ export function chooseDock(o: {
   const band = targets.filter((t) => (t.hard || t.top < 100) && t.bottom < o.vh / 3);
   const bar = Math.max(0, ...band.map((t) => t.bottom));
   const hardBar = Math.max(0, ...targets.filter((t) => t.hard && t.bottom < o.vh / 3).map((t) => t.bottom));
+  // UI review round 3: right above the game's bottom row of buttons (SKIP, DECLINE …) – still in the thumb zone
+  const lowest = targets
+    .filter((t) => !t.hard && !t.region && t.top > o.vh / 2)
+    .reduce<Rect | null>((a, t) => (!a || t.bottom > a.bottom ? t : a), null);
+  const rowTop = lowest
+    ? Math.min(
+        ...targets
+          .filter((t) => !t.hard && !t.region && t.top < lowest.bottom && t.bottom > lowest.top)
+          .map((t) => t.top),
+      )
+    : null;
+  const edge = o.mobile ? GAP : 2 * GAP;
+  const liftFor = (h: number): number | null => {
+    if (rowTop == null) return null;
+    const bottom = rowTop - GAP; // the panel's lower edge
+    if (bottom - h < 0 || bottom < o.vh / 2) return null;
+    return Math.max(0, Math.round(o.vh - edge - bottom));
+  };
   if (o.mobile) {
     cands.push({ side: 'bottom', y: o.vh - o.h - GAP, x: 'left' });
+    const lift = liftFor(o.open ? 0 : o.h);
+    if (lift) cands.push({ side: 'bottom', y: o.vh - o.h - GAP - lift, x: 'left', lift });
     cands.push({ side: 'top', y: GAP, x: 'left' });
     if (hardBar > 0) cands.push({ side: 'top', y: hardBar + GAP, x: 'left' });
     if (bar > hardBar) cands.push({ side: 'top', y: bar + GAP, x: 'left' });
@@ -106,14 +137,17 @@ export function chooseDock(o: {
       for (const side of ['bottom', 'top'] as const)
         cands.push({ side, x, y: side === 'bottom' ? o.vh - o.h - 2 * GAP : 2 * GAP });
   }
+  const keeps = (side: Dock['side'], lift?: number) =>
+    side === o.lockSide && (o.lockLift == null || (lift ?? 0) === o.lockLift);
   if (o.lockSide) {
-    const kept = cands.filter((c) => c.side === o.lockSide);
+    const kept = cands.filter((c) => keeps(c.side, c.lift));
+    const sameSide = cands.filter((c) => c.side === o.lockSide);
     if (kept.length) cands.splice(0, cands.length, ...kept);
+    else if (sameSide.length) cands.splice(0, cands.length, ...sameSide);
   }
-  const edge = o.mobile ? GAP : 2 * GAP;
   const boxOf = (c: Dock, h: number, w = o.mobile && !c.compact ? o.vw - 2 * GAP : o.w): Rect => {
     const left = o.mobile && !c.compact ? GAP : c.x === 'left' ? edge : o.vw - w - edge;
-    const top = c.side === 'bottom' ? o.vh - h - edge : c.y;
+    const top = c.side === 'bottom' ? o.vh - h - edge - (c.lift ?? 0) : c.y;
     return { left, right: left + w, top, bottom: top + h };
   };
   /** D-089: the height an open panel may have at this place – up to the next control away from its anchor */
@@ -131,9 +165,9 @@ export function chooseDock(o: {
     }
     return Math.max(minH, Math.floor(h));
   };
-  // tie-break: the bottom (thumb zone) first, then the current place, then the left
+  // tie-break: the bottom (thumb zone) first, right above the bottom row next, then the current place, the left
   const pref = (c: Dock) =>
-    (c.side === 'bottom' ? 0 : 1) +
+    (c.side === 'bottom' ? (c.lift ? 0.1 : 0) : 1) +
     (c.side === o.current ? -0.25 : 0) +
     (o.mobile || c.x === (o.currentX ?? 'left') ? 0 : 0.5);
   let best = cands[0]!;
@@ -150,20 +184,29 @@ export function chooseDock(o: {
       bestH = h;
     }
   }
-  const placed: Dock = { ...best, y: best.side === 'bottom' ? o.vh - bestH - edge : best.y };
+  const placed: Dock = { ...best, y: best.side === 'bottom' ? o.vh - bestH - edge - (best.lift ?? 0) : best.y };
   if (o.open && bestH < o.h) placed.maxH = bestH;
+  // UI review round 3: the sheet the bot left open covers a control wherever it goes – show only the bar
+  if (o.open && o.fold && bestScore > 0) {
+    const bar = chooseDock({ ...o, h: o.fold.barH, open: false, fold: null, minH: undefined });
+    return { ...bar, folded: true };
+  }
   // D-089: the collapsed bar covers something wherever it goes – a pill in the corner that covers least
   if (!o.open && o.pill && bestScore > 0) {
     const p = o.pill;
-    const ys: { side: Dock['side']; y: number }[] = [{ side: 'bottom', y: o.vh - p.h - edge }];
+    const ys: { side: Dock['side']; y: number; lift?: number }[] = [{ side: 'bottom', y: o.vh - p.h - edge }];
+    const lift = liftFor(p.h);
+    if (lift) ys.push({ side: 'bottom', y: o.vh - p.h - edge - lift, lift });
     if (hardBar > 0) ys.push({ side: 'top', y: hardBar + GAP });
     ys.push({ side: 'top', y: edge });
     if (bar > hardBar) ys.push({ side: 'top', y: bar + GAP });
     let pillBest: Dock | null = null;
     let pillScore = Infinity;
-    for (const { side, y } of ys.filter((p) => !o.lockSide || p.side === o.lockSide))
+    const kept = ys.filter((p) => keeps(p.side, p.lift));
+    const allowed = !o.lockSide ? ys : kept.length ? kept : ys.filter((p) => p.side === o.lockSide);
+    for (const { side, y, lift } of allowed)
       for (const x of ['right', 'left'] as const) {
-        const c: Dock = { side, y, x, compact: true };
+        const c: Dock = { side, y, x, compact: true, ...(lift ? { lift } : {}) };
         const s = coverCost(boxOf(c, p.h, p.w), targets, side);
         if (s < pillScore - 1e-6) {
           pillBest = c;

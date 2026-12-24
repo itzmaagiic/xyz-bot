@@ -19,6 +19,11 @@ async function openSheet(page: import('@playwright/test').Page) {
     await expect(panel).toHaveClass(/collapsed/);
     // the status area unfolds the sheet – in the full bar and in the pill (D-089), where the chevron is hidden
     await page.locator('#pkbot-root .hud-main').click();
+  } else {
+    // D-092: on the desktop the sheet folds to the bar where it would cover a game control – open it like a player
+    await frame(page);
+    if (!/\bopen\b/.test((await panel.getAttribute('class')) ?? ''))
+      await page.locator('#pkbot-root .hud-main').click();
   }
   await expect(panel).toHaveClass(/\bopen\b/);
 }
@@ -267,7 +272,7 @@ test.describe('Userscript (GM shim)', () => {
     await expect(page.locator('#pk-status')).toHaveText('Läuft');
     await page.locator('.map-node').first().click({ force: true });
     await expect(page.locator('#pk-status')).toHaveText('Pausiert');
-    await expect(page.locator('#pk-hud-sub')).toHaveText('Du hast selbst gewählt. Mit ▶ übernimmt der Bot wieder.');
+    await expect(page.locator('#pk-hud-sub')).toHaveText('Du hast übernommen. Mit ▶ spielt der Bot weiter.');
   });
 
   test('phone: a tap on the game folds the sheet', async ({ page, browserName, isMobile }) => {

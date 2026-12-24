@@ -14,9 +14,11 @@ export function toast(text: string, ms = 4000, doc: Document = document): void {
   }
   const el = doc.createElement('div');
   el.setAttribute('role', 'status');
+  // UI review round 3: the overlay's tokens (--surface, --line, --fg) and its body text – 16 px on a phone, 14 px else
+  const phone = (doc.defaultView?.innerWidth ?? 1024) <= 520;
   el.setAttribute(
     'style',
-    'background:#1d2233;color:#f2f4fb;border:1px solid #4a5578;border-radius:8px;padding:8px 12px;font:14px/1.45 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;',
+    `background:#1c2347;color:#eef1fb;border:1px solid #2f3a6b;border-radius:12px;padding:12px 16px;font:${phone ? 16 : 14}px/1.4 system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.35);opacity:0;transition:opacity .2s;`,
   );
   el.textContent = text;
   host.appendChild(el);

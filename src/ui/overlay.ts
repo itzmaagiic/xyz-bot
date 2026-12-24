@@ -21,7 +21,7 @@ import { downloadText } from './download';
 import { exportFileName } from '../core/log/run-log';
 import { LADDER_MAX_ATTEMPTS, LADDER_TARGET } from '../core/strategy/ladder';
 import { noteRejection } from '../core/log/note';
-import { isErrorKind, pauseAction, pauseHeadline, pauseMessage } from '../core/pause-reason';
+import { isErrorKind, pauseAction, pauseHeadline, pauseShort } from '../core/pause-reason';
 import { chooseDock, type Dock, type Rect } from './dock';
 import { GAME_MENUS } from '../core/screens/detector';
 import { explainLast } from './explain';
@@ -49,7 +49,7 @@ function activity(screen: string, boss: string | null, last = ''): string | null
   // D-082 + UI review round 2: the countdown until the bot closes a game menu nobody uses
   const left = menuSeconds(screen, last);
   if (overlay && GAME_MENUS.has(overlay))
-    return left != null ? `Spielmenü offen · schließt in ${left} s` : 'Spielmenü offen, wartet';
+    return left != null ? `Menü schließt in ${left} s` : 'Spielmenü offen, wartet';
   switch (overlay) {
     case 'evo-overlay':
     case 'eevee-choice-overlay':
@@ -143,6 +143,11 @@ const MODAL_CLOSE =
   '.game-modal .btn-icon-close, .game-modal [aria-label="Schließen"], .game-modal [aria-label="Close"]';
 /** D-089: the pill (status and Start/Pause) when the bar covers a control everywhere */
 const PILL = { w: 176, h: 60 };
+/** UI review round 3: the game's choice rows and cards that are tappable by their cursor alone (trade rows …) */
+const CHOICE_ROWS =
+  '.trade-member-row, .trade-mystery-card, .trade-type-choice, .title-mode-card, .chal-card, .trainer-card, .mega-choice-card, .vitamin-card, .history-region-btn';
+/** what the player reads the sheet with: a touch, a key or the mouse over it keeps the sheet open this long */
+const READING_MS = 15_000;
 
 const CSS = `
 :host { all: initial; }
@@ -161,17 +166,24 @@ const CSS = `
 /* D-089: the pill – status and Start/Pause only, in a free corner, when the bar would cover a game control */
 /* never across the middle of the screen: a full-width game button keeps its centre free */
 .panel.pill { width:176px; width:min(176px, calc(50vw - 12px)); }
-.panel.pill .hud { min-height:56px; padding:6px 6px 6px 10px; gap:6px; }
+.panel.pill .hud { min-height:56px; padding:8px; gap:4px; }
 .panel.pill .hud-main { flex:1; gap:0; }
+.panel.pill .hud-top { gap:4px; }
 .pill-chev { display:none; color: var(--muted); }
 .panel.pill .pill-chev { display:inline-flex; }
-.pill-chev svg { width:16px; height:16px; }
-.panel.pill .hud-sub, .panel.pill .case, .panel.pill #pk-collapse { display:none; }
+.pill-chev svg { width:12px; height:12px; }
+/* UI review round 3: a stop that needs the player shows "!" in the pill – a tap opens the reason */
+.pill-alert { display:none; width:16px; height:16px; border-radius:8px; flex:none; align-items:center;
+  justify-content:center; font: 700 12px/1 system-ui, sans-serif; background: var(--pause); color: var(--gold-ink); }
+.alerting .pill-alert.bad { background: var(--bad); }
+.panel.pill .alerting .pill-alert { display:inline-flex; }
+.panel.pill .alerting .pill-chev { display:none; }
+.panel.pill .hud .hud-sub, .panel.pill .case, .panel.pill #pk-collapse { display:none; }
 .pill-note { display:none; font: 12px/1 var(--px); color: var(--muted); flex:none; }
 .panel.pill .pill-note { display:inline; }
 /* the pill has room for "Wartet 25s" only without the dot and the arrow (the word says the state) */
 .panel.pill .waiting .dot, .panel.pill .waiting .pill-chev { display:none; }
-.panel.pill #pk-toggle { min-width:48px; padding:8px 10px; }
+.panel.pill #pk-toggle { min-width:52px; padding:8px 12px; }
 .panel.pill #pk-toggle svg { margin-right:0; }
 .panel.pill #pk-toggle .tlabel { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0);
   white-space:nowrap; }
@@ -192,7 +204,10 @@ button.primary svg { margin-right: 8px; }
 .hud { display:flex; align-items:center; gap:12px; padding:8px 8px 8px 12px; min-height:64px; user-select:none; }
 .dot { width:12px; height:12px; border-radius:3px; background:var(--muted); flex:none; }
 .dot.running { background:var(--run); } .dot.paused { background:var(--pause); } .dot.problem { background:var(--bad); }
-.hud-main { flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; cursor:pointer; border-radius:8px; }
+.hud-main { flex:1; min-width:0; min-height:44px; display:flex; flex-direction:column; justify-content:center; gap:4px;
+  cursor:pointer; border-radius:8px; }
+/* UI review round 3: Start/Pause sits at the anchored edge – a taller bar or the pill never moves it under the thumb */
+.dock-bottom .hud > button { align-self:flex-end; } .dock-top .hud > button { align-self:flex-start; }
 .hud-top { display:flex; align-items:center; gap:8px; min-width:0; }
 #pk-status { font-size:16px; font-weight:700; line-height:1.2; }
 .case { display:grid; grid-template-columns: repeat(8, minmax(4px, 8px)) minmax(8px, 14px); gap:4px; align-items:center;
@@ -207,14 +222,18 @@ button.primary svg { margin-right: 8px; }
 .hud-sub { font-size:14px; color: var(--muted); display:flex; gap:4px; min-width:0; align-items:baseline; }
 .hud-sub .act { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .hud-sub .sep, .hud-sub .odds-label { flex:none; }
-/* a stop that needs the player: two lines, in the pause colour (orange) or the problem colour (red) */
-/* three lines at most: the action at the end ("dann ▶") must never be cut (UI review round 2) */
-.hud-sub.bad, .hud-sub.warn { display:block; white-space:normal; overflow:hidden; max-height:4.4em; }
+/* a stop that needs the player: the short text (≤ 48 characters) in two lines at most, in the pause colour (orange)
+   or the problem colour (red) – the bar grows by 8 px at most, away from its anchor; Start/Pause sits at the anchored
+   edge and does not move (UI review round 3) */
+.hud.stopped .hud-main { gap:2px; }
+.hud .hud-sub.bad, .hud .hud-sub.warn { display:block; white-space:normal; overflow:hidden; font-size:14px;
+  line-height:1.25; max-height:2.5em; }
 .hud-sub.bad { color: var(--bad); } .hud-sub.warn { color: var(--pause); }
 /* in the bar's bottom padding: the bar keeps its height, Start/Pause does not move (UI review round 2) */
 .hud-main { position:relative; }
 .hud-team { position:absolute; left:0; bottom:-6px; width:min(240px, 100%); display:flex; gap:4px; height:4px; }
-.hud-team i { flex:1; border-radius:2px; background: var(--line); overflow:hidden; }
+/* a fainted Pokémon: an empty segment with a light edge, 3:1 against the panel (UI review round 3) */
+.hud-team i { flex:1; border-radius:2px; background: var(--line); overflow:hidden; box-shadow: inset 0 0 0 1px #6b78b8; }
 .hud-team b { display:block; height:100%; background: var(--run); }
 .hud-team b.mid { background: var(--gold); } .hud-team b.low { background: var(--bad); }
 #pk-status.problem { color: var(--bad); }
@@ -234,6 +253,16 @@ button.primary svg { margin-right: 8px; }
   max-height: calc(100vh - 220px); max-height: min(calc(100vh - 220px), var(--pane-fit, 100vh));
   overscroll-behavior: contain; }
 .pane[hidden] { display:none; }
+/* UI review round 3: in a cut pane every block keeps its height (the "Zuletzt" line and the log were 0 px) */
+.pane > * { flex-shrink:0; }
+/* … and a soft edge says there is more below (scroll shadows, no script) */
+.pane { background:
+  linear-gradient(var(--bg) 30%, rgba(20,26,51,0)) center top / 100% 24px no-repeat local,
+  linear-gradient(rgba(20,26,51,0), var(--bg) 70%) center bottom / 100% 24px no-repeat local,
+  linear-gradient(rgba(4,8,24,.6), rgba(4,8,24,0)) center top / 100% 12px no-repeat scroll,
+  linear-gradient(rgba(4,8,24,0), rgba(4,8,24,.6)) center bottom / 100% 12px no-repeat scroll; }
+/* UI review round 3: the sheet the bot left open folds to the bar where it would cover a game control */
+.panel.folded .sheet { display:none; }
 .row { display:flex; gap:8px; flex-wrap:wrap; }
 .alert { border-radius:8px; padding:8px 12px; background: var(--surface); border-left:4px solid var(--pause); }
 .alert.bad { border-left-color: var(--bad); }
@@ -261,6 +290,8 @@ button.primary svg { margin-right: 8px; }
 .hp { height:6px; border-radius:3px; background: var(--line); overflow:hidden; }
 .hp i { display:block; height:100%; background: var(--run); }
 .hp i.mid { background: var(--gold); } .hp i.low { background: var(--bad); }
+.hp { box-shadow: inset 0 0 0 1px #6b78b8; }
+.ko { font: 12px/1 var(--px); color: var(--bad); }
 .now { margin:0; overflow-wrap: break-word; max-height: calc(3 * 1.45em); overflow:hidden; cursor:pointer; }
 .now.full { max-height:none; }
 /* the bot's own reason (English, technical) only on a tap – the German sentence comes first (UI review 2) */
@@ -288,7 +319,7 @@ select { -webkit-appearance:none; appearance:none; padding-right:32px; backgroun
   background-position: right 12px center; background-size: 12px 8px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a8b1d6' stroke-width='2'/%3E%3C/svg%3E"); }
 select:disabled { opacity:.5; }
-.log { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 200px; overflow:auto;
+.log { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 200px; min-height: 120px; overflow:auto;
   white-space:pre-wrap; color: var(--muted); }
 .log .decision { color: var(--fg); } .log .warn { color: var(--pause); } .log .error { color: var(--bad); }
 .hint { color: var(--muted); font-size: 12px; }
@@ -332,9 +363,13 @@ export class Overlay {
   private paneChrome = 0;
   private scrollTimer = 0;
   /** the side the bar keeps while only the sheet changes on one screen (cleared by a new screen or scrolling) */
-  private sheetLock: { screen: string; side: Dock['side'] } | null = null;
+  private sheetLock: { screen: string; side: Dock['side']; lift: number } | null = null;
   /** the player's own tap opened/closed the sheet or changed the tab (not the automatic fold on a phone) */
   private userSheet = false;
+  /** UI review round 3: the screen on which the player opened the sheet – there it never folds by itself */
+  private openedOn = '';
+  /** the last time the player touched, typed in or hovered over the panel (reading it) */
+  private touchedAt = 0;
   /** desktop: a panel the user dragged stays where it is */
   private dragged = false;
   private dragEnd = 0;
@@ -371,8 +406,13 @@ export class Overlay {
     this.root.appendChild(style);
     this.panel = this.doc.createElement('section');
     this.panel.className = 'panel';
-    this.panel.setAttribute('aria-label', 'Pokelike bot');
+    this.panel.setAttribute('aria-label', 'Pokelike-Bot');
     this.root.appendChild(this.panel);
+    const touched = () => {
+      this.touchedAt = Date.now();
+    };
+    for (const ev of ['pointerdown', 'pointermove', 'keydown', 'focusin', 'wheel'])
+      this.panel.addEventListener(ev, touched, { passive: true });
     this.bot.onChange((v) => this.schedule(v));
     this.bot.log.subscribe((e) => this.appendLog(e));
     // D-079: on a phone a tap on the game closes the open sheet (the bot's own clicks are not trusted events)
@@ -578,6 +618,12 @@ export class Overlay {
               : 'Bereit',
       ),
     );
+    // UI review round 3: a stop that needs the player – the pill shows "!" (line 2 with the reason is hidden there)
+    const stopped = v.status !== 'running' && !!v.pauseReason;
+    if (stopped) {
+      hud.classList.add('stopped', 'alerting');
+      top.appendChild(this.h('span', { class: problem ? 'pill-alert bad' : 'pill-alert', 'aria-hidden': 'true' }, '!'));
+    }
     // the pill hides line 2 – the seconds until the bot closes the menu stay next to the status
     if (waitMenu != null) {
       top.appendChild(this.h('span', { class: 'pill-note' }, `${waitMenu}s`));
@@ -601,12 +647,12 @@ export class Overlay {
     hint.innerHTML = `<span class="chev" style="display:inline-flex">${ICON_CHEVRON}</span>`;
     top.appendChild(hint);
     main.appendChild(top);
-    // line 2: why it stopped and what to do (two lines at most), else what the bot does right now and its odds
-    const stopped = v.status !== 'running' && !!v.pauseReason;
+    // line 2: why it stopped and what to do (short, two lines at most), else what the bot does and its odds
     const subEl = this.h('span', { class: 'hud-sub', id: 'pk-hud-sub' });
     if (stopped) {
       subEl.classList.add(problem ? 'bad' : 'warn');
-      subEl.textContent = pauseMessage(v.pauseKind);
+      if (v.pauseKind) subEl.setAttribute('data-kind', v.pauseKind);
+      subEl.textContent = pauseShort(v.pauseKind);
     } else {
       const act =
         (v.status === 'running' ? activity(v.screen, r?.boss ?? null, v.lastDecision) : null) ??
@@ -618,7 +664,9 @@ export class Overlay {
       if (r?.odds != null) {
         const pct = Math.round(r.odds * 100);
         subEl.appendChild(this.h('span', { class: 'sep', 'aria-hidden': 'true' }, ' · '));
-        subEl.appendChild(this.h('span', { class: 'odds-label' }, 'Sieg '));
+        subEl.appendChild(
+          this.h('span', { class: 'odds-label', title: 'Siegchance gegen den nächsten Boss' }, 'Sieg '),
+        );
         subEl.appendChild(
           this.h(
             'span',
@@ -630,7 +678,13 @@ export class Overlay {
     }
     main.appendChild(subEl);
     // UI review round 2: a screen reader hears the status and the activity, then what a tap does
-    main.appendChild(this.h('span', { class: 'sr' }, open ? ' · Details einklappen' : ' · Details ausklappen'));
+    main.appendChild(
+      this.h(
+        'span',
+        { class: 'sr' },
+        `${stopped ? ` · ${pauseHeadline(v.pauseKind)}` : ''}${open ? ' · Details einklappen' : ' · Details ausklappen'}`,
+      ),
+    );
     // UI review round 2: the team's HP at a glance – one thin segment per Pokémon, also in the pill
     if (r?.team.length) {
       const pct = (hp: number) => Math.round(hp * 100);
@@ -652,6 +706,15 @@ export class Overlay {
     const flip = () => {
       if (Date.now() - this.dragEnd < 400) return;
       this.userSheet = true; // the player opened or closed the sheet: the bar stays under the thumb
+      // UI review round 3: the sheet the bot folded on this screen opens here – the player asked for it
+      if (open && this.dock?.folded) {
+        this.openedOn = v.screen;
+        this.dockAt = 0;
+        this.dockKey = '';
+        this.place(v);
+        return;
+      }
+      if (!open) this.openedOn = v.screen;
       noteRejection('overlay:collapse', this.bot.updateSettings({ overlayCollapsed: open }));
     };
     main.onclick = flip;
@@ -668,7 +731,6 @@ export class Overlay {
     // the word stays in the DOM (screen readers, the live test read "Start"/"Pause"); a phone shows only the icon
     toggle.appendChild(this.h('span', { class: 'tlabel' }, v.status === 'running' ? 'Pause' : 'Start'));
     toggle.onclick = () => this.bot.toggle();
-    hud.appendChild(toggle);
     const collapse = this.h('button', {
       id: 'pk-collapse',
       class: 'icon',
@@ -676,7 +738,9 @@ export class Overlay {
     });
     collapse.innerHTML = `<span class="chev" style="display:inline-flex">${ICON_CHEVRON}</span>`;
     collapse.onclick = flip;
+    // UI review round 3: Start/Pause at the outer edge – the same spot as in the pill, no jump between the two
     hud.appendChild(collapse);
+    hud.appendChild(toggle);
     this.makeDraggable(hud);
     return hud;
   }
@@ -709,7 +773,7 @@ export class Overlay {
     const raw = v.lastDecision.replace(/^[a-zA-Z]+: /, '');
     now.append(
       this.h('span', { class: 'lbl' }, 'Zuletzt: '),
-      this.h('span', { id: 'pk-why' }, v.lastDecision ? explainLast(v.lastDecision) : 'noch nichts'),
+      this.h('span', { id: 'pk-why' }, explainLast(v.lastDecision)),
       // the live test and the log read the bot's own words here
       this.h('span', { id: 'pk-decision', class: 'raw' }, raw),
     );
@@ -821,10 +885,11 @@ export class Overlay {
     );
     const log = this.h('div', { class: 'log', id: 'pk-log', role: 'log' });
     for (const e of this.bot.log.entries().slice(-60)) log.appendChild(this.logLine(e));
+    // UI review round 3: the log first – on a small phone it was cut below the technical lines
     pane.append(
       tools,
-      tech,
       log,
+      tech,
       this.h(
         'div',
         { class: 'hint' },
@@ -841,25 +906,37 @@ export class Overlay {
     const win = this.doc.defaultView;
     if (!win || this.dragged) return;
     const now = Date.now();
-    // a new screen, the sheet opened or closed, another tab: the panel has another size, so look again at once
-    const key = `${v.screen}|${v.settings.overlayCollapsed ? 0 : 1}|${this.tab}|${v.settings.overlayDock}`;
+    // a new screen, the sheet opened or closed, another tab, another state (a stop): look again at once
+    const stopped = v.status !== 'running' && !!v.pauseReason;
+    const key = `${v.screen}|${v.settings.overlayCollapsed ? 0 : 1}|${this.tab}|${v.settings.overlayDock}|${v.status}|${stopped ? 1 : 0}`;
     if (this.dock && key === this.dockKey && now - this.dockAt < 1500) return this.applyDock(this.dock);
     const sameScreen = v.screen === this.dockScreen;
+    // UI review round 3: a new state on the same screen (paused, a stop) keeps the side – Start/Pause stays put
+    const stateOnly =
+      sameScreen &&
+      !!this.dock &&
+      this.dockKey !== key &&
+      this.dockKey.split('|').slice(0, 4).join('|') === key.split('|').slice(0, 4).join('|');
     // UI review round 2: opening or closing the sheet, or another tab, keeps the bar where it is – only the sheet
     // grows or shrinks; Start/Pause stays under the thumb
     const sheetOnly =
       sameScreen && !!this.dock && this.dockKey.split('|')[3] === v.settings.overlayDock && this.dockKey !== key;
-    if (sheetOnly && this.userSheet && this.dock) this.sheetLock = { screen: v.screen, side: this.dock.side };
+    if (sheetOnly && this.userSheet && this.dock)
+      this.sheetLock = { screen: v.screen, side: this.dock.side, lift: this.dock.lift ?? 0 };
     else if (this.sheetLock && this.sheetLock.screen !== v.screen) this.sheetLock = null;
     // D-089: measure the full panel – without the pill and without a cut sheet (no paint happens in between)
-    this.panel.classList.remove('pill');
+    this.panel.classList.remove('pill', 'folded');
     this.panel.style.removeProperty('--pane-fit');
     const rect = this.panel.getBoundingClientRect();
+    const barH = (this.root.querySelector('.hud') as HTMLElement | null)?.getBoundingClientRect().height || 64;
     const vw = win.innerWidth || this.doc.documentElement.clientWidth || 390;
     const vh = win.innerHeight || this.doc.documentElement.clientHeight || 664;
     const mobile = isPhone(win);
     const h = rect.height || 64;
     const open = !v.settings.overlayCollapsed;
+    // UI review round 3: the player opened the sheet here or reads it – it stays; otherwise it folds where it would
+    // cover a game control (the desktop panel starts open). A phone folds it on a tap into the game anyway (D-079).
+    const reading = this.openedOn === v.screen || now - this.touchedAt < READING_MS;
     const pane = this.root.querySelector('.pane:not([hidden])') as HTMLElement | null;
     this.paneChrome = open && pane ? h - pane.getBoundingClientRect().height : 0;
     const fixed = v.settings.overlayDock;
@@ -878,10 +955,13 @@ export class Overlay {
         current: sameScreen ? (this.dock?.side ?? null) : null,
         currentX: this.dock?.x ?? null,
         pill: { w: Math.min(PILL.w, vw / 2 - 12), h: PILL.h },
-        lockSide: this.sheetLock?.side ?? null,
+        lockSide: this.sheetLock?.side ?? (stateOnly ? (this.dock?.side ?? null) : null),
+        lockLift: this.sheetLock ? this.sheetLock.lift : stateOnly ? (this.dock?.lift ?? 0) : null,
         open,
-        // the bar, the tabs and a readable part of the sheet
-        minH: Math.min(h, this.paneChrome + 160),
+        // the bar, the tabs and a readable part of the sheet – about three settings when the player opened it
+        // here (UI review round 3), else 160 px like before
+        minH: Math.min(h, this.paneChrome + (reading ? 240 : 160)),
+        fold: open && !mobile && !reading ? { barH } : null,
       });
     }
     this.userSheet = false;
@@ -935,19 +1015,61 @@ export class Overlay {
     };
     const regions = new Set<Element>();
     const targets: Rect[] = [];
-    for (const el of Array.from(doc.querySelectorAll(`${GAME_CONTROLS}, ${HARD_CONTROLS}, ${ROW_CONTROLS}`))) {
+    const seen = new Set<Element>();
+    // UI review round 3: also what the game makes tappable by its cursor alone (trade rows, mode cards …) – the
+    // outermost element with its own cursor:pointer, in the active screen and the open game layers
+    const extra: Element[] = [];
+    if (win) {
+      const scope = Array.from(
+        doc.querySelectorAll('.screen.active, .game-modal, [id$="-overlay"], [id$="-modal"], .modal'),
+      ).filter((e) => !host.contains(e));
+      const cursor = new Map<Element, string>();
+      const cur = (e: Element) => {
+        let c = cursor.get(e);
+        if (c === undefined) cursor.set(e, (c = win.getComputedStyle(e).cursor));
+        return c;
+      };
+      for (const root of scope)
+        for (const el of Array.from(root.querySelectorAll('*'))) {
+          if (el instanceof SVGElement && !(el instanceof SVGSVGElement)) continue;
+          if (cur(el) !== 'pointer') continue;
+          const parent = el.parentElement;
+          if (parent && cur(parent) === 'pointer') continue; // inherited – the outer one counts
+          extra.push(el);
+        }
+    }
+    const candidates = [
+      ...Array.from(doc.querySelectorAll(`${GAME_CONTROLS}, ${HARD_CONTROLS}, ${ROW_CONTROLS}`)),
+      ...extra,
+    ];
+    for (const el of candidates) {
+      if (seen.has(el) || [...seen].some((s) => s.contains(el))) continue;
       if (el === host || host.contains(el)) continue;
-      const r = (el as HTMLElement).getBoundingClientRect?.();
-      if (!r || r.width <= 0 || r.height <= 0 || r.bottom <= 0 || r.top >= vh) continue;
+      const raw = (el as HTMLElement).getBoundingClientRect?.();
+      if (!raw || raw.width <= 0 || raw.height <= 0 || raw.bottom <= 0 || raw.top >= vh) continue;
+      // UI review round 3: in a scrolling list only the part inside the list is there – a card cut by the list's
+      // edge counts with what the player sees of it
+      const box = scroller(el)?.getBoundingClientRect();
+      const r = box
+        ? new DOMRect(
+            Math.max(raw.left, box.left),
+            Math.max(raw.top, box.top),
+            Math.min(raw.right, box.right) - Math.max(raw.left, box.left),
+            Math.min(raw.bottom, box.bottom) - Math.max(raw.top, box.top),
+          )
+        : raw;
+      if (r.width <= 0 || r.height <= 0) continue;
       if (el.matches(CARDS) && !el.matches(TAPPABLE) && win?.getComputedStyle(el).cursor !== 'pointer') continue;
       if (!onTop(el, r)) continue;
+      seen.add(el);
       // the game's top bar (₽, menu, mart, full screen) is never covered; choice cards and main buttons weigh most
       const hard = el.matches(HARD_CONTROLS) || el.matches(MODAL_CLOSE) || r.bottom <= 60;
-      const base = el.matches(MAIN_CONTROLS)
-        ? 3
-        : el.matches(ROW_CONTROLS) || el.matches('.map-node--clickable')
-          ? 2
-          : 1;
+      const base =
+        el.matches(MAIN_CONTROLS) || el.matches(CHOICE_ROWS)
+          ? 3
+          : el.matches(ROW_CONTROLS) || el.matches('.map-node--clickable')
+            ? 2
+            : 1;
       const list = hard ? null : scroller(el);
       if (list) regions.add(list);
       // how far the player can still scroll that list – a control can be scrolled out from under the bar only
@@ -981,6 +1103,12 @@ export class Overlay {
     this.panel.classList.toggle('dock-bottom', d.side === 'bottom');
     this.panel.classList.toggle('dock-top', d.side === 'top');
     this.panel.classList.toggle('pill', !!d.compact);
+    // UI review round 3: a folded sheet – only the bar shows, the arrow and the screen reader say "closed"
+    const open = !(this.last?.settings.overlayCollapsed ?? true);
+    this.panel.classList.toggle('folded', !!d.folded);
+    this.panel.classList.toggle('open', open && !d.folded);
+    this.panel.classList.toggle('collapsed', !open || !!d.folded);
+    this.root.querySelector('.hud-main')?.setAttribute('aria-expanded', String(open && !d.folded));
     // D-089: an open sheet ends before the next game control
     if (d.maxH != null && this.paneChrome > 0)
       s.setProperty('--pane-fit', `${Math.max(120, Math.round(d.maxH - this.paneChrome))}px`);
@@ -989,7 +1117,8 @@ export class Overlay {
       mobile ? `calc(${px}px + env(safe-area-inset-${side}, 0px))` : `${px}px`;
     if (d.side === 'bottom') {
       s.top = 'auto';
-      s.bottom = inset('bottom', mobile ? 8 : 16);
+      // UI review round 3: right above the game's bottom row – measured in the page, no safe-area added on top
+      s.bottom = d.lift ? `${(mobile ? 8 : 16) + d.lift}px` : inset('bottom', mobile ? 8 : 16);
     } else {
       s.bottom = 'auto';
       s.top = mobile ? `max(${Math.round(d.y)}px, calc(env(safe-area-inset-top, 0px) + 8px))` : `${Math.round(d.y)}px`;
@@ -1041,7 +1170,7 @@ export class Overlay {
       return this.h(
         'div',
         { class: 'run empty' },
-        'Noch kein Run. Start drücken – der Bot öffnet die Challenge und wählt den Starter selbst.',
+        'Noch kein Run. Mit ▶ öffnet der Bot die Challenge und wählt den Starter selbst.',
       );
     const box = this.h('div', { class: 'run' });
     const head = this.h('div', { class: 'run-head' });
@@ -1071,17 +1200,23 @@ export class Overlay {
     line.append(parts.join(' · '));
     if (r.odds != null) {
       const pct = Math.round(r.odds * 100);
-      line.append(r.boss ? ' · Chance ' : 'Chance ');
+      line.append(r.boss ? ' · Siegchance ' : 'Siegchance ');
       line.append(this.h('span', { class: `odds ${pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low'}` }, `${pct} %`));
     }
     box.appendChild(line);
     const team = this.h('ul', { class: 'team', 'aria-label': 'Team' });
     for (const m of r.team) {
       const li = this.h('li');
-      const bar = this.h('span', { class: 'hp', 'aria-label': `KP ${Math.round(m.hp * 100)} %` });
-      const fill = this.h('i', { class: m.hp >= 0.5 ? '' : m.hp >= 0.25 ? 'mid' : 'low' });
-      fill.style.width = `${Math.round(m.hp * 100)}%`;
-      bar.appendChild(fill);
+      // a fainted Pokémon says so in words, not only with an empty bar (UI review round 3)
+      const fainted = m.hp <= 0;
+      const bar = fainted
+        ? this.h('span', { class: 'ko' }, 'K.O.')
+        : this.h('span', { class: 'hp', 'aria-label': `KP ${Math.round(m.hp * 100)} %` });
+      if (!fainted) {
+        const fill = this.h('i', { class: m.hp >= 0.5 ? '' : m.hp >= 0.25 ? 'mid' : 'low' });
+        fill.style.width = `${Math.round(m.hp * 100)}%`;
+        bar.appendChild(fill);
+      }
       li.append(this.h('span', {}, m.name), this.h('span', { class: 'lv' }, `Lv ${m.level}`), bar);
       team.appendChild(li);
     }

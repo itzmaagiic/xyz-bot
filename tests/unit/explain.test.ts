@@ -43,4 +43,8 @@ describe('game menu countdown (D-082, UI review round 2)', () => {
       ),
     ).toBe('Wartet auf dich · Menü schließt in 25 s');
   });
+  it('nothing decided yet reads "noch nichts", not "-" (UI review round 3)', () => {
+    expect(explainLast('-')).toBe('noch nichts');
+    expect(explainLast('')).toBe('noch nichts');
+  });
 });

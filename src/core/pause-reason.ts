@@ -102,3 +102,33 @@ export function pauseMessage(kind: PauseKind | null): string {
   const todo = pauseAction(kind);
   return todo ? `${pauseHeadline(kind)}. ${todo}` : pauseHeadline(kind);
 }
+
+/**
+ * UI review round 3: the stop in the bar – what happened and what to do in at most 48 characters, so it fits in two
+ * lines and the bar keeps its height (Start/Pause does not move). The sheet and notifications keep the long form.
+ */
+export function pauseShort(kind: PauseKind | null): string {
+  switch (kind) {
+    case 'user':
+      return 'Du hast übernommen. Mit ▶ spielt der Bot weiter.';
+    case 'unsupported':
+      return 'Unbekannter Bildschirm: selbst weiter, dann ▶.';
+    case 'takeover':
+      return 'Fremder Run. ▶ übernimmt, sonst spiel selbst.';
+    case 'elsewhere':
+      return 'Läuft in anderem Tab. Dort anhalten, dann ▶.';
+    case 'config':
+      return 'Einstellung passt nicht. Prüf sie, dann ▶.';
+    case 'failing':
+      return 'Klick klappt nicht. Einmal selbst, dann ▶.';
+    case 'stalled':
+      return 'Keine Reaktion. Prüf das Spiel, dann ▶.';
+    case 'blocked':
+      return 'Gesperrt. Selbst machen oder lassen, dann ▶.';
+    case 'inconsistent':
+    case 'internal':
+      return 'Fehler im Bot. ▶ versucht es neu.';
+    default:
+      return pauseHeadline(kind);
+  }
+}

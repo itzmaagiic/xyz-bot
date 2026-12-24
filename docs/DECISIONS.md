@@ -1158,3 +1158,61 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Nachweis:
   - `tests/unit/resume-reload.test.ts`: Zeitfenster, Pause, Einstellung, Schleife, Bot.
   - E2E `tests/e2e/extension.spec.ts` „after a reload the bot plays on, after a pause it does not“.
+
+**D-092 – UI-Review Runde 3: Platz über der untersten Knopfreihe, Blatt einklappen statt verdecken, feste Grenze für Ränder (R-002, R-155, R-182)** (2026-12-24)
+- Befund des ui-reviewers in Runde 3: 3 P0, 7 P1, 13 P2.
+  - P0:
+    - Beim Tausch lag die Leiste über der ersten Tauschzeile, auf dem iPhone und am PC. Die Zeilen sind nur über `cursor: pointer` antippbar und zählten deshalb nicht als Spielknöpfe.
+    - Pille und Panel berührten nach dem Scrollen ans Listenende Ränder von Knöpfen.
+  - P1:
+    - „Zuletzt“ und das Log wurden in einem gekürzten Blatt auf 0 px gequetscht.
+    - Die Pille verschluckte den Haltegrund.
+    - Start/Pause sprang beim Anhalten, weil die Leiste wuchs und später zur Pille wurde.
+    - Auf dem iPhone saß die Leiste in 15 von 22 Bildschirmen oben, auch im Kampf.
+    - Der Countdown des Spielmenüs war am PC abgeschnitten.
+    - Der Screenshot „erster Start“ zeigte einen laufenden Run.
+- Entscheidung (`src/ui/dock.ts`, `src/ui/overlay.ts`, `src/core/pause-reason.ts`):
+  - **Was antippbar ist:**
+    - Zu den bisherigen Spielknöpfen kommt jedes äußerste Element, dem das Spiel selbst `cursor: pointer` gibt, etwa Tauschzeilen, Modus-Karten und Zeilen der Spiel-Einstellungen. Gesucht wird im aktiven Bildschirm und in offenen Spielmenüs.
+    - Wahlzeilen wiegen wie Wahlkarten 3.
+    - Ein Knopf in einer scrollenden Liste zählt nur mit dem Teil, den die Liste zeigt.
+  - **Neuer Platz:**
+    - Direkt über der untersten Knopfreihe des Spiels, etwa über SKIP, DECLINE oder Play Again, solange das in der unteren Hälfte liegt.
+    - Bei gleichen Kosten gilt die Reihenfolge: ganz unten, dann über der Reihe, dann oben. Die Pille kann dort ebenfalls sitzen.
+  - **Blatt einklappen statt verdecken (`fold`):**
+    - Würde ein Blatt, das der Spieler nicht auf diesem Bildschirm geöffnet hat, einen Spielknopf verdecken, zeigt das Overlay nur die Leiste. Das betrifft vor allem das am PC standardmäßig offene Panel.
+    - Ein Tippen auf die Leiste öffnet das Blatt auf diesem Bildschirm wieder.
+    - Liest der Spieler gerade, bleibt es offen. Lesen heißt: Er hat das Panel in den letzten 15 s berührt, darin getippt oder die Maus darüber bewegt.
+    - Ein Blatt, das der Spieler öffnet, wird höchstens bis zur Leiste, den Reitern und 240 px Inhalt gekürzt (bisher 160 px).
+  - **Kein Springen beim Anhalten:**
+    - Start/Pause sitzt jetzt am äußeren Rand, rechts und an der Kante, an der die Leiste andockt. In der Pille sitzt er an derselben Stelle.
+    - Ein Halt behält Seite und Höhe der Leiste.
+    - Die Leiste zeigt den Halt in einer Kurzform von höchstens 48 Zeichen (`pauseShort`, zwei Zeilen) und wächst um höchstens 8 px, weg von ihrer Kante.
+    - Die Pille zeigt bei einem Halt „!“ in der Farbe des Zustands.
+    - Öffnet der Spieler das Blatt, behält die Leiste auch ihre Höhe über der Knopfreihe.
+  - **Feste Grenze für Ränder (D-092):**
+    - Gibt es keinen freien Platz, darf die Leiste höchstens 10 % der Fläche eines Spielknopfs berühren, nie seine Mitte. Der Knopf bleibt sichtbar und antippbar.
+    - Das betrifft nur das iPhone SE und das iPhone mit Safari-Leisten: den Tausch (4 %) und das Ende der PC-Liste (5 %). Auf diesen kleinen Bildschirmen ist jeder Platz belegt.
+    - Der Test misst den Anteil (`EDGE_MAX` in `tests/e2e/cover.spec.ts`).
+  - **Weitere Funde behoben:**
+    - Jeder Block im Blatt behält seine Höhe (`.pane > * {flex-shrink:0}`), das Log ist mindestens 120 px hoch und steht im Reiter „Mehr“ oben.
+    - Ein gekürztes Blatt zeigt mit einem weichen Rand, dass es weitergeht.
+    - Das Spielmenü zeigt „Menü schließt in 25 s“.
+    - Besiegte Pokémon stehen als „K.O.“ da. Die leere Spur hat einen hellen Rand (3:1).
+    - Die Bezeichnung lautet einheitlich „Siegchance“, in der Leiste kurz „Sieg“.
+    - Die Hinweis-Toasts nutzen die Farben des Overlays und auf dem Handy 16 px.
+    - Die Optionsseite der Erweiterung: Nach einer Checkbox verrutschte jede Zeile um eine Spalte.
+    - Weitere Texte: „noch nichts“ statt „-“, „Mit ▶ öffnet der Bot die Challenge …“ statt „Start drücken“, das Panel heißt „Pokelike-Bot“.
+    - Die Statusfläche ist mindestens 44 px hoch.
+- Alternativen:
+  - Eine noch kleinere Pille (nur Punkt und ▶): Der Status in Worten ginge verloren (UI.md, Status vorn).
+  - Die Leiste bei einem Halt nie zur Pille machen: Auf vollen Bildschirmen läge sie dann auf der Mitte von Knöpfen, die der Spieler gerade selbst drücken soll.
+- Prüfung:
+  - `tests/unit/dock.test.ts` („dock round 3“, 20 Tests).
+  - `tests/unit/pause-reason.test.ts` (Kurzform ≤ 48 Zeichen).
+  - `tests/unit/overlay.test.ts` (Halt, „!“, Countdown).
+  - `tests/unit/explain.test.ts`.
+  - E2E `tests/e2e/cover.spec.ts`:
+    - 22 Bildschirme × 5 Geräte × „bereit“ und „angehalten“, je am Anfang und nach dem Scrollen ans Ende: keine Mitte, kein Rand über 10 %, 176/176.
+    - „no jump“ beim Aufklappen und beim Anhalten: 33/33.
+  - `npm run shots`: 15 Zustände auf 4 Geräten, dazu quer (63 Bilder), sowie Popup und Optionsseite der Chrome-Erweiterung. Jeder Zustand prüft seinen Text, Sichtbarkeit und dass nichts abgeschnitten ist.
