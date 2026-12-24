@@ -57,8 +57,17 @@ Das Userscript nutzt nur die GM-Funktionen, die alle drei Manager gemeinsam habe
 
 ## Bedienung
 
-- **Overlay** (beide Ziele): Start/Pause, Einzelschritt, Status (Bildschirm, letzte Entscheidung mit Begründung,
-  Datenquelle, Spielversion, Siege/Niederlagen), Einstellungen, Log (kopierbar). Es ist zusammenklappbar und verschiebbar.
+- **Overlay** (beide Ziele): eine Leiste mit Status, Orden-Fortschritt, Siegchance gegen den nächsten Boss, KP des Teams
+  und Start/Pause. Ein Tipp auf die Leiste klappt Reiter auf: Run (mit „Zuletzt“, was der Bot getan hat, auf Deutsch;
+  ein Tipp zeigt seine Begründung), Ziele, Einstellungen und Mehr (Schritt, Log, Export). Die Leiste sucht sich auf
+  jedem Spielbildschirm den Platz, der keinen Spielknopf verdeckt. Wird es eng, schrumpft sie zu einer kleinen Pille.
+  Screenshots aller Zustände liegen unter `docs/screenshots/overlay/`.
+- **Ein Bot pro Spielstand:** Läuft der Bot schon in einem anderen Tab, startet ▶ nicht und sagt das. Sind Erweiterung
+  und Userscript beide installiert, bleibt das zweite aus (D-090).
+- **Neuladen:** Lädt die Seite neu, während der Bot spielt (Safari macht das mit schlafenden Tabs), spielt er von selbst
+  weiter. Nach einer Pause nicht. Bei einer Schleife aus Neuladungen hält er an (D-091, abschaltbar).
+- **Spielmenüs** (Mega-Armband, App-Menü …): Öffnest du eines, wartet der Bot. Die Leiste zeigt „Wartet“ und die
+  Sekunden, bis er ein unbenutztes Menü wieder schließt.
 - **Chrome zusätzlich:** Popup (Start/Pause/Schritt/Status), Optionsseite (dieselben Einstellungen), System-Benachrichtigungen
   und Browser-Tastenkürzel über `commands`. Alles wird per Feature-Erkennung genutzt, sonst greifen In-Page-Toasts.
 - **Challenges:** Modus „Challenge“, Art, Orden-Stufe und **Challenge-Starter**. Die Art „Automatisch (alle)“ ist die
@@ -86,7 +95,7 @@ Das Userscript nutzt nur die GM-Funktionen, die alle drei Manager gemeinsam habe
   des Spiels (`poke_*`, `pkrl_*`); der Userscript-Fallback nutzt eigene `pkbot.*`-Schlüssel. Die Ausnahmen regelt D-018:
   Spieleinstellungen ändert er nur nach zweistufiger Bestätigung über die Funktion `saveSettings` des Spiels, und für
   Simulationen setzt er Zufalls-Seed und ID-Zähler vorübergehend und stellt beide exakt wieder her (D-019). Unbekannte Bildschirme oder Dialoge pausieren ihn mit Hinweis. Ändert sich die Spielversion
-  (bekannt: v3.9), zeigt er eine Warnung und pausiert schon beim ersten Fehlschlag.
+  (bekannt: v3.11), zeigt er eine Warnung und pausiert schon beim ersten Fehlschlag.
 
 ## Architektur
 
