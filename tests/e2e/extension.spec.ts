@@ -31,6 +31,35 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     await expect(page.locator('#pk-version')).toContainText('3.9 (bisher 3.11)');
   });
 
+  // R-108, R-229 (D-090): extension and userscript both installed – one overlay, one bot; two tabs – one plays
+  test('one bot per page and per save: the userscript stays off, a second tab cannot start', async () => {
+    await serveFixture(ctx, 'title');
+    const page = await ctx.newPage();
+    await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    const code = readFileSync(join(import.meta.dirname, '..', '..', 'dist', 'pokelike-bot.page.user.js'), 'utf8');
+    await page.addScriptTag({ content: code });
+    await expect(page.locator('#pkbot-toasts')).toContainText('läuft hier schon (Erweiterung)');
+    await page.waitForTimeout(500);
+    await expect(page.locator('#pkbot-root')).toHaveCount(1);
+    await expect(page.locator('#pkbot-boot')).toHaveCount(0); // no "start failed" badge
+    // tab 1 plays (the title screen: it opens the challenges) …
+    await page.locator('#pk-toggle').click();
+    await expect(page.locator('#pk-toggle')).toHaveText('Pause');
+    // … tab 2 of the same save cannot start while tab 1 plays
+    const page2 = await ctx.newPage();
+    await page2.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
+    await expect(page2.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
+    await page2.locator('#pk-toggle').click();
+    await expect(page2.locator('#pk-pause')).toHaveAttribute('data-kind', 'elsewhere');
+    await expect(page2.locator('#pk-toggle')).toHaveText('Start');
+    // tab 1 pauses: now tab 2 may play
+    await page.locator('#pk-toggle').click();
+    await expect(page.locator('#pk-toggle')).toHaveText('Start');
+    await page2.locator('#pk-toggle').click();
+    await expect(page2.locator('#pk-toggle')).toHaveText('Pause');
+  });
+
   test('step performs exactly one verified click', async () => {
     await serveFixture(ctx, 'title');
     const page = await ctx.newPage();

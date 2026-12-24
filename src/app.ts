@@ -3,6 +3,7 @@ import { BotController } from './core/bot';
 import { BridgeClient } from './core/bridge/client';
 import { installGlobalErrorHandlers } from './core/log/global-errors';
 import { noteError, noteRejection } from './core/log/note';
+import { claimPage, webRunLock } from './core/run-lock';
 import type { Platform } from './platform/types';
 import { Overlay } from './ui/overlay';
 import { toast } from './ui/toast';
@@ -17,11 +18,15 @@ export interface App {
  * with a toast – the overlay may not exist yet.
  */
 export function reportStartFailure(e: unknown, doc: Document = document): void {
+  if (e instanceof PageOwned) return; // D-090: the other build plays here – said once already, no failure
   noteError('app:start', e);
   const msg = e instanceof Error ? e.message : String(e);
   console.error('[pkbot] start failed', e);
   toast(`Pokelike Bot konnte nicht starten: ${msg}`, 8000, doc);
 }
+
+/** D-090: the extension and the userscript both run on this page – the second stays off on purpose */
+export class PageOwned extends Error {}
 
 /** Debounce so a key that reaches both chrome.commands and the page only acts once. */
 function once(fn: () => void, ms = 350): () => void {
@@ -36,7 +41,15 @@ function once(fn: () => void, ms = 350): () => void {
 
 export async function startApp(platform: Platform, doc: Document = document): Promise<App> {
   const w = doc.defaultView as (Window & { __pkbotApp?: Promise<App> }) | null;
-  if (w?.__pkbotApp) return w.__pkbotApp; // never start twice (e.g. extension + userscript installed)
+  if (w?.__pkbotApp) return w.__pkbotApp; // never start twice in one world (re-injection)
+  // D-090: the extension and the userscript on one page – both worlds share the DOM, the first one plays
+  const owner = claimPage(doc, platform.name === 'userscript' ? 'Userscript' : 'Erweiterung');
+  if (owner) {
+    const msg = `Pokelike-Bot läuft hier schon (${owner}). Dieser bleibt aus.`;
+    console.info(`[pkbot] ${msg}`);
+    toast(msg, 6000, doc);
+    return Promise.reject(new PageOwned(`pkbot: ${owner} owns this page`));
+  }
   const p = (async () => {
     let overlay: Overlay | null = null;
     const bridgeOk = await platform.ensureBridge();
@@ -55,6 +68,8 @@ export async function startApp(platform: Platform, doc: Document = document): Pr
       ready ? client : null,
       doc,
     );
+    // D-090: one playing bot per save across tabs (Web Locks, per origin)
+    bot.runLock = webRunLock(w?.navigator);
     // R-200: whatever no code handled in the bot's world is logged and reported (game errors are left alone)
     bot.onUnexpectedToast = (t) => toast(t, 6000, doc);
     if (w) installGlobalErrorHandlers(w, (where, e) => bot.reportUnexpected(where, e));

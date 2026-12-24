@@ -27,6 +27,8 @@ export type PauseKind =
   | 'inconsistent'
   /** R-214, D-087: a run the bot did not start – ▶ hands it over */
   | 'takeover'
+  /** R-229, D-090: another bot (other tab, or extension and userscript at once) plays this save */
+  | 'elsewhere'
   | ErrorPauseKind;
 
 const ERROR_KINDS: readonly PauseKind[] = ['inconsistent', 'failing', 'internal', 'blocked', 'stalled'];
@@ -59,6 +61,8 @@ export function pauseHeadline(kind: PauseKind | null): string {
       return 'Unbekannter Bildschirm';
     case 'takeover':
       return 'Fremder Run';
+    case 'elsewhere':
+      return 'Der Bot läuft schon woanders';
     case null:
       return 'Pausiert';
     default:
@@ -75,6 +79,8 @@ export function pauseAction(kind: PauseKind | null): string | null {
       return 'Einmal selbst weiter, dann ▶.';
     case 'takeover':
       return 'Mit ▶ übernimmt der Bot ihn, sonst spiel selbst weiter.';
+    case 'elsewhere':
+      return 'Halte ihn im anderen Tab an oder schließ den Tab, dann ▶.';
     case 'config':
       return 'Prüf die Einstellungen, dann ▶.';
     case 'failing':

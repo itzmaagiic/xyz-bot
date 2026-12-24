@@ -10,6 +10,7 @@ import {
 } from './strategy/plan';
 import type { ChallengeInfo } from './bridge/challenge-info';
 import { sanitizeSnapshot } from './log/snapshot';
+import type { RunLock } from './run-lock';
 import { adoptRun, normalizeOwnRuns, OWN_RUNS_KEY, START_SCREENS, takeoverCheck } from './takeover';
 import { ForbiddenActionError, setResetUnguarded } from './actions/guard';
 import { Actor, humanDelay, resolve, sleep } from './actions/actor';
@@ -369,8 +370,30 @@ export class BotController {
     }
   }
 
+  /** D-090: one bot per save across tabs; set by the app (null: no lock, e.g. in unit tests) */
+  runLock: RunLock | null = null;
+  private lockHeld = false;
+  private acquiring = false;
+
   start(): void {
-    if (this.view.status === 'running') return;
+    if (this.view.status === 'running' || this.acquiring) return;
+    // D-090: first the lock – another tab (or the other build on this page) may play this save right now
+    if (this.runLock && !this.lockHeld) {
+      this.acquiring = true;
+      noteRejection(
+        'bot:lock',
+        this.runLock.acquire().then((ok) => {
+          this.acquiring = false;
+          if (!ok) {
+            this.pause('another bot plays this save (another tab)', false, 'elsewhere');
+            return;
+          }
+          this.lockHeld = true;
+          this.start();
+        }),
+      );
+      return;
+    }
     // R-214, D-087: ▶ on the question about a foreign run hands that run over
     this.adoptNext = this.view.pauseKind === 'takeover';
     this.epoch++; // a manual step still in flight is abandoned: only the loop acts from now on (R-011)
@@ -397,6 +420,11 @@ export class BotController {
 
   pause(reason: string | null = null, notify = false, kind: PauseKind = 'user'): void {
     const wasRunning = this.view.status === 'running';
+    // D-090: a paused bot lets the save go – ▶ in another tab may play now
+    if (this.lockHeld) {
+      this.lockHeld = false;
+      this.runLock?.release();
+    }
     if (wasRunning) this.pausedAt = Date.now();
     // R-214: what happens while paused is the player's – a start of the bot before it no longer counts
     this.startPending = false;

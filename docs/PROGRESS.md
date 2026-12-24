@@ -132,6 +132,10 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- 2026-12-24 · **Ein Bot pro Spielstand (D-090, R-108 ✅, R-229 ✅):**
+  - Web Locks über Tabs, `data-pkbot` auf der Seite für Erweiterung oder Userscript.
+  - Ein zweiter Tab pausiert mit „Der Bot läuft schon woanders“, das zweite Build bleibt still aus.
+  - Belegt durch Unit-Tests und E2E (zwei Tabs, Userscript neben Erweiterung).
 - 2026-12-24 · UI-Review Runde 2, P1-Funde (D-089 Nachtrag, R-182 🟡):
   - **Kein Springen:** Aufklappen und Reiterwechsel lassen Start/Pause an seinem Platz (höchstens 4 px, `cover.spec.ts` „no jump“).
   - **„Zuletzt“ auf Deutsch** (`src/ui/explain.ts`, 15 Tests), die Begründung des Bots nach einem Tippen. Im Spielmenü zählt die Leiste herunter, bis der Bot es schließt.

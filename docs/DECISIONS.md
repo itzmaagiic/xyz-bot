@@ -1110,3 +1110,28 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
     - Die Option heißt kurz „Automatisch“.
   - **iPhone quer:** Ein Touch-Gerät mit höchstens 520 px Höhe gilt als Telefon. Das Blatt startet eingeklappt, die Leiste und die Pille gelten wie hochkant.
   - **Scrollbare Listen genauer:** Ein Knopf kostet nur dann ein Viertel, wenn sich die Liste vom Rand der Leiste weg noch scrollen lässt. Eine Leiste unten braucht dafür Platz nach unten, eine Leiste oben Platz nach oben. Am Ende der Liste zählt er voll.
+
+**D-090 – Ein Bot pro Spielstand: Sperre über Tabs und eine Seite für Erweiterung oder Userscript (R-108, R-229)** (2026-12-24)
+- Befund:
+  - `window.__pkbotApp` verhinderte einen zweiten Start nur in derselben JS-Welt.
+  - Sind Erweiterung und Userscript beide installiert, liefen zwei Bots mit zwei Overlays auf einer Seite.
+  - Sind zwei Tabs offen, spielten zwei Bots denselben Spielstand, der pro Origin im Speicher des Spiels liegt.
+- Entscheidung (`src/core/run-lock.ts`):
+  - **Über Tabs:**
+    - Der Bot nutzt die Web-Locks-API des Browsers (`navigator.locks`, eine Sperre pro Origin, Name `pkbot-play`).
+    - ▶ holt die Sperre mit `ifAvailable`. Jede Pause gibt sie frei, danach darf ein anderer Tab spielen.
+    - Ist sie belegt, pausiert der Bot mit der Art `elsewhere`: „Der Bot läuft schon woanders. Halte ihn im anderen Tab an oder schließ den Tab, dann ▶.“
+    - Ohne Web Locks (alte Browser) oder bei einer abgelehnten Anfrage spielt der Bot wie bisher. Das wird notiert, blockiert aber nicht.
+  - **Auf einer Seite:**
+    - Beide Welten teilen das DOM. Der erste Bot setzt `data-pkbot` auf `<html>`, mit „Erweiterung“ oder „Userscript“ als Wert.
+    - Der zweite sieht das beim Start, zeigt einen Hinweis („Pokelike-Bot läuft hier schon (Erweiterung). Dieser bleibt aus.“) und startet kein Overlay. Er meldet keinen Startfehler (`PageOwned`).
+  - **Regeln:**
+    - Es wird kein Speicher des Spiels berührt, weder localStorage noch `poke_*`.
+    - Das Attribut ist eine Markierung im DOM, wie das Overlay selbst.
+    - Die Sperre lebt nur im Browser und verfällt mit dem Tab.
+- Alternativen:
+  - Eine Sperre im localStorage ist verboten (R-145) und kann nach einem Absturz hängen bleiben.
+  - BroadcastChannel braucht eigene Absprachen und Zeitlimits. Web Locks gibt Sperren beim Schließen des Tabs selbst frei.
+- Nachweis:
+  - `tests/unit/run-lock.test.ts` (Sperre, Seite, Bot, App).
+  - E2E `tests/e2e/extension.spec.ts` „one bot per page and per save“: Die Erweiterung läuft, das eingespielte Userscript bleibt aus. Ein zweiter Tab kann nicht starten, bis der erste pausiert.

@@ -4,7 +4,7 @@
  * GM functions are always called literally as `GM.<name>` so the build can derive @grant from the bundle (R-104).
  * Bridge: injected <script> element into the page (CustomEvent protocol); DOM fallback if that fails.
  */
-import { reportStartFailure, startApp } from '../../app';
+import { PageOwned, reportStartFailure, startApp } from '../../app';
 import { READY_ATTR } from '../../core/bridge/protocol';
 import { noteError } from '../../core/log/note';
 import { copyViaDom } from '../clipboard';
@@ -83,6 +83,10 @@ startApp(platform)
     },
     (e: unknown) => {
       clearTimeout(slow);
+      if (e instanceof PageOwned) {
+        clearBootBadge(document); // the extension plays on this page (D-090) – no failure to show
+        return;
+      }
       bootBadge(document, `Pokelike Bot: Start fehlgeschlagen – ${e instanceof Error ? e.message : String(e)}`, true);
       throw e;
     },
