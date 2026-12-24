@@ -116,6 +116,8 @@ export interface RunState {
   relics?: string[];
   /** which challenge and badge level is played (state.challengeId / challengeBadge); null outside challenges */
   challenge?: { id: string | null; badge: number | null; stage?: number | null } | null;
+  /** R-214, D-087: a hash of the run seed (the seed itself stays in the page); null without the bridge */
+  key?: string | null;
 }
 
 /** Raw JSON delivered by the page bridge (main world). */

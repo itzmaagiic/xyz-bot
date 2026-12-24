@@ -9,6 +9,7 @@ import {
   type PlanDecision,
 } from './strategy/plan';
 import type { ChallengeInfo } from './bridge/challenge-info';
+import { adoptRun, normalizeOwnRuns, OWN_RUNS_KEY, START_SCREENS, takeoverCheck } from './takeover';
 import { ForbiddenActionError, setResetUnguarded } from './actions/guard';
 import { Actor, humanDelay, resolve, sleep } from './actions/actor';
 import { clickPrecheck, waitForEffect } from './actions/effect';
@@ -225,6 +226,7 @@ export class BotController {
     this.megaLearn = normalizeMegaLearn(await this.platform.storage.get(MEGA_LEARN_KEY));
     this.ladder = normalizeLadder(await this.platform.storage.get(LADDER_KEY));
     this.planTries = await this.platform.storage.get(PLAN_KEY);
+    this.ownRuns = normalizeOwnRuns(await this.platform.storage.get(OWN_RUNS_KEY));
     this.platform.storage.onChange?.(SETTINGS_KEY, (v) => {
       this.view.settings = normalizeSettings(v);
       this.emit();
@@ -368,6 +370,8 @@ export class BotController {
 
   start(): void {
     if (this.view.status === 'running') return;
+    // R-214, D-087: ▶ on the question about a foreign run hands that run over
+    this.adoptNext = this.view.pauseKind === 'takeover';
     this.epoch++; // a manual step still in flight is abandoned: only the loop acts from now on (R-011)
     this.view.status = 'running';
     this.view.pauseReason = null;
@@ -393,6 +397,9 @@ export class BotController {
   pause(reason: string | null = null, notify = false, kind: PauseKind = 'user'): void {
     const wasRunning = this.view.status === 'running';
     if (wasRunning) this.pausedAt = Date.now();
+    // R-214: what happens while paused is the player's – a start of the bot before it no longer counts
+    this.startPending = false;
+    this.adoptNext = false;
     this.epoch++;
     this.view.status = 'paused';
     this.watchdog.reset();
@@ -548,6 +555,10 @@ export class BotController {
   private giftMemo: GiftMemo | null = null;
   /** D-078: stored tries of the plan (normalized when used, per day and week) */
   private planTries: unknown = null;
+  /** R-214, D-087: keys of the runs the bot plays (started or handed over), the newest last */
+  private ownRuns: string[] = [];
+  private startPending = false;
+  private adoptNext = false;
   /** D-078: the plan chosen at the challenge screen and the daily/weekly run it started, counted at its start */
   private plan: PlanDecision | null = null;
   private planStart: PlanDecision | null = null;
@@ -904,6 +915,19 @@ export class BotController {
         return { kind: 'pause', why, cause: 'stalled' };
       }
     }
+    // R-214, D-087: a run the bot did not start is played only after ▶ hands it over – asked before any simulation
+    const tk = takeoverCheck(st.screen.kind, st.run, this.ownRuns, this.startPending || this.adoptNext);
+    if (tk === 'adopt' && st.run?.key) {
+      this.ownRuns = adoptRun(this.ownRuns, st.run.key);
+      this.startPending = false;
+      this.adoptNext = false;
+      this.log.info('this run is now played by the bot (R-214)');
+      await this.persist(OWN_RUNS_KEY, this.ownRuns);
+    } else if (tk === 'ask') {
+      const why = 'Hier läuft ein Run, den der Bot nicht begonnen hat (R-214)';
+      this.pause(why, false, 'takeover');
+      return { kind: 'pause', why, cause: 'takeover' };
+    }
     await this.attachSim(st, live);
     if (!live()) return paused; // a pause during a long simulation: no "last" action (R-011)
     // D-073: a ladder run counts as an attempt once it began – at the first starter screen after its play click,
@@ -927,6 +951,8 @@ export class BotController {
     st.userIdleMs = this.lastPlayerInput ? Date.now() - this.lastPlayerInput : null;
     const d = decide(st, this.doc, this.view.settings, this.mem);
     this.trackRun(st, d);
+    // R-214: a click on a start screen begins the bot's own run – the next unknown run is its own
+    if (d.kind === 'click' && START_SCREENS.includes(st.screen.kind)) this.startPending = true;
     // D-078: the gift chosen on the options screen leads the bird and type picks that follow
     if (st.screen.kind === 'gift' && d.kind === 'click') {
       const kind = /data-gift="([^"]+)"/.exec(d.selector ?? '')?.[1];

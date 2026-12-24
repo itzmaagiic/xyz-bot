@@ -5,6 +5,7 @@
  * D-019): `saveSettings` restricted to WRITABLE_SETTINGS (after confirmation), the documented UI openers, and the
  * simulations, which temporarily set the RNG seed and `_pokeUidCounter` and restore both exactly afterwards.
  */
+import { runKey } from '../takeover';
 import { readChallengeInfo, type GameGlobals } from './challenge-info';
 import {
   simulateBoss,
@@ -206,6 +207,7 @@ export function readRun(s: any): RunState | null {
       cur && typeof cur === 'object' ? String(cur.id) : typeof s.currentNodeId === 'string' ? s.currentNodeId : null,
     catchOffer: sc && Array.isArray(sc.instances) ? (sc.instances.map(serializeMon).filter(Boolean) as Mon[]) : null,
     relics: Array.isArray(s.passives) ? s.passives.map(itemId) : [],
+    key: runKey(s.runSeed),
     challenge:
       mode === 'challenge'
         ? {

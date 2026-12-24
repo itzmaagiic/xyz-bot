@@ -1013,3 +1013,27 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Prüfung:
   - `tests/unit/guard.test.ts`: Sperre nur bei eingeschalteter Option; nur ein ausdrückliches `true` zählt.
   - `tests/unit/overlay.test.ts`: Die Warnung erscheint.
+
+**D-087 – Fremder Run nur nach ▶ (R-214, ruhendes Inkrement P3d aufgenommen)** (2026-12-24)
+- Befund:
+  - Lief beim Start schon ein Run, etwa ein Nuzlocke des Spielers oder ein halb gespielter Weekly, spielte der Bot ihn ohne Rückfrage weiter (`resumeRuns` steht standardmäßig an).
+- Entscheidung:
+  - **Kennung:** Ein Run hat eine Kennung, einen FNV-1a-Hash von `state.runSeed`. Den Hash bildet die Bridge in der Seite, der Seed selbst verlässt die Seite nie (R-239).
+  - **Eigene Runs:** Der Bot merkt sich die Kennungen seiner Runs unter `pkbot.ownRuns` (die letzten 30).
+    - Eigen ist ein Run, den er selbst begonnen hat. Das erkennt er am letzten Klick auf einem Startbildschirm (Starter, Challenge-Auswahl, Challenge-Stufe, Region, Turm, Trainer).
+    - Eigen ist auch ein Run, den der Spieler ihm mit ▶ übergeben hat.
+  - **Rückfrage:** Ist auf einem Run-Bildschirm (Karte, Kampf, Fang, Item, Relikt, Tausch, Orden, Liga-Vorbereitung, Geschenk) ein Run offen, dessen Kennung der Bot nicht kennt, hält er an. Das passiert noch vor jeder Simulation und jedem Klick.
+    - Die Leiste sagt: „Fremder Run. Mit ▶ übernimmt der Bot ihn, sonst spiel selbst weiter.“
+    - Das ▶ auf genau diese Frage ist die Bestätigung.
+  - **Ausnahmen:**
+    - Der Titelbildschirm fragt nicht, weil dort kein Run gespielt wird.
+    - Ohne Bridge gibt es keine Kennung, dann fragt der Bot nicht.
+  - **Pause dazwischen:** Pausiert der Bot zwischen seinem Startklick und dem ersten Run-Bildschirm, gilt der Startklick nicht mehr. Was in der Pause passiert, ist Sache des Spielers.
+- Folge:
+  - Runs, die der Bot vor diesem Update begonnen hat, fragt er einmal nach.
+  - Der Live-Test bestätigt die Frage wie ein Spieler. Er spielt den Spielstand des Nutzers mit dessen Auftrag.
+- Prüfung: `tests/unit/takeover.test.ts`.
+  - Kennung als Hash, nie der Seed.
+  - Fragen, eigene Runs, neue Starts, Titel, fehlende Kennung.
+  - Liste mit 30 Einträgen ohne Doppelte.
+  - Der ganze Bot: Er pausiert ohne Klick, übernimmt nach ▶ und erkennt einen eigenen Start ohne Rückfrage.

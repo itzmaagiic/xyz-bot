@@ -138,6 +138,7 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
   - **Weihnachtsexpress (D-084, R-270):** Im Live-Test `v311c` hielt der Bot in der neuen Wochen-Challenge an der Geschenk-Box an („open, pack“ unbekannt). Jetzt öffnet er sie oder hebt sie auf, nach der simulierten Chance gegen den Boss dahinter. Den echten Gast sagt er nie vorher. Live-Beleg `sleigh1` läuft.
   - Live `v311c` (25 min, 3.11): Der Hinweis zur Ultra-Warp-Fahrt kam in diesem Lauf nicht, R-278 bleibt 🟡.
   - **Fair Play im Sim-Fenster (D-085, R-249 🟡):** Jedes `await` bei gesetztem Sim-Seed läuft nur noch durch Mikrotasks. In dieser Zeit kann kein Spielcode laufen. Ein Quelltext-Scan prüft das. Offen ist der Restfall nach einem Abbruch.
+  - **Fremder Run (D-087, R-214 ✅):** Der Bot spielt nur Runs, die er selbst begonnen hat oder die ihm der Spieler mit ▶ übergeben hat. Bei allen anderen fragt er vorher.
   - **Reset ohne Rückfrage (D-086, R-226 ✅):** Ist die Spieleinstellung an, warnt das Overlay, und der Bot meidet das ganze Run-Menü.
 - 2026-12-23 · Version 0.2.1, Funde aus dem Test des Nutzers mit 0.2.0 (Chrome):
   - **Auswahllisten schlossen sich sofort (D-081, R-279):** Das Overlay baute alle 1,5 s das ganze Panel neu, dabei schloss eine offene Liste. Jetzt zeichnet ein gleicher Zustand nichts neu, und der Einstellungsbereich bleibt an seinem Platz. „Erweitert“ bleibt nach einer Änderung offen. Live: dieselbe Auswahl in 20 von 20 Prüfungen bei laufendem Bot.

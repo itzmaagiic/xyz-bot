@@ -19,7 +19,15 @@ export type ErrorPauseKind = keyof typeof PREFIX;
  *   save (locked region, challenge not offered) · unsupported: a screen/dialog the bot does not automate yet
  * - errors: inconsistent (game data and DOM disagree), failing, internal, blocked, stalled
  */
-export type PauseKind = 'user' | 'finished' | 'config' | 'unsupported' | 'inconsistent' | ErrorPauseKind;
+export type PauseKind =
+  | 'user'
+  | 'finished'
+  | 'config'
+  | 'unsupported'
+  | 'inconsistent'
+  /** R-214, D-087: a run the bot did not start – ▶ hands it over */
+  | 'takeover'
+  | ErrorPauseKind;
 
 const ERROR_KINDS: readonly PauseKind[] = ['inconsistent', 'failing', 'internal', 'blocked', 'stalled'];
 
@@ -49,6 +57,8 @@ export function pauseHeadline(kind: PauseKind | null): string {
       return 'Einstellung passt nicht zum Spielstand';
     case 'unsupported':
       return 'Unbekannter Bildschirm';
+    case 'takeover':
+      return 'Fremder Run';
     case null:
       return 'Pausiert';
     default:
@@ -63,6 +73,8 @@ export function pauseAction(kind: PauseKind | null): string | null {
       return 'Mit ▶ übernimmt der Bot wieder.';
     case 'unsupported':
       return 'Klick einmal selbst weiter, dann ▶.';
+    case 'takeover':
+      return 'Mit ▶ übernimmt der Bot ihn, sonst spiel selbst weiter.';
     case 'config':
       return 'Prüf die Einstellungen, dann ▶.';
     case 'failing':

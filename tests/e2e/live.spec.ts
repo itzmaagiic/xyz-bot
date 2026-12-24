@@ -190,6 +190,15 @@ test('bot plays the real game without getting stuck', async () => {
       `[live] ${Math.round((now - start) / 1000)}s screen=${st.screen} map=${st.map} node=${st.node} badges=${st.badges} elite=${st.eliteIndex} team=${st.team}`,
     );
     console.log(`[live]    decision: ${await page.locator('#pk-decision').textContent()}`);
+    // R-214, D-087: the save's run was not started by this bot – the live test hands it over like the player would
+    const sub = await page
+      .locator('#pk-hud-sub')
+      .textContent()
+      .catch(() => '');
+    if (sub?.startsWith('Fremder Run')) {
+      console.log('[live]    takeover: ▶ hands the run over (R-214)');
+      await page.locator('#pk-toggle').click();
+    }
     // persistent win/loss counter of the overlay – a champion win can't slip through the 2 s sampling
     const statsRow = await page
       .locator('#pkbot-root')
