@@ -55,6 +55,10 @@ const RULES: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^gift (\S+) \(sim/, (m) => `Geschenk: ${m[1]}`],
   // D-094: "Raus mit dem Alten" – the member of slot n leaves for the newcomer
   [/^swap: the only member leaves/, () => 'Das letzte Mitglied muss gehen'],
+  [
+    /^swap: member (\d+) \(Lv (\d+)\) leaves – the carry/,
+    (m) => `Der Carry (Platz ${m[1]}) geht, sonst wäre der Run verloren`,
+  ],
   [/^swap: member (\d+) \(Lv (\d+)\) leaves/, (m) => `Platz ${m[1]} (Lv ${m[2]}) geht für den Neuzugang`],
   [/^weekly stage (\S+)/, (m) => `Wochen-Teilstufe ${m[1]}`],
   [/^game menu \S+ open.*closes in (\d+) s/, (m) => `Wartet auf dich · Menü schließt in ${m[1]} s`],

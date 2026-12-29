@@ -19,6 +19,7 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 - Das Popup der Chrome-Erweiterung zeigt den Zustand mit Farbpunkt und deutschem Text, statt englischer Entwickler-Ausgaben.
 - Kleinigkeiten im Overlay: „Wartet 25 s“ mit Leerzeichen, „Orden-Stufe (nur Arena)“ erklärt, warum das Feld außerhalb der Arena grau ist, und die Tempo-Rückfrage rutscht nicht mehr unter die Leiste.
 - „Raus mit dem Alten“ ist im echten Spiel geprüft: In 17 Test-Runs mit 14 Tauschen hat der Bot jedes Mal selbst gewählt, und dein Starter blieb im Team (D-095).
+- Dein Carry geht in „Raus mit dem Alten“ nur noch, wenn der Run sonst verloren wäre: Die Simulation muss den Tausch klar besser bewerten (D-096).
 
 - Overlay (UI-Review Runde 3, D-092):
   - Die Leiste sitzt auf dem iPhone, wo es geht, direkt über der untersten Spielknopf-Reihe, etwa im Kampf über SKIP, in Daumenreichweite.

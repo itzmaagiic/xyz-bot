@@ -143,10 +143,13 @@ function chooseSleigh(kinds: string[], sim: GiftSim | null): { selector: string;
 
 /**
  * D-094: who leaves on the swap screen. The simulation values each swap (newcomer in that slot) against the next
- * bosses; the carry stays while another member can go. A tie (often all at 100 %) and the case without a simulation
+ * bosses; the carry stays while another member can go, unless its swap is rated far better (D-096). A tie (often all at 100 %) and the case without a simulation
  * go by the game's own preview: more traits gained, then the lower level leaves (the newcomer takes that level, so
  * the strong members stay). Without the simulation the highest level – the carry of the run – never leaves.
  */
+/** D-096: how much more simulated value (current boss + 0.6 · next + league) the carry's swap must bring to let it go */
+export const CARRY_SWAP_EDGE = 0.3;
+
 function chooseOldNew(rows: OldNewRow[], sim: GiftSim | null): { selector: string; why: string } | { pause: string } {
   if (!rows.length) return { pause: 'swap screen without rows (D-094)' };
   const sel = (i: number) => `#gift-choices .gift-card.on-row[data-gift="${i}"]`;
@@ -156,16 +159,25 @@ function chooseOldNew(rows: OldNewRow[], sim: GiftSim | null): { selector: strin
   if (rows.length === 1) return { selector: sel(rows[0]!.index), why: `swap: the only member leaves (D-094)` };
   const vals = new Map((sim?.phase === 'oldNew' ? sim.options : []).map((o) => [Number(o.kind), o]));
   if (rows.every((r) => vals.has(r.index))) {
+    const v = (r: OldNewRow) => vals.get(r.index)!.value;
+    const rank = (list: OldNewRow[]) =>
+      [...list].sort((a, b) => {
+        const d = v(b) - v(a);
+        return Math.abs(d) > 0.005 ? d : byPreview(a, b);
+      })[0]!;
     const free = rows.filter((r) => !vals.get(r.index)!.carry);
-    const pool = free.length ? free : rows;
-    const best = [...pool].sort((a, b) => {
-      const d = vals.get(b.index)!.value - vals.get(a.index)!.value;
-      return Math.abs(d) > 0.005 ? d : byPreview(a, b);
-    })[0]!;
-    const list = rows
-      .map((r) => `${r.index + 1}${vals.get(r.index)!.carry ? ' carry' : ''} ${fmt(vals.get(r.index)!.value)}`)
-      .join(', ');
-    return { selector: sel(best.index), why: `swap: member ${lv(best)} leaves (sim ${list}, D-094)` };
+    const carry = rows.find((r) => vals.get(r.index)!.carry);
+    let best = rank(free.length ? free : rows);
+    // D-096: the carry leaves only when keeping it sinks the run – the simulation must rate its swap far better
+    const saves = !!carry && free.length > 0 && v(carry) - v(best) >= CARRY_SWAP_EDGE;
+    if (saves) best = carry!;
+    const list = rows.map((r) => `${r.index + 1}${vals.get(r.index)!.carry ? ' carry' : ''} ${fmt(v(r))}`).join(', ');
+    return {
+      selector: sel(best.index),
+      why: saves
+        ? `swap: member ${lv(best)} leaves – the carry, the others sink the run (sim ${list}, D-096)`
+        : `swap: member ${lv(best)} leaves (sim ${list}, D-094)`,
+    };
   }
   const top = Math.max(...rows.map((r) => r.level));
   const tops = rows.filter((r) => r.level === top);

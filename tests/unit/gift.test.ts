@@ -304,6 +304,18 @@ describe('Out With the Old swap (D-094)', () => {
     expect(chooseGift(scr, sim([1, 1, 1]), null)).toMatchObject({ selector: sel(1) });
   });
 
+  // D-096: stage test "Großer Kehraus" – keeping the carry meant 0 %, sending it 75 % (log, 2026-12-29)
+  it('the carry leaves only when that saves the run: at least 0.3 more simulated value', () => {
+    const scr = readGiftScreen(loadFixture('weekly-old-new-live'));
+    expect(chooseGift(scr, sim([0, 0.75], 1), null)).toMatchObject({
+      selector: sel(1),
+      why: expect.stringMatching(/^swap: member 2 \(Lv 17\) leaves – the carry, .*D-096/),
+    });
+    // a smaller edge keeps the carry (the newcomer lacks its base stats and moves, D-094)
+    expect(chooseGift(scr, sim([0.83, 1], 1), null)).toMatchObject({ selector: sel(0) });
+    expect(chooseGift(scr, sim([0.5, 0.79], 1), null)).toMatchObject({ selector: sel(0) });
+  });
+
   it('without the simulation: never the highest level, most traits gained, then the lowest level', () => {
     const scr = readGiftScreen(loadFixture('weekly-old-new'));
     expect(chooseGift(scr, null, null)).toMatchObject({ selector: sel(1) });
