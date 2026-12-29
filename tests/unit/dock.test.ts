@@ -238,3 +238,22 @@ describe('dock round 3 (UI review round 3)', () => {
     expect(chooseDock({ ...desk, targets: rows, open: true, minH: 224 }).folded).toBeFalsy();
   });
 });
+
+describe('dock round 4 (UI review round 4)', () => {
+  // the desktop main menu: the story cards end at y 528; the player opened the sheet (240 px wanted)
+  it('an opened sheet is cut down to the smaller minimum rather than touch a card', () => {
+    const desk = { vw: 1440, vh: 900, w: 400, h: 600, mobile: false };
+    const cards = [0, 1, 2, 3].map((i) => ({ ...r(340 + i * 195, 352, 176, 176), weight: 3 }));
+    const box = (d: ReturnType<typeof chooseDock>) => {
+      const left = d.x === 'left' ? 16 : 1440 - 400 - 16;
+      return { left, right: left + 400, top: d.y, bottom: d.y + (d.maxH ?? 600) };
+    };
+    // 240 px of content (chrome 128) would reach y 516 – over the first card; 160 px fits below it with 8 px of air
+    const d = chooseDock({ ...desk, targets: cards, open: true, minH: 128 + 240, minLow: 128 + 160 });
+    for (const t of cards) expect(overlapArea(box(d), t)).toBe(0);
+    expect(box(d).top).toBeGreaterThanOrEqual(528 + 8);
+    // without the smaller minimum the old rule touches the card
+    const old = chooseDock({ ...desk, targets: cards, open: true, minH: 128 + 240 });
+    expect(cards.some((t) => overlapArea(box(old), t) > 0)).toBe(true);
+  });
+});

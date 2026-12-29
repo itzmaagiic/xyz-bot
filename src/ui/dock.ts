@@ -93,6 +93,11 @@ export function chooseDock(o: {
   open?: boolean;
   /** the smallest height an open panel is cut to (bar plus a readable part of the sheet) */
   minH?: number;
+  /**
+   * UI review round 4: a smaller minimum used only where `minH` would still cover a control – a shorter sheet
+   * beats a touched game control
+   */
+  minLow?: number;
   /** only the sheet opened or closed on the same screen: the bar keeps this side (no jump under the thumb) */
   lockSide?: Dock['side'] | null;
   /** with lockSide: the lift it keeps as well (0 = the plain edge) – the bar right above the bottom row stays there */
@@ -151,9 +156,9 @@ export function chooseDock(o: {
     return { left, right: left + w, top, bottom: top + h };
   };
   /** D-089: the height an open panel may have at this place – up to the next control away from its anchor */
-  const fit = (c: Dock): number => {
+  const fit = (c: Dock, low = false): number => {
     if (!o.open) return o.h;
-    const minH = Math.min(o.h, o.minH ?? o.h);
+    const minH = Math.min(o.h, (low ? o.minLow : undefined) ?? o.minH ?? o.h);
     const full = boxOf(c, o.h);
     let h = o.h;
     for (const t of targets) {
@@ -161,7 +166,8 @@ export function chooseDock(o: {
       // a control at the anchor itself is covered at any height – the cost says so; no cut helps
       const room = c.side === 'bottom' ? full.bottom - t.bottom : t.top - full.top;
       if (room <= 0) continue;
-      h = Math.min(h, room - GAP / 2);
+      // UI review round 4: 8 px of air to the next control, like between any two touch targets
+      h = Math.min(h, room - GAP);
     }
     return Math.max(minH, Math.floor(h));
   };
@@ -174,8 +180,13 @@ export function chooseDock(o: {
   let bestScore = Infinity;
   let bestH = o.h;
   for (const c of cands) {
-    const h = fit(c);
-    const s = coverCost(boxOf(c, h), targets, c.side);
+    let h = fit(c);
+    let s = coverCost(boxOf(c, h), targets, c.side);
+    if (s > 0 && o.open && o.minLow != null) {
+      const hLow = fit(c, true);
+      const sLow = coverCost(boxOf(c, hLow), targets, c.side);
+      if (sLow < s) [h, s] = [hLow, sLow];
+    }
     const better =
       s < bestScore - 1e-6 || (Math.abs(s - bestScore) <= 1e-6 && (h > bestH || (h === bestH && pref(c) < pref(best))));
     if (better) {

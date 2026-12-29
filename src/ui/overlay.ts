@@ -961,6 +961,8 @@ export class Overlay {
         // the bar, the tabs and a readable part of the sheet – about three settings when the player opened it
         // here (UI review round 3), else 160 px like before
         minH: Math.min(h, this.paneChrome + (reading ? 240 : 160)),
+        // UI review round 4: a shorter sheet rather than a touched game control
+        minLow: Math.min(h, this.paneChrome + 160),
         fold: open && !mobile && !reading ? { barH } : null,
       });
     }
