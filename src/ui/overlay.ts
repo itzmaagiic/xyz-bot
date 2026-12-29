@@ -181,7 +181,7 @@ const CSS = `
 .panel.pill .hud .hud-sub, .panel.pill .case, .panel.pill #pk-collapse { display:none; }
 .pill-note { display:none; font: 12px/1 var(--px); color: var(--muted); flex:none; }
 .panel.pill .pill-note { display:inline; }
-/* the pill has room for "Wartet 25s" only without the dot and the arrow (the word says the state) */
+/* the pill has room for "Wartet 25 s" only without the dot and the arrow (the word says the state) */
 .panel.pill .waiting .dot, .panel.pill .waiting .pill-chev { display:none; }
 .panel.pill #pk-toggle { min-width:52px; padding:8px 12px; }
 .panel.pill #pk-toggle svg { margin-right:0; }
@@ -323,6 +323,8 @@ select:disabled { opacity:.5; }
   white-space:pre-wrap; color: var(--muted); }
 .log .decision { color: var(--fg); } .log .warn { color: var(--pause); } .log .error { color: var(--bad); }
 .hint { color: var(--muted); font-size: 12px; }
+/* the tempo question scrolls into view below the sticky bar, not under it (UI review round 4) */
+#pk-speed { scroll-margin-top: 16px; scroll-margin-bottom: 16px; }
 .chev { transition: transform .15s ease; }
 .dock-bottom.open .chev, .dock-top:not(.open) .chev { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
@@ -627,7 +629,7 @@ export class Overlay {
     }
     // the pill hides line 2 – the seconds until the bot closes the menu stay next to the status
     if (waitMenu != null) {
-      top.appendChild(this.h('span', { class: 'pill-note' }, `${waitMenu}s`));
+      top.appendChild(this.h('span', { class: 'pill-note' }, `${waitMenu}\u202fs`));
       hud.classList.add('waiting');
     }
     const r = v.run;

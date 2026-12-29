@@ -46,6 +46,9 @@ describe('settings form: only what a challenge needs (D-040)', () => {
     expect((arena.querySelector('#pk-challevel') as HTMLSelectElement).disabled).toBe(false);
     const daily = buildSettingsForm(doc, { ...DEFAULT_SETTINGS, chalKind: 'daily' }, () => undefined);
     expect((daily.querySelector('#pk-challevel') as HTMLSelectElement).disabled).toBe(true);
+    // the greyed field says why (UI review round 4)
+    expect(daily.querySelector('label[for="pk-challevel"]')?.textContent).toBe('Orden-Stufe (nur Arena)');
+    expect(arena.querySelector('label[for="pk-challevel"]')?.textContent).toBe('Orden-Stufe');
   });
 });
 
@@ -372,7 +375,7 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     expect(root.querySelector('#pk-status')?.textContent).toBe('Wartet');
     expect(root.querySelector('#pk-hud-sub .act')?.textContent).toBe('Menü schließt in 25 s');
     // the pill hides the second line – the seconds stay next to the status
-    expect(root.querySelector('.hud-top .pill-note')?.textContent).toBe('25s');
+    expect(root.querySelector('.hud-top .pill-note')?.textContent).toBe('25\u202fs');
     // the bot closes the menu: back to work
     bot.view.screen = 'title';
     bot.view.lastDecision = 'click: close the game menu mega-stones-modal (it only shows, nothing is chosen)';

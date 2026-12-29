@@ -92,9 +92,11 @@ export function buildSettingsForm(
     ],
     (v) => ({ chalKind: v as BotSettings['chalKind'] }),
   );
+  const levelOn = s.chalKind === 'arena' || s.chalKind === 'auto'; // only the arena challenge has badge levels
   const level = sel(
     'pk-challevel',
-    'Orden-Stufe',
+    // UI review round 4: a greyed field says why (the hint line is hidden on phones)
+    levelOn ? 'Orden-Stufe' : 'Orden-Stufe (nur Arena)',
     s.chalLevel == null ? 'auto' : String(s.chalLevel),
     [
       ['auto', 'Automatisch'],
@@ -102,7 +104,7 @@ export function buildSettingsForm(
     ],
     (v) => ({ chalLevel: v === 'auto' ? null : Number(v) }),
   );
-  level.disabled = s.chalKind !== 'arena' && s.chalKind !== 'auto'; // only the arena challenge has badge levels
+  level.disabled = !levelOn;
   // Starter from the PC: the list is read (never written) from the game's save when the form lives on the game page;
   // the Chrome options page has no access to it and falls back to a dex number.
   let roster: PcRosterEntry[] = pcRoster ?? [];
