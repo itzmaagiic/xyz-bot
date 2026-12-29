@@ -14,6 +14,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 
 ## Nächster Schritt
+0. **2026-12-29:** 0.2.2 ausliefern. Live-Belege R-281/R-275 brauchen einen neuen Spielstand des Nutzers. Danach UI-Review Runde 5. Spielversion bei jedem Start prüfen.
 1. **Phase 3 (Kern und Baseline-Run), weitere Inkremente in dieser Reihenfolge:**
    - ~~Hänger bei langen Bosskämpfen (P3a)~~, ~~Run-Logs, Live-Urteil, MAIN-Welt-Fehler (P3b)~~ und ~~Not-Aus, unerwartete Fehler, Speicherprobleme (P3c)~~ sind erledigt (D-037, D-038, D-039).
    - **Jetzt (D-040): Challenge-Modus.** Baseline in der Arena-Challenge messen, dann Todesursachen aus den Run-Logs auswerten und die Spielstärke gezielt verbessern, mit Messung vorher und nachher.

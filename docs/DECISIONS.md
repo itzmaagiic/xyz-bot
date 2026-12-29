@@ -1226,9 +1226,18 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
 - Alternativen:
   - Das Blatt auf dem Telefon nur über dem untersten Knopf öffnen: Auf dem SE blieben dafür unter 100 px, zu wenig zum Lesen.
   - Das Blatt beim Öffnen in die Mitte des Bildschirms legen: Es verdeckt dann die Knöpfe, die der Spieler gerade sucht.
+  - **P1 behoben:**
+    - Zeile 2 der Leiste nennt nur „Boss Name · Sieg 82 %“. Die Etappe steht schon im Ordenkasten, vorher war die Zeile auf dem iPhone abgeschnitten („Etappe 6/9 · Pr…“).
+    - Der Reiter „Einstellungen“ bekommt die 1,7-fache Breite, damit das Wort nicht überläuft.
+    - „Zuletzt“ steht über der Run-Karte, das Log zeigt die neueste Zeile oben (auf Safari und SE war sie unter dem Rand).
+    - Der Haltegrund ist auf dem Telefon 16 px groß. Die Pille ist 184 px breit und hat 8 px Abstand vor ▶.
+    - Das Chrome-Popup zeigt bei offenem Spiel den Zustand mit Farbpunkt und deutschem Wort, den Haltegrund wie die Leiste und „Zuletzt“ wie das Overlay. Bildschirm-ID und englische Entscheidung stehen nur noch im Overlay unter „Mehr“.
+    - Einheitlich „Pokelike-Bot“, die Siegchance mit schmalem Leerzeichen („82 %“).
+  - P2 bleibt für die nächste Runde offen: Kontrollkästchen-Abstände, Tempo-Frage `scroll-margin-top`, Erklärung zur gesperrten Orden-Stufe, Querformat je Gerät, englische Detailzeile im Problem-Hinweis, „Mega-Token“ gegen „Mega-Marken“ des Spiels.
 - Prüfung:
   - `tests/unit/dock.test.ts` („dock round 4“: Menükarten bei y 352–528, das offene Panel beginnt bei y ≥ 536 und berührt nichts, die alte Regel berührt die Karte).
   - E2E `tests/e2e/userscript.spec.ts` („phone: a tap on the game folds the sheet“): Ein Tipp ins Spiel klappt das Blatt zusammen.
+  - `tests/unit/overlay.test.ts` („UI review round 4“: Reihenfolge, Log, Tausch-Text, Leiste „Boss Janine · Sieg 82 %“), `tests/unit/popup-view.test.ts` (Popup läuft, angehalten, Problem, Übernahme, ohne Bridge).
 
 **D-094 – Spielversion 3.12: Tausch nach jedem Boss in „Raus mit dem Alten“, neue Spielmenüs, geprüfte Version (R-077, R-271, R-280, R-281)** (2026-12-29)
 - Anlass: Der Nutzer will, dass der Bot auch auf neue Updates achtet. Am 2026-12-29 lief das Spiel in Version 3.12 (Bundle `bundle.e8107b7abd.js`, Patch vom 2026-12-25 „Happy New Year“). Gelesen wurden die Patch Notes und der Spielcode, nur lesend, in einem frischen Profil ohne Konto und mit gesperrten Cloud-Endpunkten.

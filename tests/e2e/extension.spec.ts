@@ -39,8 +39,8 @@ test.describe('Chrome extension (MV3, unpacked)', () => {
     await page.goto('https://pokelike.xyz/', { waitUntil: 'domcontentloaded' });
     await expect(page.locator('#pk-bridge')).toHaveText(/Bridge/, { timeout: 10_000 });
     await expect(page.locator('#pk-screen')).toHaveText('title');
-    // the snapshot is from an older game (3.9), the bot knows 3.11: the version is read and the warning names it
-    await expect(page.locator('#pk-version')).toContainText('3.9 (bisher 3.11)');
+    // the snapshot is from an older game (3.9), the bot knows 3.12: the version is read and the warning names it
+    await expect(page.locator('#pk-version')).toContainText('3.9 (bisher 3.12)');
   });
 
   // R-108, R-229 (D-090): extension and userscript both installed – one overlay, one bot; two tabs – one plays

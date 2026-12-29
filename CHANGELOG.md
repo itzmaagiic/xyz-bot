@@ -4,7 +4,19 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 
 ## [Unreleased]
 
+## [0.2.2] – 2026-12-29
+
 ### Neu
+
+- **Spielversion 3.12 und die neue Wochen-Challenge „Raus mit dem Alten“:** Nach jedem Boss muss ein Pokémon gehen. Der Bot rechnet für jedes Teammitglied aus, wie das Team mit dem Neuzugang an dessen Platz gegen die nächsten Bosse dasteht, und lässt das passende gehen. Dein Carry bleibt. Bisher hielt der Bot hier nach jedem Boss an (D-094).
+- Der Update-Hinweis des Spiels, das Weihnachtsgeschenk (das Spiel schreibt die 2.000 ₽ selbst gut), Profil, Freunde und Ranked-Saison sind bekannte Spielmenüs. Anmeldung und Cloud-Speicher bleiben bei dir, dort hält der Bot an (D-094).
+- Für Spielversion 3.12 gibt es keine Warnung „Andere Spielversion“ mehr. Diese Bot-Version ist gegen 3.12 geprüft.
+- Overlay (UI-Review Runde 4, D-093):
+  - Die Leiste nennt nur noch den Boss und die Siegchance, die Etappe steht im Ordenkasten. Auf dem iPhone war die Zeile abgeschnitten.
+  - „Zuletzt“ steht über der Run-Karte, das Log zeigt die neueste Zeile oben.
+  - Der Haltegrund ist auf dem iPhone 16 px groß. Der Reiter „Einstellungen“ passt, die Pille hat mehr Abstand.
+  - Am PC wird das geöffnete Panel lieber gekürzt, als eine Karte des Startbildschirms zu berühren. Auf dem iPhone darf ein selbst geöffnetes Blatt Knöpfe überdecken, ein Tipp ins Spiel schließt es.
+- Das Popup der Chrome-Erweiterung zeigt den Zustand mit Farbpunkt und deutschem Text, statt englischer Entwickler-Ausgaben.
 
 - Overlay (UI-Review Runde 3, D-092):
   - Die Leiste sitzt auf dem iPhone, wo es geht, direkt über der untersten Spielknopf-Reihe, etwa im Kampf über SKIP, in Daumenreichweite.
