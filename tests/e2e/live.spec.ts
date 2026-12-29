@@ -411,7 +411,10 @@ async function watchSwaps(page: import('@playwright/test').Page): Promise<void> 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     let open: any = null;
     setInterval(() => {
-      const rows = document.querySelectorAll<HTMLElement>('#gift-choices.on-rows .on-row');
+      // the swap screen stays in the DOM after the click (hidden) – only the active screen counts
+      const rows = document.querySelectorAll<HTMLElement>('#gift-screen.active #gift-choices.on-rows .on-row');
+      // a new run starts at 0 swaps: a swap that never finished (game over) is dropped
+      if (open && done() < open.done) open = null;
       if (rows.length && !open) {
         const nx = st()?.oldNewNext;
         open = {

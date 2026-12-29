@@ -8,13 +8,13 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf unter „Erledigt“ und in STRATEGY.md.
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-077, R-262 bis R-269 ✅):** „Automatisch“ holt erst mit dem stärksten Carry die Orden bis Stufe 7 (2 Mega-Token), dann farmt es Stufe 1 mit der Linie eines fehlenden Steins, lenkt den MVP auf sie und zeigt, wo ein Token am meisten spart. Generalprobe `chal35` mit dem Spielstand des Nutzers: Leiter nach 42 bis 72 min, Knakrackit nach 83 bis 114 min.
-  - **Spiel jetzt 3.12 (D-094, 2026-12-29):** Der Tausch nach jedem Boss in der neuen Wochen-Challenge „Raus mit dem Alten“ ist umgesetzt, dazu die neuen Spielmenüs. Ein Live-Beleg fehlt, weil der Spielstand des Nutzers mit dem Containerwechsel verloren ging (R-281).
+  - **Spiel 3.12 (D-094, D-095):** „Raus mit dem Alten“ umgesetzt und per Bühnentest im echten Spiel belegt (14 Tausche, keine Hänger). Für die Spielstärke fehlt ein Spielstand des Nutzers (R-281).
   - **Aufträge vom 2026-12-07:** alle Challenges (D-078) und das neue Overlay (D-079, UI-Review Runde 1 behoben, Runde 2 offen). Spiel jetzt 3.11 (D-080). Version 0.2.1 behebt die Funde aus dem Test des Nutzers (D-081, D-082). Details unter „Erledigt“.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 
 ## Nächster Schritt
-0. **2026-12-29:** 0.2.2 ausliefern. Live-Belege R-281/R-275 brauchen einen neuen Spielstand des Nutzers. Danach UI-Review Runde 5. Spielversion bei jedem Start prüfen.
+0. **2026-12-29:** 0.2.2 ausliefern. Danach UI-Review Runde 5 auf den neuen Screenshots. Spielstärke in „Raus mit dem Alten“ und R-275 brauchen einen Spielstand des Nutzers. Der Start-Hook prüft die Spielversion.
 1. **Phase 3 (Kern und Baseline-Run), weitere Inkremente in dieser Reihenfolge:**
    - ~~Hänger bei langen Bosskämpfen (P3a)~~, ~~Run-Logs, Live-Urteil, MAIN-Welt-Fehler (P3b)~~ und ~~Not-Aus, unerwartete Fehler, Speicherprobleme (P3c)~~ sind erledigt (D-037, D-038, D-039).
    - **Jetzt (D-040): Challenge-Modus.** Baseline in der Arena-Challenge messen, dann Todesursachen aus den Run-Logs auswerten und die Spielstärke gezielt verbessern, mit Messung vorher und nachher.
@@ -134,6 +134,11 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- **2026-12-29, Version 0.2.2, UI-Review Runde 4 und Bühnentest (D-093, D-095, R-281):**
+  - Runde 4 behoben: Leiste ohne Etappe, breiterer Reiter, „Zuletzt“ oben, Log neueste zuerst, 16 px Haltegrund, Pille, Popup mit Zustand, „Wartet 25 s“, „Orden-Stufe (nur Arena)“ (`4ed6007`, `3e8c15e`).
+  - Bühnentest: Der Live-Test startet ohne Spielstand eine gesperrte Challenge im Wegwerf-Profil, danach spielt der Bot (`LIVE_STAGE_RUN`). „Raus mit dem Alten“: echtes Markup als Vorlage, 17 Runs, 14 Tausche, keine Hänger (`70bf44c`).
+  - Start-Hook prüft die Spielversion bei jeder Session (`a01b0f9`).
+  - Prüfung: `vitest` 81 Dateien grün, E2E 279 bestanden und 74 gewollt übersprungen in 5 Projekten, Screenshots neu (63).
 - **2026-12-29, Spielversion 3.12 und neuer Container (D-093, D-094, R-281):**
   - Die Cloud-Umgebung wurde ersetzt. Nicht committete Arbeit nach `47e3e3d` ging verloren: der Live-Wächter, die Vorlage „Teilstufe geschafft“ und die angefangenen Fixes aus Runde 4. Der Wächter und die Panel-Kürzung sind neu gebaut (`a729323`, `3bee09e`). Ab jetzt wird nach jedem kleinen Schritt committet.
   - Auch der private Spielstand in `tests/fixtures/private/` ist weg. Ein Live-Lauf mit leerem Spielstand (`wk6`) blieb bei „Challenges gesperrt“ stehen, sicher und ohne Fehler. Live-Belege für Challenges brauchen wieder einen Spielstand des Nutzers.

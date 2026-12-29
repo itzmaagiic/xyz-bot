@@ -1260,3 +1260,22 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - `tests/unit/detector.test.ts` (`weekly-old-new` → gift), `tests/unit/engine.test.ts` (neue Menüs, Anmeldung pausiert), `tests/unit/settings-auto.test.ts` (Versionswarnung), `tests/unit/explain.test.ts`.
   - Gegen das echte Spiel 3.12, Wegwerf-Seite ohne Konto: `oldNewInstance` baut Oddish auf Level 20 mit den Typen Pflanze, Gift, Feuer, Wasser und `_ownTypes` 2, genau wie der Nachbau.
   - Die Vorlage `tests/fixtures/dom/weekly-old-new.html` ist aus dem echten Schnappschuss `gift-sleigh.html` und dem Markup von `drawOldForNew` gebaut. Ein Live-Mitschnitt fehlt, weil der Wegwerf-Spielstand die Challenges nicht freigeschaltet hat (Lücke in R-281).
+
+**D-095 – Bühnentest: Challenge-Runs ohne Spielstand im echten Spiel (R-281, R-190, R-275)** (2026-12-29)
+- Anlass: Der Spielstand des Nutzers ging mit einem Containerwechsel verloren. Ein frisches Profil hält die Challenges gesperrt (Story-Sieg nötig), also gab es für die neue Wochen-Challenge „Raus mit dem Alten“ (D-094) keinen Live-Beleg, nur eine nachgebaute Vorlage.
+- Entscheidung:
+  - Der Live-Test bekommt den Schalter `LIVE_STAGE_RUN=weekly:<id>:<stufe>`. Dann startet das **Testgerüst** in seinem Wegwerf-Profil den Run über `startEndlessRun(CHALLENGE_STAGE, null, null, id)`. Das ist genau der Aufruf, den die Challenge-Seite des Spiels bei einem Klick macht. Ab der Trainerwahl spielt der Bot allein, nach der Übernahme mit ▶ wie bei jedem fremden Run (D-087).
+  - Nach einer Niederlage geht der Bot ins Menü und hält an der Sperre an (Art `config`). Solange Zeit übrig ist, startet das Gerüst dann den nächsten Run.
+  - Jeder Tausch wird in der Seite aufgezeichnet, nur lesend: Zeilen, Neuzugang, Team vorher und nachher. Ziel ist `PKBOT_OUT/oldnew-swaps.json`, das Markup des ersten Bildschirms kommt nach `candidates/`.
+- Grenzen, unverhandelbar:
+  - **Nur das Testgerüst** ruft die Startfunktion auf, nie der Bot. Der Bot startet Challenges weiter nur über die Knöpfe des Spiels und hält an einer Sperre an (R-227).
+  - Nur im Wegwerf-Profil ohne `PKBOT_SAVE` (der Test bricht sonst ab), mit gesperrten Cloud-Endpunkten. Kein Konto, keine Spielstände des Nutzers, kein Schreiben durch den Test in den Speicher des Spiels. Was das Spiel beim Start selbst speichert, bleibt im Wegwerf-Profil.
+  - Ein Bühnenlauf belegt Erkennung, Bedienung und Entscheidungen auf echten Bildschirmen. Für die Spielstärke zählt er nicht: Das frische Profil hat nur die Standard-Starter auf Level 5, der Nutzer spielt mit starken Startern aus seinem PC.
+- Alternativen:
+  - Story gewinnen lassen, um die Challenges ehrlich freizuschalten: Mit einem frischen Profil dauert das viele Stunden, und Story ruht (D-040).
+  - Zustand in der Seite zusammenbauen und nur `drawOldForNew` aufrufen: Damit bleibt offen, ob der Bot den Weg zum Tausch und danach selbst schafft. Der Bühnenlauf zeigt beides.
+- Prüfung (2026-12-29, Spiel 3.12, Stufe „Abschied“):
+  - Lauf 1 (`artifacts/live-oldnew/`, 1 min): Der Bot übernahm den Run, gewann den ersten Boss und stand vor dem echten Tausch-Bildschirm. Er ließ Clamperl gehen und behielt den Starter Bisaknosp. Die Simulation dauerte 18 ms, der Klick 0,5 s. Das Markup liegt als `tests/fixtures/dom/weekly-old-new-live.html` vor (Test in `tests/unit/gift.test.ts`, „the live capture“).
+  - Lauf 2 (`artifacts/live-oldnew2/`, 25 min, 17 Runs): Der Test bestand ohne Hänger, Fehlerpause oder unbekannten Bildschirm. Die 10 exportierten Runs enthalten 14 Tausche. Jeder ging mit einem Klick durch, der Starter blieb jedes Mal im Team, und Item und Typen wanderten wie im Spiel mit (z. B. Porygon2 mit 7 Typen nach vier Tauschen auf demselben Platz).
+  - 0 Siege in 17 Runs, wie mit Level-5-Startern zu erwarten.
+  - Ein Fehler im Recorder des Tests ist behoben: Er zählte den versteckten Tausch-Bildschirm nach dem Klick noch einmal. Jetzt zählt nur `#gift-screen.active`, und ein neuer Run verwirft einen offenen Tausch.
