@@ -14,7 +14,7 @@ open_ids=$(grep -oE '^- (🟡|❌) \*\*R-[0-9]+' "$ROOT/docs/REQUIREMENTS.md" | 
 fail=0
 for p in 0 1 2 3 4 5 6 7; do
   sed -E "s/(\*\*Aktuelle Phase:\*\*) *P[0-9]+/\1 P$p/" "$ROOT/docs/PROGRESS.md" > "$TMP/docs/PROGRESS.md"
-  out="$(CLAUDE_PROJECT_DIR="$TMP" HOOK_MAX_BYTES=8600 "$ROOT/.claude/hooks/session-start.sh")"
+  out="$(PKBOT_HOOK_NO_NET=1 CLAUDE_PROJECT_DIR="$TMP" HOOK_MAX_BYTES=8600 "$ROOT/.claude/hooks/session-start.sh")"
   chars=$(printf '%s' "$out" | python3 -c 'import sys; print(len(sys.stdin.read()))')
   missing=0
   idblock="$(awk '/^Offene\/teilweise Punkte nach Phase/ {f=1; next} f && /^$/ {exit} f' <<< "$out")"

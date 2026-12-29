@@ -69,6 +69,20 @@ trap 'rm -f "$DETAIL"' EXIT
       echo "Hinweis: Remote-Branches nicht geprüft (kein Zugriff auf origin)."
     fi
   fi
+  # D-094: Wunsch des Nutzers „Kontrolle auch immer auf neue Updates“ – Live-Version des Spiels gegen die Version,
+  # gegen die der Bot geprüft ist (höchstens 5 s; ohne Netz nur ein Hinweis)
+  if [ -z "${PKBOT_HOOK_NO_NET:-}" ] && command -v curl >/dev/null 2>&1; then
+    verified="$(grep -oE "VERIFIED_GAME_VERSION = '[0-9.]+'" "$ROOT/src/core/settings.ts" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?')"
+    live="$(run_limited 6 curl -fsS --max-time 5 https://pokelike.xyz/ 2>/dev/null \
+      | grep -oE 'class="title-version"[^>]*>v[0-9.]+' | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -1)"
+    if [ -n "$live" ] && [ -n "$verified" ] && [ "$live" != "$verified" ]; then
+      echo "⚠️ Spiel-Update: pokelike.xyz ist v$live, der Bot ist gegen v$verified geprüft → Patch Notes und Bundle lesen, Bot anpassen (D-094, R-077)"
+    elif [ -n "$live" ]; then
+      echo "Spielversion: v$live (geprüft)"
+    else
+      echo "Hinweis: Spielversion nicht geprüft (pokelike.xyz nicht erreichbar)."
+    fi
+  fi
   echo
 
   if [ -f "$REQS" ]; then
