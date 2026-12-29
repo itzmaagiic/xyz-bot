@@ -53,6 +53,9 @@ const RULES: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^sleigh: skip the animation/, () => 'Überspringt die Animation'],
   [/^sleigh: take the visitor's gift/, () => 'Nimmt das Geschenk des Besuchers'],
   [/^gift (\S+) \(sim/, (m) => `Geschenk: ${m[1]}`],
+  // D-094: "Raus mit dem Alten" – the member of slot n leaves for the newcomer
+  [/^swap: the only member leaves/, () => 'Das letzte Mitglied muss gehen'],
+  [/^swap: member (\d+) \(Lv (\d+)\) leaves/, (m) => `Platz ${m[1]} (Lv ${m[2]}) geht für den Neuzugang`],
   [/^weekly stage (\S+)/, (m) => `Wochen-Teilstufe ${m[1]}`],
   [/^game menu \S+ open.*closes in (\d+) s/, (m) => `Wartet auf dich · Menü schließt in ${m[1]} s`],
   [/^game menu \S+ open/, () => 'Spielmenü offen, der Bot wartet'],

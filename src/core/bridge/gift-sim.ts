@@ -200,3 +200,41 @@ export function sleighVariant(team: any[], r: SleighReward, levels: (mon: any, n
   }
   return t;
 }
+
+// D-094: "Raus mit dem Alten" (weekly challenge, v3.12) – after every boss one member leaves for a newcomer
+
+/**
+ * The game's oldTypesKeep: the newcomer's own types first, then the inherited ones it does not have yet; `_ownTypes`
+ * marks how many are its own. A copy without inherited types keeps its types as they are.
+ */
+export function oldNewTypes(mon: any, own: string[]): string[] {
+  const old: string[] = Array.isArray(mon?._oldTypes) ? mon._oldTypes : [];
+  if (!old.length) return own;
+  mon._ownTypes = own.length;
+  return [...own, ...old.filter((t) => !own.includes(t))];
+}
+
+/**
+ * The game's oldTypesInherit, on the newcomer `mon` (a fresh instance) for the leaving member `old`: the types of the
+ * leaver and everything it had inherited pile up on the newcomer.
+ */
+export function oldNewInherit(mon: any, old: any): any {
+  const own: string[] = mon._ownTypes ? mon.types.slice(0, mon._ownTypes) : (mon.types ?? []);
+  // old.types already holds everything the leaver had inherited (exactly like the game)
+  mon._oldTypes = [...new Set([...(old?.types ?? []), ...(mon._oldTypes ?? [])])];
+  mon.types = oldNewTypes(mon, own);
+  return mon;
+}
+
+/**
+ * The team after the member in `idx` left for `newcomer` (built by the game's oldNewInstance or the fallback above),
+ * as copies: the newcomer takes the slot and keeps the leaver's held item, like takeOldForNew. Never
+ * loadBuffsIntoPokemon (D-057) – persistent vitamin buffs are left out of the simulation.
+ */
+export function oldNewVariant(team: any[], idx: number, newcomer: any): any[] {
+  const t = team.map(copy);
+  const mon = copy(newcomer);
+  mon.heldItem = team[idx]?.heldItem ?? null;
+  t[idx] = mon;
+  return t;
+}

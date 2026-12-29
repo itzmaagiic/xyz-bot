@@ -265,3 +265,96 @@ describe('Christmas Express box (D-084)', () => {
     expect(t[0]).toMatchObject({ level: 12, maxHp: 40, currentHp: 25, moveTier: 2, _runMaxHp: 4 });
   });
 });
+
+// D-094: "Raus mit dem Alten" (weekly challenge, v3.12) – after every boss one member leaves for a newcomer, who takes
+// its level, item and slot and keeps all of its types. The screen reuses #gift-screen with one row per team member.
+describe('Out With the Old swap (D-094)', () => {
+  const opt = (i: number, value: number, carry = false) => ({
+    kind: String(i),
+    value,
+    targetIndex: i,
+    uid: 100 + i,
+    ...(carry ? { carry } : {}),
+  });
+  const sim = (values: number[], carry = 0): GiftSim => ({
+    phase: 'oldNew',
+    options: values.map((v, i) => opt(i, v, i === carry)),
+    restored: true,
+  });
+  const sel = (i: number) => `#gift-choices .gift-card.on-row[data-gift="${i}"]`;
+
+  it('reads one row per member with its level and the trait changes', () => {
+    expect(readGiftScreen(loadFixture('weekly-old-new'))).toEqual({
+      phase: 'oldNew',
+      kinds: [],
+      types: [],
+      cards: 3,
+      rows: [
+        { index: 0, level: 26, up: 0, down: 0 },
+        { index: 1, level: 21, up: 1, down: 0 },
+        { index: 2, level: 19, up: 1, down: 1 },
+      ],
+    });
+  });
+
+  it('sends the member whose leaving the simulation rates best, never the carry', () => {
+    const scr = readGiftScreen(loadFixture('weekly-old-new'));
+    expect(chooseGift(scr, sim([0.95, 0.5, 0.7]), null)).toMatchObject({ selector: sel(2) });
+    // a tie (often both 100 %): more traits gained, then the lower level leaves
+    expect(chooseGift(scr, sim([1, 1, 1]), null)).toMatchObject({ selector: sel(1) });
+  });
+
+  it('without the simulation: never the highest level, most traits gained, then the lowest level', () => {
+    const scr = readGiftScreen(loadFixture('weekly-old-new'));
+    expect(chooseGift(scr, null, null)).toMatchObject({ selector: sel(1) });
+    // a simulation of another phase (stale) is not used
+    expect(chooseGift(scr, { phase: 'options', options: [], restored: true }, null)).toMatchObject({
+      selector: sel(1),
+    });
+  });
+
+  it('a lone member has to leave even when it is the carry', () => {
+    const d = loadFixture('weekly-old-new');
+    d.querySelectorAll('.on-row[data-gift="1"], .on-row[data-gift="2"]').forEach((e) => e.remove());
+    const scr = readGiftScreen(d);
+    expect(chooseGift(scr, sim([0.4]), null)).toMatchObject({ selector: sel(0) });
+    expect(chooseGift(scr, null, null)).toMatchObject({ selector: sel(0) });
+  });
+
+  it('the engine clicks the chosen row instead of pausing on an "unknown gift"', () => {
+    const d = loadFixture('weekly-old-new');
+    expect(detectScreen(d).kind).toBe('gift');
+    const st: GameState = { screen: detectScreen(d), run: null, version: '3.12', settings: null, bridge: true };
+    expect(decide({ ...st, giftSim: sim([0.9, 0.3, 0.8]) }, d, DEFAULT_SETTINGS, newMemory())).toMatchObject({
+      kind: 'click',
+      selector: sel(2),
+    });
+  });
+});
+
+describe('Out With the Old simulation helpers (D-094)', () => {
+  it('piles the types up like the game: own types first, inherited ones after', async () => {
+    const { oldNewInherit } = await import('../../src/core/bridge/gift-sim');
+    const fresh = { types: ['Grass', 'Poison'] };
+    const old = { types: ['Fire', 'Water', 'Grass'], _ownTypes: 1, _oldTypes: ['Water', 'Grass'] };
+    const m = oldNewInherit(fresh, old);
+    expect(m.types).toEqual(['Grass', 'Poison', 'Fire', 'Water']);
+    expect(m._ownTypes).toBe(2);
+    // a second swap of the same slot: the inherited types of the leaver come along
+    const next = oldNewInherit({ types: ['Bug'] }, m);
+    expect(next.types).toEqual(['Bug', 'Grass', 'Poison', 'Fire', 'Water']);
+  });
+
+  it('the newcomer takes the slot and the held item, on copies only', async () => {
+    const { oldNewVariant } = await import('../../src/core/bridge/gift-sim');
+    const team = [
+      { speciesId: 324, level: 26, heldItem: { id: 'charcoal' } },
+      { speciesId: 17, level: 21, heldItem: null },
+    ];
+    const before = JSON.stringify(team);
+    const t = oldNewVariant(team, 0, { speciesId: 43, level: 26, types: ['Grass'] });
+    expect(t[0]).toMatchObject({ speciesId: 43, level: 26, heldItem: { id: 'charcoal' } });
+    expect(t[1]).toEqual(team[1]);
+    expect(JSON.stringify(team)).toBe(before);
+  });
+});

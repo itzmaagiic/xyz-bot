@@ -22,6 +22,7 @@ describe('decision reasons in plain German', () => {
       'Hebt die Box für eine größere auf',
     ],
     ['game menu mega-stones-modal open – the player uses it, the bot waits', 'Spielmenü offen, der Bot wartet'],
+    ['swap: member 2 (Lv 19) leaves (sim 1 carry 95, 2 70, D-094)', 'Platz 2 (Lv 19) geht für den Neuzugang'],
   ])('%s', (why, de) => expect(explainDecision(why)).toBe(de));
 
   it('an unknown reason is shown as it is, never guessed', () => {

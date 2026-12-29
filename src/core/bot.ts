@@ -20,7 +20,14 @@ import type { BridgeClient } from './bridge/client';
 import type { BridgeCommand, WritableSetting } from './bridge/protocol';
 import { Logger } from './log/logger';
 import { detectScreen } from './screens/detector';
-import { arenaKind, DEFAULT_SETTINGS, normalizeSettings, SETTINGS_KEY, type BotSettings } from './settings';
+import {
+  arenaKind,
+  DEFAULT_SETTINGS,
+  normalizeSettings,
+  SETTINGS_KEY,
+  versionWarningText,
+  type BotSettings,
+} from './settings';
 import { parsePokeCard } from './state/dom-reader';
 import { StateReader } from './state/reader';
 import { decide, newMemory, type EngineMemory } from './strategy/engine';
@@ -360,10 +367,7 @@ export class BotController {
     this.view.version = st.version;
     this.view.screen = st.screen.overlay ? `${st.screen.kind} + ${st.screen.overlayId}` : st.screen.kind;
     const known = this.view.settings.knownGameVersion;
-    this.view.versionWarning =
-      st.version && known && st.version !== known
-        ? `Andere Spielversion: ${st.version} (bisher ${known}). Der Bot spielt vorsichtig und hält beim ersten Fehler an.`
-        : null;
+    this.view.versionWarning = versionWarningText(st.version, known);
     const gs = st.settings;
     const { speedSuggestions, resetUnguarded: unguarded } = gameSettingsView(gs);
     this.view.speedSuggestions = speedSuggestions;
@@ -743,13 +747,14 @@ export class BotController {
     // D-078, R-271: Delibird's Delivery – the gifts (or the offered types) valued by the simulation, once per screen
     if (st.screen.kind === 'gift' && FLAGS.weeklyGiftSim) {
       const scr = readGiftScreen(this.doc);
-      const key = `gift|${scr.phase}|${scr.kinds.join(',')}|${scr.types.join(',')}|${teamSig}`;
+      const rows = (scr.rows ?? []).map((r) => `${r.index}:${r.level}`).join(',');
+      const key = `gift|${scr.phase}|${scr.kinds.join(',')}|${scr.types.join(',')}|${rows}|${teamSig}`;
       if (key !== this.giftKey) {
         const t0 = Date.now();
         try {
           this.giftCache = await ask<GiftSim>(
             'simulateGifts',
-            scr.phase === 'options'
+            scr.phase === 'options' || scr.phase === 'oldNew'
               ? { kinds: scr.kinds, n: 12 }
               : { uid: this.giftMemo?.uid ?? null, types: scr.types, n: 12 },
             45000,

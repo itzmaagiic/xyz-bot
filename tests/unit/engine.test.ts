@@ -123,6 +123,23 @@ describe('DecisionEngine on real snapshots', () => {
     });
   });
 
+  it('D-094 (v3.12): the update intro and the Christmas gift notice are game menus; login and cloud save pause', () => {
+    for (const id of ['patch-intro-modal', 'xmas-gift-modal', 'pk-friends-modal']) {
+      const doc = loadFixture('title-app-menu');
+      doc.getElementById('app-menu-modal')!.id = id;
+      expect(detectScreen(doc).overlay).toBe('game-menu');
+      expect(decide(gs(doc), doc, s, newMemory())).toMatchObject({
+        kind: 'click',
+        selector: `#${id} .game-modal-header .btn-icon-close`,
+      });
+    }
+    for (const id of ['save-auth-modal', 'cloud-info-modal']) {
+      const doc = loadFixture('title-app-menu');
+      doc.getElementById('app-menu-modal')!.id = id;
+      expect(decide(gs(doc), doc, s, newMemory())).toMatchObject({ kind: 'pause' });
+    }
+  });
+
   it('tutorial overlay is dismissed', () => {
     const doc = loadFixture('map-tutorial');
     expect(decide(gs(doc), doc, s, newMemory())).toMatchObject({ kind: 'click', selector: '#tutorial-overlay' });

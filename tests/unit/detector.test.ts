@@ -32,6 +32,8 @@ const cases: [string, string, string | null][] = [
   // D-082: the game's own menus (Mega Bracelet, app menu): the player opened them or the game did – never unknown
   ['title-mega-menu', 'title', 'game-menu'],
   ['title-app-menu', 'title', 'game-menu'],
+  // D-094 (v3.12): the swap after each boss of "Raus mit dem Alten" reuses the gift screen
+  ['weekly-old-new', 'gift', null],
   ['tower-select', 'tower-select', null],
 ];
 

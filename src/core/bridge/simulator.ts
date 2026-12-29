@@ -22,6 +22,8 @@ import {
   expectedBestOf,
   giftNodeVariant,
   giftVariant,
+  oldNewInherit,
+  oldNewVariant,
   SLEIGH_FALLBACK,
   sleighExpected,
   sleighVariant,
@@ -1025,6 +1027,8 @@ declare function giftLevels(m: any, n: number): void;
 
 /** The gift screen's phase; type and bird pick only differ in the (translated) title, so it is compared with t(). */
 function giftPhase(): GiftSim['phase'] {
+  // D-094: the swap rows carry data-gift too (the slot), so they are told apart first
+  if (document.querySelector('#gift-screen #gift-choices.on-rows')) return 'oldNew';
   if (document.querySelector('#gift-screen #gift-choices [data-gift]')) return 'options';
   const title = document.getElementById('gift-title')?.textContent?.trim() ?? '';
   if (typeof t !== 'function' || !title) return 'unknown';
@@ -1090,6 +1094,53 @@ async function simulateSleigh(req: GiftSimRequest, sb: number, out: GiftSim): Pr
   return out;
 }
 
+declare function oldNewInstance(species: any, next: any, old: any): any;
+declare function oldNewDue(): boolean;
+
+/**
+ * D-094: "Raus mit dem Alten" (weekly challenge, v3.12) – each member leaving for the newcomer, as a team variant
+ * against the current and the next boss (and the league in a challenge with one). The newcomer is built per slot the
+ * way drawOldForNew builds it: the game's oldNewInstance (createInstance at the leaver's level, shiny from
+ * state.oldNewNext, the higher move tier, inherited types), on copies; the leaver's item goes along like in
+ * takeOldForNew. Persistent vitamin buffs stay out (loadBuffsIntoPokemon is never called, D-057).
+ */
+async function simulateOldNew(req: GiftSimRequest, sb: number, out: GiftSim): Promise<GiftSim> {
+  const team: any[] = state?.team ?? [];
+  const nx = state?.oldNewNext ?? null;
+  if (!team.length || !nx || nx.id == null) return out;
+  if (typeof oldNewDue === 'function' && !oldNewDue()) return out;
+  const sp = await fetchPokemonById(Number(nx.id));
+  const cur = await bossChain(0);
+  if (!sp || !cur) return out;
+  const next = await bossChain(1);
+  const league = await arenaLeague();
+  const boost = req.boost ?? 4;
+  const n = Math.max(4, Math.min(40, req.n ?? 12));
+  const build = (old: any): any => {
+    if (typeof oldNewInstance === 'function') return oldNewInstance(sp, nx, clone(old));
+    const tier = Math.max(moveTierForMap(state.currentMap), Number(old?.moveTier) || 0);
+    return oldNewInherit(createInstance(sp, Number(old?.level) || 1, !!nx.shiny, tier), old);
+  };
+  for (let i = 0; i < team.length; i++) {
+    const old = team[i];
+    if (!old) continue;
+    const t = oldNewVariant(team, i, build(old));
+    if (typeof syncMegaForm === 'function') syncMegaForm(t[i]);
+    // common random numbers: the same salts for every slot
+    const c = chainRate(sb, projectTeam(t, boost, false), cur.teams, n, 11, cur.metas);
+    const x = next ? chainRate(sb, projectTeam(t, boost + 8, true), next.teams, n, 101, next.metas) : 0;
+    const lg = league ? leagueStats(sb, towardLeague(t), league, n, 201) : null;
+    out.options.push({
+      kind: String(i),
+      value: c + 0.6 * x + leagueTerm(lg),
+      targetIndex: i,
+      uid: old._uid ?? null,
+      ...(old._isStarter ? { carry: true } : {}),
+    });
+  }
+  return out;
+}
+
 export async function simulateGifts(req: GiftSimRequest): Promise<GiftSim> {
   const seed0 = getRngSeed();
   const sb = simBase(typeof state !== 'undefined' ? state : null);
@@ -1102,6 +1153,7 @@ export async function simulateGifts(req: GiftSimRequest): Promise<GiftSim> {
   }
   const out: GiftSim = { phase: giftPhase(), options: [], restored: false };
   try {
+    if (out.phase === 'oldNew') return await simulateOldNew(req, sb, out);
     if (out.phase !== 'options' && out.phase !== 'types') return out;
     if (req.kinds?.some((k) => SLEIGH_KINDS.includes(k))) return await simulateSleigh(req, sb, out);
     if (

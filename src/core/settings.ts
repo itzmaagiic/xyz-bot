@@ -48,6 +48,19 @@ export interface BotSettings {
 /** D-078: the current settings version; stored settings below it get the one-time switches */
 export const SETTINGS_VERSION = 2;
 
+/** The game version this build was checked against (D-094: 3.12). */
+export const VERIFIED_GAME_VERSION = '3.12';
+
+/**
+ * R-077: the warning about an unknown game version – none for the version the player confirmed, and none for the
+ * version this build was checked against (an update of the bot covers an update of the game the player confirmed
+ * before, D-094).
+ */
+export function versionWarningText(version: string | null, known: string | null): string | null {
+  if (!version || !known || version === known || version === VERIFIED_GAME_VERSION) return null;
+  return `Andere Spielversion: ${version} (bisher ${known}). Der Bot spielt vorsichtig und hält beim ersten Fehler an.`;
+}
+
 export const DEFAULT_SETTINGS: BotSettings = {
   mode: 'challenge',
   chalKind: 'auto',
@@ -69,8 +82,9 @@ export const DEFAULT_SETTINGS: BotSettings = {
   notifications: true,
   overlayCollapsed: false,
   overlayDock: 'auto',
-  // verified live on 3.11 (v311/v311b, 2026-12-23: runs without errors, the new Ultra Warp notice is handled, D-080)
-  knownGameVersion: '3.11',
+  // verified on 3.12 (2026-12-29: patch notes and bundle read, the weekly swap screen is handled, D-094);
+  // 3.11 live on 2026-12-23 (v311/v311b, D-080)
+  knownGameVersion: VERIFIED_GAME_VERSION,
   settingsVersion: SETTINGS_VERSION,
 };
 

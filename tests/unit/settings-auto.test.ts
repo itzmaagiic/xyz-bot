@@ -33,3 +33,16 @@ describe('challenge "auto" (R-272)', () => {
     expect((doc.getElementById('pk-challevel') as HTMLSelectElement).disabled).toBe(false);
   });
 });
+
+describe('game version warning (R-077, D-094)', () => {
+  it('warns only about a version neither confirmed by the player nor checked for this build', async () => {
+    const { versionWarningText, VERIFIED_GAME_VERSION } = await import('../../src/core/settings');
+    expect(VERIFIED_GAME_VERSION).toBe('3.12');
+    expect(versionWarningText('3.12', '3.11')).toBeNull();
+    expect(versionWarningText('3.11', '3.11')).toBeNull();
+    expect(versionWarningText(null, '3.11')).toBeNull();
+    expect(versionWarningText('3.13', '3.11')).toBe(
+      'Andere Spielversion: 3.13 (bisher 3.11). Der Bot spielt vorsichtig und hält beim ersten Fehler an.',
+    );
+  });
+});

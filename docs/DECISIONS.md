@@ -1216,3 +1216,37 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
     - 22 Bildschirme × 5 Geräte × „bereit“ und „angehalten“, je am Anfang und nach dem Scrollen ans Ende: keine Mitte, kein Rand über 10 %, 176/176.
     - „no jump“ beim Aufklappen und beim Anhalten: 33/33.
   - `npm run shots`: 15 Zustände auf 4 Geräten, dazu quer (63 Bilder), sowie Popup und Optionsseite der Chrome-Erweiterung. Jeder Zustand prüft seinen Text, Sichtbarkeit und dass nichts abgeschnitten ist.
+
+**D-093 – UI-Review Runde 4: Ein vom Spieler geöffnetes Blatt darf Knöpfe überdecken, am PC wird es lieber gekürzt (R-002, R-182, R-183)** (2026-12-29)
+- Befund des ui-reviewers in Runde 4 (Urteil „nicht bestanden“): 1 P0, 6 P1, 10 P2.
+  - P0: Auf iPhone, iPhone mit Safari-Leisten und iPhone SE überdeckt das Blatt, das der Spieler selbst geöffnet hat, Knöpfe des Startbildschirms. Am PC berührt das offene Panel die Story-Karte zu 1 %, obwohl darunter Platz wäre.
+- Entscheidung:
+  - **Ausnahme für das geöffnete Blatt:** Ein vom Spieler geöffnetes Blatt darf Spielknöpfe überdecken. Ein Tipp ins Spiel schließt es (Light Dismiss, D-079). Im Ruhezustand, also als Leiste oder Pille, ist nie ein Knopf verdeckt. Auf einem Telefon gibt es keinen Platz, an dem ein lesbares Blatt (mindestens 160 px Inhalt) und der ganze Startbildschirm nebeneinander passen. Ein Blatt, das sich beim Lesen selbst zusammenfaltet, wäre schlimmer.
+  - **Am PC lieber kürzen:** Würde das gewünschte Mindestblatt (240 px Inhalt) einen Knopf berühren, wird es bis auf 160 px gekürzt (`minLow` in `src/ui/dock.ts`). Zum nächsten Knopf bleiben 8 px Luft statt 4 px.
+- Alternativen:
+  - Das Blatt auf dem Telefon nur über dem untersten Knopf öffnen: Auf dem SE blieben dafür unter 100 px, zu wenig zum Lesen.
+  - Das Blatt beim Öffnen in die Mitte des Bildschirms legen: Es verdeckt dann die Knöpfe, die der Spieler gerade sucht.
+- Prüfung:
+  - `tests/unit/dock.test.ts` („dock round 4“: Menükarten bei y 352–528, das offene Panel beginnt bei y ≥ 536 und berührt nichts, die alte Regel berührt die Karte).
+  - E2E `tests/e2e/userscript.spec.ts` („phone: a tap on the game folds the sheet“): Ein Tipp ins Spiel klappt das Blatt zusammen.
+
+**D-094 – Spielversion 3.12: Tausch nach jedem Boss in „Raus mit dem Alten“, neue Spielmenüs, geprüfte Version (R-077, R-271, R-280, R-281)** (2026-12-29)
+- Anlass: Der Nutzer will, dass der Bot auch auf neue Updates achtet. Am 2026-12-29 lief das Spiel in Version 3.12 (Bundle `bundle.e8107b7abd.js`, Patch vom 2026-12-25 „Happy New Year“). Gelesen wurden die Patch Notes und der Spielcode, nur lesend, in einem frischen Profil ohne Konto und mit gesperrten Cloud-Endpunkten.
+- Befund:
+  - Die neue Wochen-Challenge `out-with-the-old` („Raus mit dem Alten“) hat zwei Pflichtstufen: „Abschied“ (`farewell`, 2.500 ₽, Level ×1,05) und „Großer Kehraus“ (`sweep`, 5.000 ₽, Level ×1,2, `oldNewHard`). Nach jedem Boss muss ein Teammitglied gehen, in „Großer Kehraus“ nach jedem dritten Boss zwei.
+  - Der Tausch nutzt den Geschenk-Bildschirm: `#gift-choices.on-rows` mit einer Zeile `.gift-card.on-row[data-gift=<Platz>]` je Mitglied. Der Neuzugang (`state.oldNewNext`, Art passend zum Teamdurchschnitt) übernimmt Platz, Level und Item des Gehenden. Er behält seine eigenen Typen und erbt alle Typen des Gehenden, auch die schon geerbten (`oldNewInstance`, `oldTypesInherit`, `takeOldForNew`).
+  - Ohne Anpassung hielt der Bot die Platznummern für unbekannte Geschenkarten und pausierte nach jedem Boss.
+  - Neue Spielmenüs: Update-Hinweis (`patch-intro-modal`, einmal je Version), Weihnachtsgeschenk (`xmas-gift-modal`: das Spiel schreibt die 2.000 ₽ vor dem Anzeigen gut), Profil, Freunde (Taste G) und Ranked-Saison. Neu sind außerdem SpireMon Gen 2 (ein Kartenspiel, das der Bot nie startet) und die Alola-Liga mit Kukui als mögliches Ende einer Challenge.
+- Entscheidung:
+  - **Wer geht, entscheidet die Simulation:** Für jeden Platz baut die Bridge den Neuzugang mit dem eigenen Baustein des Spiels (`oldNewInstance`, sonst ein Nachbau mit derselben Typregel). Das Item geht mit, wie im Spiel. Jede Wahl ist eine Teamvariante aus Kopien gegen den aktuellen und den nächsten Boss, dazu die Liga, falls es eine gibt. Eigene Seeds, Zustand und Zähler werden danach wiederhergestellt (D-019). Vitamin-Boni bleiben außen vor, `loadBuffsIntoPokemon` ruft der Bot nie auf (D-057).
+  - **Der Carry bleibt**, solange ein anderes Mitglied gehen kann (wie D-056). Bei Gleichstand, oft 100 % gegen 100 %, entscheidet die Vorschau des Spiels: Wer mehr Talentstufen bringt, geht zuerst, danach das niedrigere Level. Der Neuzugang erbt nämlich das Level, so bleiben die starken Mitglieder. Ohne Simulation gilt dieselbe Regel, und das höchste Level geht nie.
+  - **Die neuen Menüs** behandelt der Bot wie die bekannten Spielmenüs (D-082): warten, solange der Spieler sie benutzt, sonst schließen über das X. Anmeldung (`save-auth-modal`) und Cloud-Speicher (`cloud-info-modal`) bleiben unbekannt, dort pausiert der Bot.
+  - **Geprüfte Version:** `VERIFIED_GAME_VERSION = '3.12'`. Für die Version, gegen die dieser Build geprüft ist, gibt es keine Warnung „Andere Spielversion“, auch wenn der Spieler früher 3.11 bestätigt hat.
+- Alternativen:
+  - Immer das niedrigste Level gehen lassen, ohne Simulation: Damit gingen oft gerade die Typen, die gegen den nächsten Boss zählen.
+  - Den Carry mitsimulieren und gehen lassen, wenn es sich lohnt: Der Neuzugang erbt nur Level, Item und Typen, nicht Basiswerte und Attacken. Die Simulation des nächsten Bosses unterschätzt diesen Verlust für die spätere Liga.
+- Prüfung:
+  - `tests/unit/gift.test.ts` („Out With the Old swap“, „… simulation helpers“): Lesen der Zeilen, Wahl mit und ohne Simulation, der Carry bleibt, ein einzelnes Mitglied geht, die Engine klickt die Zeile, Typregel wie im Spiel, Kopien.
+  - `tests/unit/detector.test.ts` (`weekly-old-new` → gift), `tests/unit/engine.test.ts` (neue Menüs, Anmeldung pausiert), `tests/unit/settings-auto.test.ts` (Versionswarnung), `tests/unit/explain.test.ts`.
+  - Gegen das echte Spiel 3.12, Wegwerf-Seite ohne Konto: `oldNewInstance` baut Oddish auf Level 20 mit den Typen Pflanze, Gift, Feuer, Wasser und `_ownTypes` 2, genau wie der Nachbau.
+  - Die Vorlage `tests/fixtures/dom/weekly-old-new.html` ist aus dem echten Schnappschuss `gift-sleigh.html` und dem Markup von `drawOldForNew` gebaut. Ein Live-Mitschnitt fehlt, weil der Wegwerf-Spielstand die Challenges nicht freigeschaltet hat (Lücke in R-281).

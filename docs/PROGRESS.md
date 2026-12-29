@@ -1,6 +1,6 @@
 # Fortschritt
 
-**Stand:** 2026-12-24
+**Stand:** 2026-12-29
 **Aktuelle Phase:** P3
 _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt Phase 3: Kern, Zustand, Bildschirme, Aktionen, Logs und Baseline-Run, siehe `docs/PLAN.md`.)_
 
@@ -8,6 +8,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
 - **Fokus Challenge-Modus (D-040, Vorgabe des Nutzers vom 2026-11-27):** Nur noch Challenges, zuerst die Arena-Challenge. Story, Tower, Pokésort und P3d ruhen.
   - **Spielstärke:** Arena Stufe 3 mit stärkstem Carry 78 von 110 (71 %, `chal23`–`chal25`). Verlauf unter „Erledigt“ und in STRATEGY.md.
   - **Mega-Ziel (Vorgabe des Nutzers, D-063 bis D-077, R-262 bis R-269 ✅):** „Automatisch“ holt erst mit dem stärksten Carry die Orden bis Stufe 7 (2 Mega-Token), dann farmt es Stufe 1 mit der Linie eines fehlenden Steins, lenkt den MVP auf sie und zeigt, wo ein Token am meisten spart. Generalprobe `chal35` mit dem Spielstand des Nutzers: Leiter nach 42 bis 72 min, Knakrackit nach 83 bis 114 min.
+  - **Spiel jetzt 3.12 (D-094, 2026-12-29):** Der Tausch nach jedem Boss in der neuen Wochen-Challenge „Raus mit dem Alten“ ist umgesetzt, dazu die neuen Spielmenüs. Ein Live-Beleg fehlt, weil der Spielstand des Nutzers mit dem Containerwechsel verloren ging (R-281).
   - **Aufträge vom 2026-12-07:** alle Challenges (D-078) und das neue Overlay (D-079, UI-Review Runde 1 behoben, Runde 2 offen). Spiel jetzt 3.11 (D-080). Version 0.2.1 behebt die Funde aus dem Test des Nutzers (D-081, D-082). Details unter „Erledigt“.
   - **iPhone (D-066):** Die Seiten-Variante `pokelike-bot.page.user.js` läuft beim Nutzer. Vorgabe: selbstständig weiterarbeiten, nur bei wirklichem Bedarf melden (AUFTRAG.md).
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
@@ -132,6 +133,10 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
 - backloggd.com ist aus der Cloud-Umgebung nicht erreichbar (DNS-Fehler). pokelike.xyz und cdn.playwright.dev sind erreichbar.
 
 ## Erledigt (neueste oben)
+- **2026-12-29, Spielversion 3.12 und neuer Container (D-093, D-094, R-281):**
+  - Die Cloud-Umgebung wurde ersetzt. Nicht committete Arbeit nach `47e3e3d` ging verloren: der Live-Wächter, die Vorlage „Teilstufe geschafft“ und die angefangenen Fixes aus Runde 4. Der Wächter und die Panel-Kürzung sind neu gebaut (`a729323`, `3bee09e`). Ab jetzt wird nach jedem kleinen Schritt committet.
+  - Auch der private Spielstand in `tests/fixtures/private/` ist weg. Ein Live-Lauf mit leerem Spielstand (`wk6`) blieb bei „Challenges gesperrt“ stehen, sicher und ohne Fehler. Live-Belege für Challenges brauchen wieder einen Spielstand des Nutzers.
+  - Spiel 3.12: Patch Notes und Spielcode gelesen. Der Tausch in „Raus mit dem Alten“ wird simuliert, nur der Carry bleibt immer. Neue Menüs sind erkannt, die Versionswarnung entfällt für 3.12. Unit-Tests grün.
 - 2026-12-24 · **UI-Review Runde 3 behoben (D-092, R-002 ✅, R-182 ✅):**
   - Befund des ui-reviewers: 3 P0, 7 P1, 13 P2.
   - **P0:**

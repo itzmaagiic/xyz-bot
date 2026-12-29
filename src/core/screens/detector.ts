@@ -66,6 +66,14 @@ export const GAME_MENUS = new Set([
   'chal-records-modal',
   'passive-info-modal',
   'credits-modal',
+  // D-094 (v3.12): the update intro (once per version), the Christmas gift notice (the game credits the 2,000 ₽
+  // before it shows it), profile, friends (key G) and the ranked season. Login and cloud save stay unknown: those
+  // belong to the player
+  'patch-intro-modal',
+  'xmas-gift-modal',
+  'profile-modal',
+  'pk-friends-modal',
+  'rk-season-modal',
 ]);
 
 /** Known blocking overlays → kind. */
