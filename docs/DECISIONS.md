@@ -1279,6 +1279,8 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Lauf 2 (`artifacts/live-oldnew2/`, 25 min, 17 Runs): Der Test bestand ohne Hänger, Fehlerpause oder unbekannten Bildschirm. Die 10 exportierten Runs enthalten 14 Tausche. Jeder ging mit einem Klick durch, der Starter blieb jedes Mal im Team, und Item und Typen wanderten wie im Spiel mit (z. B. Porygon2 mit 7 Typen nach vier Tauschen auf demselben Platz).
   - 0 Siege in 17 Runs, wie mit Level-5-Startern zu erwarten.
   - Ein Fehler im Recorder des Tests ist behoben: Er zählte den versteckten Tausch-Bildschirm nach dem Klick noch einmal. Jetzt zählt nur `#gift-screen.active`, und ein neuer Run verwirft einen offenen Tausch.
+  - Lauf 3, Stufe „Großer Kehraus“ (`artifacts/live-sweep/`, 25 min, 30 Runs, Stand vor D-096): bestanden ohne Hänger, Fehlerpause oder unbekannten Bildschirm. 17 Tausche, darunter Doppeltausche nach dem dritten Boss („swap 2“) und Tausche mit nur einem Mitglied („the only member leaves“). 0 Siege, wie mit Level-5-Startern auf Stufe 1,2 zu erwarten.
+    - Ein Fund daraus führte zu D-096: Bei zwei Mitgliedern gab die Simulation „Mitglied 1 geht“ 0 und „der Carry geht“ 0,75, die alte Regel schickte trotzdem Mitglied 1.
 
 **D-096 – „Raus mit dem Alten“: Der Carry geht, wenn er sonst den Run kostet (R-281)** (2026-12-29)
 - Anlass: Im Bühnentest „Großer Kehraus“ (D-095) hatte das Team zwei Mitglieder. Die Simulation gab „Mitglied 1 geht“ 0 und „der Carry geht“ 0,75. Die feste Regel aus D-094 schickte trotzdem Mitglied 1, und der Run war praktisch verloren.
