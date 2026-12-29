@@ -73,7 +73,7 @@ function activity(screen: string, boss: string | null, last = ''): string | null
     badge: 'Orden geholt',
     'elite-prep': 'Liga: Reihenfolge',
     starter: 'Wählt Starter',
-    gift: 'Wählt Geschenk',
+    gift: /swap:/.test(last) ? 'Wählt, wer geht' : 'Wählt Geschenk',
     'challenge-select': 'Wählt Challenge',
     'challenge-level': 'Wählt Stufe',
     'stat-buff': 'Wählt Bonus',
@@ -142,7 +142,7 @@ const TAPPABLE = '[role="button"], [tabindex], [onclick], [data-shortcut], [data
 const MODAL_CLOSE =
   '.game-modal .btn-icon-close, .game-modal [aria-label="Schließen"], .game-modal [aria-label="Close"]';
 /** D-089: the pill (status and Start/Pause) when the bar covers a control everywhere */
-const PILL = { w: 176, h: 60 };
+const PILL = { w: 184, h: 60 };
 /** UI review round 3: the game's choice rows and cards that are tappable by their cursor alone (trade rows …) */
 const CHOICE_ROWS =
   '.trade-member-row, .trade-mystery-card, .trade-type-choice, .title-mode-card, .chal-card, .trainer-card, .mega-choice-card, .vitamin-card, .history-region-btn';
@@ -165,8 +165,8 @@ const CSS = `
 .panel.dock-bottom { flex-direction: column-reverse; }
 /* D-089: the pill – status and Start/Pause only, in a free corner, when the bar would cover a game control */
 /* never across the middle of the screen: a full-width game button keeps its centre free */
-.panel.pill { width:176px; width:min(176px, calc(50vw - 12px)); }
-.panel.pill .hud { min-height:56px; padding:8px; gap:4px; }
+.panel.pill { width:184px; width:min(184px, calc(50vw - 12px)); }
+.panel.pill .hud { min-height:56px; padding:8px; gap:8px; }
 .panel.pill .hud-main { flex:1; gap:0; }
 .panel.pill .hud-top { gap:4px; }
 .pill-chev { display:none; color: var(--muted); }
@@ -225,7 +225,7 @@ button.primary svg { margin-right: 8px; }
 /* a stop that needs the player: the short text (≤ 48 characters) in two lines at most, in the pause colour (orange)
    or the problem colour (red) – the bar grows by 8 px at most, away from its anchor; Start/Pause sits at the anchored
    edge and does not move (UI review round 3) */
-.hud.stopped .hud-main { gap:2px; }
+.hud.stopped .hud-main { gap:4px; }
 .hud .hud-sub.bad, .hud .hud-sub.warn { display:block; white-space:normal; overflow:hidden; font-size:14px;
   line-height:1.25; max-height:2.5em; }
 .hud-sub.bad { color: var(--bad); } .hud-sub.warn { color: var(--pause); }
@@ -245,7 +245,7 @@ button.primary svg { margin-right: 8px; }
 .sheet { display:flex; flex-direction:column; min-height:0; border-color: var(--line); }
 .dock-bottom .sheet { border-bottom:1px solid var(--line); }
 .dock-top .sheet { border-top:1px solid var(--line); }
-.tabs { display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; padding:8px 8px 0; }
+.tabs { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr); gap:8px; padding:8px 8px 0; }
 .tabs button { border:0; background:transparent; color: var(--muted); padding:8px 4px; border-radius:8px 8px 0 0;
   font-size:14px; box-shadow: inset 0 -2px 0 var(--line); }
 .tabs button[aria-selected="true"] { color: var(--fg); font-weight:700; box-shadow: inset 0 -3px 0 var(--gold); }
@@ -333,6 +333,7 @@ select:disabled { opacity:.5; }
   .pane { max-height: max(160px, calc(50vh - 128px)); max-height: max(160px, calc(50dvh - 128px));
     max-height: min(max(160px, calc(50dvh - 128px)), var(--pane-fit, 100vh)); }
   .kv, .team, .hud-sub { font-size:16px; }
+  .hud .hud-sub.bad, .hud .hud-sub.warn { font-size:16px; }
   .log { font-size:14px; }
   .panel { left: calc(8px + env(safe-area-inset-left, 0px)); right: calc(8px + env(safe-area-inset-right, 0px)); }
   .hint { display:none; }
@@ -656,9 +657,8 @@ export class Overlay {
     } else {
       const act =
         (v.status === 'running' ? activity(v.screen, r?.boss ?? null, v.lastDecision) : null) ??
-        (r?.boss
-          ? `${r.stage != null ? `Etappe ${r.stage + 1}/${r.stages} · ` : ''}${r.boss}`
-          : (r?.title ?? challengeTitle(v.settings)));
+        // UI review round 4: the stage stays in the badge case – the line only names the boss, so it fits
+        (r?.boss ? `Boss ${r.boss}` : (r?.title ?? challengeTitle(v.settings)));
       subEl.appendChild(this.h('span', { class: 'act' }, act));
       // the odds against the next boss, the number in the game's pixel font
       if (r?.odds != null) {
@@ -671,7 +671,7 @@ export class Overlay {
           this.h(
             'span',
             { class: `hud-odds ${pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low'}`, id: 'pk-hud-odds' },
-            `${pct}%`,
+            `${pct}\u202f%`,
           ),
         );
       }
@@ -750,7 +750,21 @@ export class Overlay {
     if (v.pauseReason && v.status !== 'running') pane.appendChild(this.pauseBox(v));
     if (v.storageProblem)
       pane.appendChild(this.h('div', { class: 'alert bad', id: 'pk-storage', role: 'status' }, v.storageProblem));
-    // the run comes first, the hints below it (UI review round 2)
+    // UI review round 4: what the bot just did stays above the run card, so it is visible without scrolling
+    const now = this.h('p', { class: this.nowFull ? 'now full' : 'now', title: 'Antippen für die Begründung' });
+    const raw = v.lastDecision.replace(/^[a-zA-Z]+: /, '');
+    now.append(
+      this.h('span', { class: 'lbl' }, 'Zuletzt: '),
+      this.h('span', { id: 'pk-why' }, explainLast(v.lastDecision)),
+      // the live test and the log read the bot's own words here
+      this.h('span', { id: 'pk-decision', class: 'raw' }, raw),
+    );
+    now.onclick = () => {
+      this.nowFull = !this.nowFull;
+      now.classList.toggle('full', this.nowFull);
+    };
+    pane.appendChild(now);
+    // the run comes next, the hints below it (UI review round 2)
     pane.appendChild(this.runBox(v));
     if (v.versionWarning) {
       const w = this.h('div', { class: 'alert bad', id: 'pk-version' }, v.versionWarning + ' ');
@@ -769,19 +783,6 @@ export class Overlay {
         ),
       );
     if (v.speedSuggestions.length) pane.appendChild(this.speedBox(v.speedSuggestions));
-    const now = this.h('p', { class: this.nowFull ? 'now full' : 'now', title: 'Antippen für die Begründung' });
-    const raw = v.lastDecision.replace(/^[a-zA-Z]+: /, '');
-    now.append(
-      this.h('span', { class: 'lbl' }, 'Zuletzt: '),
-      this.h('span', { id: 'pk-why' }, explainLast(v.lastDecision)),
-      // the live test and the log read the bot's own words here
-      this.h('span', { id: 'pk-decision', class: 'raw' }, raw),
-    );
-    now.onclick = () => {
-      this.nowFull = !this.nowFull;
-      now.classList.toggle('full', this.nowFull);
-    };
-    pane.appendChild(now);
     const row = this.h('div', { class: 'row' });
     const step = this.h('button', { id: 'pk-step' }, 'Schritt');
     step.onclick = () => noteRejection('overlay:step', this.bot.step());
@@ -884,7 +885,8 @@ export class Overlay {
       this.h('span', {}, v.version ? `Spiel v${v.version}` : 'Spiel ?'),
     );
     const log = this.h('div', { class: 'log', id: 'pk-log', role: 'log' });
-    for (const e of this.bot.log.entries().slice(-60)) log.appendChild(this.logLine(e));
+    // UI review round 4: newest first – on a small phone the newest line was below the fold
+    for (const e of this.bot.log.entries().slice(-60).reverse()) log.appendChild(this.logLine(e));
     // UI review round 3: the log first – on a small phone it was cut below the technical lines
     pane.append(
       tools,
@@ -1306,9 +1308,8 @@ export class Overlay {
   private appendLog(e: LogEntry): void {
     const log = this.root?.getElementById('pk-log');
     if (!log) return;
-    log.appendChild(this.logLine(e));
-    while (log.childElementCount > 60) log.firstElementChild?.remove();
-    log.scrollTop = log.scrollHeight;
+    log.prepend(this.logLine(e));
+    while (log.childElementCount > 60) log.lastElementChild?.remove();
   }
 
   /** R-153: desktop drag at the bar; on a phone the bar docks by itself (no drag, no accidental moves) */

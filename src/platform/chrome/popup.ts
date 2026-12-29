@@ -1,6 +1,7 @@
 /** Chrome popup: quick access (start/pause/step/status). Settings live in the overlay and options page. */
 import type { ContentRequest, StatusReply } from './messages';
 import { noteError, noteRejection } from '../../core/log/note';
+import { renderStatus } from './popup-view';
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -20,15 +21,7 @@ function show(s: StatusReply | null): void {
   const on = !!s;
   $('nogame').hidden = on;
   $('game').hidden = !on;
-  if (!s) return;
-  $('status').textContent = s.status === 'running' ? 'läuft' : s.status === 'paused' ? 'pausiert' : 'bereit';
-  $('toggle').textContent = s.status === 'running' ? 'Pause' : 'Start';
-  $('screen').textContent = s.screen;
-  $('decision').textContent = s.lastDecision;
-  $('reason').textContent = s.pauseReason ?? '';
-  $('data').textContent = s.bridge ? 'Bridge' : 'DOM-Fallback';
-  $('version').textContent = s.version ? `v${s.version}` : '?';
-  $('runs').textContent = `${s.runs} (${s.wins} S / ${s.losses} N)`;
+  if (s) renderStatus(document, s);
 }
 
 // every promise is handled: a rejection is noted instead of vanishing (R-199)

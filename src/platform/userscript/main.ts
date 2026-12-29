@@ -22,7 +22,7 @@ declare const GM: {
 
 // D-065: visible at once on the phone (no console there); replaced by the overlay, or by the reason when the start
 // fails or hangs
-bootBadge(document, 'Pokelike Bot startet …');
+bootBadge(document, 'Pokelike-Bot startet …');
 
 const hasGM = typeof GM !== 'undefined';
 
@@ -72,7 +72,7 @@ const platform: Platform = {
 };
 
 const slow = setTimeout(
-  () => bootBadge(document, 'Pokelike Bot startet noch … (hängt? Seite neu laden)', true),
+  () => bootBadge(document, 'Pokelike-Bot startet noch … (hängt? Seite neu laden)', true),
   12_000,
 );
 startApp(platform)
@@ -87,7 +87,7 @@ startApp(platform)
         clearBootBadge(document); // the extension plays on this page (D-090) – no failure to show
         return;
       }
-      bootBadge(document, `Pokelike Bot: Start fehlgeschlagen – ${e instanceof Error ? e.message : String(e)}`, true);
+      bootBadge(document, `Pokelike-Bot: Start fehlgeschlagen – ${e instanceof Error ? e.message : String(e)}`, true);
       throw e;
     },
   )

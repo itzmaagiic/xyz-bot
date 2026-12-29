@@ -12,7 +12,7 @@ describe('no silent failures outside catch blocks (R-199)', () => {
   it('a failed start is noted and shown to the user as a toast', () => {
     reportStartFailure(new Error('bridge exploded'), document);
     expect(recentErrors().some((e) => e.where === 'app:start' && e.msg === 'bridge exploded')).toBe(true);
-    expect(document.body.textContent).toMatch(/Pokelike Bot.*bridge exploded/);
+    expect(document.body.textContent).toMatch(/Pokelike-Bot.*bridge exploded/);
   });
 
   it('the platform entry points never leave the start promise floating', () => {

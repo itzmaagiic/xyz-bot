@@ -78,6 +78,7 @@ startApp(platform)
       const r: StatusReply = {
         status: v.status,
         pauseReason: v.pauseReason,
+        pauseKind: v.pauseKind,
         screen: v.screen,
         lastDecision: v.lastDecision,
         bridge: v.bridge,

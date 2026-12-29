@@ -22,7 +22,7 @@ export function reportStartFailure(e: unknown, doc: Document = document): void {
   noteError('app:start', e);
   const msg = e instanceof Error ? e.message : String(e);
   console.error('[pkbot] start failed', e);
-  toast(`Pokelike Bot konnte nicht starten: ${msg}`, 8000, doc);
+  toast(`Pokelike-Bot konnte nicht starten: ${msg}`, 8000, doc);
 }
 
 /** D-090: the extension and the userscript both run on this page – the second stays off on purpose */

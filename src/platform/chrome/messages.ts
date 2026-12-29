@@ -10,6 +10,8 @@ export type ContentRequest =
 export interface StatusReply {
   status: string;
   pauseReason: string | null;
+  /** the typed pause (R-254) – the popup says it in plain German like the overlay */
+  pauseKind: string | null;
   screen: string;
   lastDecision: string;
   bridge: boolean;

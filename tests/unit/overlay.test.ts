@@ -109,6 +109,25 @@ describe('overlay (D-040)', () => {
     expect(root.querySelector('.setbox')).toBeNull();
   });
 
+  it('UI review round 4: "Zuletzt" above the run card, the log newest first, the swap named in the bar', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.status = 'running';
+    bot.view.screen = 'gift';
+    bot.view.lastDecision = 'click: swap: member 2 (Lv 19) leaves (sim 1 carry 95, 2 70, D-094)';
+    bot.log.info('first line');
+    bot.log.info('second line');
+    emit();
+    const now = root.querySelector('.now')!;
+    const runCard = root.querySelector('.run')!;
+    expect(now.compareDocumentPosition(runCard) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(root.getElementById('pk-why')?.textContent).toBe('Platz 2 (Lv 19) geht für den Neuzugang');
+    expect(root.querySelector('#pk-hud-sub .act')?.textContent).toBe('Wählt, wer geht');
+    const lines = () => Array.from(root.getElementById('pk-log')!.children).map((e) => e.textContent ?? '');
+    expect(lines()[0]).toMatch(/second line$/);
+    bot.log.info('third line');
+    expect(lines()[0]).toMatch(/third line$/);
+  });
+
   it('keeps the ids the tests and the popup rely on', () => {
     const { root, emit } = mounted();
     emit();
@@ -296,8 +315,8 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     expect(hud.querySelectorAll('.case i')).toHaveLength(9);
     expect(hud.querySelectorAll('.case i.done')).toHaveLength(2);
     expect(hud.querySelector('.case i.now')).not.toBeNull();
-    expect(root.getElementById('pk-hud-odds')?.textContent).toBe('82%');
-    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Weg zu Janine · Sieg 82%');
+    expect(root.getElementById('pk-hud-odds')?.textContent).toBe('82\u202f%');
+    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Weg zu Janine · Sieg 82\u202f%');
     expect(hud.querySelector('#pk-toggle')?.textContent).toBe('Pause');
     // what the bot does right now, in German: a fight, a gift, an evolution on top of the map
     for (const [screen, text] of [
@@ -314,7 +333,8 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     // not running: who is next, not an activity the bot is not doing
     bot.view.status = 'idle';
     emit();
-    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Etappe 3/9 · Janine · Sieg 82%');
+    // UI review round 4: the stage is in the badge case, the line names the boss (it was cut on phones)
+    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Boss Janine · Sieg 82\u202f%');
   });
 
   it('the bar shows the team HP in a thin strip, one segment per Pokémon (UI review round 2)', () => {
