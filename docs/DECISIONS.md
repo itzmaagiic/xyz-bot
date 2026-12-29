@@ -1287,3 +1287,16 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - Für das Mega-Ziel ändert sich wenig: MVP-Siege zählen nur in gewonnenen Runs, und ein Run, der am nächsten Boss scheitert, bringt keinen.
 - Das Overlay sagt dann „Der Carry (Platz 2) geht, sonst wäre der Run verloren“.
 - Prüfung: `tests/unit/gift.test.ts` („the carry leaves only when that saves the run“: 0 gegen 0,75 → der Carry geht; 0,83 gegen 1 und 0,5 gegen 0,79 → er bleibt), `tests/unit/explain.test.ts`.
+
+**D-097 – UI-Review Runde 5: Haltetext, Daumenplatz, 8 px Luft, Blatt auf dem iPhone (R-002, R-155, R-182)** (2026-12-29)
+- Anlass: Runde 5 des `ui-reviewer` fand kein P0 und vier P1 (Urteil „nicht bestanden“).
+- Entscheidungen:
+  - **Haltetext höchstens 40 Zeichen:** Auf dem iPhone SE hat die Zeile bei 16 px nur 189 px. Texte mit 48 Zeichen brauchten dort drei Zeilen, und „weiter.“ fiel weg. Jetzt passen alle in zwei Zeilen (in Chromium gemessen), etwa „Du spielst selbst. Weiter mit ▶.“ und „Fremder Run. Übernehmen mit ▶.“. Der Unit-Test prüft die Grenze.
+  - **Freier Streifen unten (nur Telefon):** Beim Relikt lag ein kleines Info-Symbol direkt über „Überspringen“, deshalb wich die Leiste nach oben aus. Jetzt ist jeder freie Streifen ein Platz, der die ganze Leiste mit 8 px Luft fasst und in den unteren 40 % liegt. Der unterste Streifen geht vor. Ein Streifen in der Mitte zählt nicht, er läge über dem Inhalt des Spiels.
+  - **Enge Leiste:** Passt die Leiste nur mit 4 px weniger Innenabstand oben und unten (58 statt 66 px), wird sie eng. Beispiel „Team voll“ auf dem iPhone: 74 px zwischen den Karten und „Team behalten“.
+  - **8 px Luft auf dem Telefon:** Ein Platz näher als 8 px an einem Bedienelement kostet die Hälfte von dessen Gewicht. So verliert er gegen einen Platz mit Luft, aber nie gegen echtes Überdecken. Auf dem PC gilt das nicht, die Maus ist genau.
+  - **Bei gleichen Kosten** entscheidet für die geschlossene Leiste nur der Platz (unten vor oben), nicht die Höhe.
+  - **Blatt auf dem Telefon:** Ein vom Spieler geöffnetes Blatt behält seine volle Höhe (halber Bildschirm) und darf überdecken. Ein Tippen ins Spiel schließt es (D-093). Auf dem großen iPhone über dem Titel waren vorher nur 160 px Inhalt sichtbar.
+- Grenzen: Auf Safari und dem SE gibt es bei Titel und „Team voll“ unten keinen freien Platz (21 bzw. 14 px). Dort bleibt die Pille oben. Spielmenü, Challenge-Wahl und Tower füllen den Bildschirm mit Bedienelementen, dort bleibt es wie bisher.
+- Offen (P2 aus Runde 5): Kurzwort in der Pille statt „Pausiert“, eigener Zustand „Run vorbei“, KP-Streifen im Haltezustand, „87 %“ in Pixelschrift, Spielinfos unter der Pille, halbe Zeilen am Blattrand, Popup-Design, Siegquote und Rekord in „Ziele“.
+- Prüfung: `tests/unit/dock.test.ts` („dock round 5“ mit den echten Maßen von Relikt und „Team voll“), `tests/unit/pause-reason.test.ts`, Überdeckungstest `tests/e2e/cover.spec.ts` (209 bestanden, 3 gewollt übersprungen, 5 Projekte).

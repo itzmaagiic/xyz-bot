@@ -12,6 +12,9 @@
  * - Open sheet (D-089): the panel grows away from its anchor only as far as the next control; at least `minH`.
  * - Round 3: right above the game's bottom row of buttons (SKIP, DECLINE) is a place too – the thumb reaches it.
  *   A sheet the player did not open on this screen folds to the bar where it would cover a control (`fold`).
+ * - Round 5 (D-097), phone only: every free strip in the lower 40 % is a place too (relic: under the cards), a bar
+ *   may be tight (8 px less padding) to fit a narrow strip (team full), and a place closer than 8 px to a control
+ *   costs half its weight – a tap next to the bar must not hit the game.
  */
 export interface Rect {
   left: number;
@@ -43,6 +46,8 @@ export interface Dock {
   lift?: number;
   /** UI review round 3: the sheet the bot left open would cover a control – only the bar shows until a tap */
   folded?: boolean;
+  /** D-097: the bar with 4 px less padding above and below (TIGHT px lower) – fits a narrow strip */
+  tight?: boolean;
 }
 
 export function overlapArea(a: Rect, b: Rect): number {
@@ -54,19 +59,30 @@ export function overlapArea(a: Rect, b: Rect): number {
 const GAP = 8;
 const HARD = 1e6;
 const CENTRE = 100;
+/** D-097: how much lower a tight bar is (4 px less padding above and below) */
+export const TIGHT = 8;
+/** D-097: closer than this to a control (px) costs half its weight – just under GAP, so exactly 8 px is free */
+const NEAR = GAP - 0.5;
 
-/** what covering the targets costs (see the head comment); `side` = where the box is anchored */
-export function coverCost(box: Rect, targets: Rect[], side?: Dock['side']): number {
+/**
+ * what covering the targets costs (see the head comment); `side` = where the box is anchored; `near` (D-097): a
+ * control closer than this costs half its weight
+ */
+export function coverCost(box: Rect, targets: Rect[], side?: Dock['side'], near = 0): number {
   let cost = 0;
+  const halo = { left: box.left - near, right: box.right + near, top: box.top - near, bottom: box.bottom + near };
   for (const t of targets) {
     const a = overlapArea(box, t);
-    if (a <= 0) continue;
+    const room = side === 'bottom' ? (t.roomDown ?? 0) : side === 'top' ? (t.roomUp ?? 0) : 0;
+    const w = (t.weight ?? 1) * (room > 4 ? 0.25 : 1);
+    if (a <= 0) {
+      if (near > 0 && w > 0 && overlapArea(halo, t) > 0) cost += 0.5 * (t.hard ? 1 : w);
+      continue;
+    }
     if (t.hard) {
       cost += HARD;
       continue;
     }
-    const room = side === 'bottom' ? (t.roomDown ?? 0) : side === 'top' ? (t.roomUp ?? 0) : 0;
-    const w = (t.weight ?? 1) * (room > 4 ? 0.25 : 1);
     if (w <= 0) continue;
     const cx = (t.left + t.right) / 2;
     const cy = (t.top + t.bottom) / 2;
@@ -105,6 +121,8 @@ export function chooseDock(o: {
   /** UI review round 3: the sheet was not opened by the player on this screen – where it would cover a control,
    *  only the bar (this high) shows */
   fold?: { barH: number } | null;
+  /** D-097: the height of the bar alone – with an open sheet the free strips are measured for it */
+  barH?: number;
 }): Dock {
   const targets = o.targets.filter((t) => t.hard || (t.weight ?? 1) > 0);
   const cands: Dock[] = [];
@@ -130,10 +148,37 @@ export function chooseDock(o: {
     if (bottom - h < 0 || bottom < o.vh / 2) return null;
     return Math.max(0, Math.round(o.vh - edge - bottom));
   };
+  /** D-097: lifts that put a bar this high into a free strip of the lower half, 8 px under its upper control */
+  const strips = (hh: number): number[] => {
+    const ys = targets
+      .filter((t) => t.right > GAP && t.left < o.vw - GAP)
+      .map((t) => [t.top, t.bottom] as const)
+      .sort((a, b) => a[0] - b[0]);
+    const out: number[] = [];
+    let reach = 0;
+    for (const [top, bottom] of ys) {
+      const low = top - GAP; // the bar's lower edge
+      // the whole bar in the lower 40 % – Start/Pause in the thumb zone, not in the middle of the game's content
+      if (top - reach >= hh + 2 * GAP && low - hh >= 0.6 * o.vh && low < o.vh - edge)
+        out.push(Math.max(0, Math.round(o.vh - edge - low)));
+      reach = Math.max(reach, bottom);
+    }
+    return out.sort((a, b) => a - b); // the lowest strip first – closest to the thumb
+  };
   if (o.mobile) {
     cands.push({ side: 'bottom', y: o.vh - o.h - GAP, x: 'left' });
     const lift = liftFor(o.open ? 0 : o.h);
     if (lift) cands.push({ side: 'bottom', y: o.vh - o.h - GAP - lift, x: 'left', lift });
+    const add = (l: number, tight: boolean) => {
+      if (l > 0 && !cands.some((c) => c.side === 'bottom' && (c.lift ?? 0) === l && !!c.tight === tight))
+        cands.push({ side: 'bottom', y: o.vh - o.h - GAP - l, x: 'left', lift: l, ...(tight ? { tight } : {}) });
+    };
+    for (const l of strips(o.open ? (o.barH ?? o.h) : o.h)) add(l, false);
+    if (!o.open) {
+      const tl = liftFor(o.h - TIGHT);
+      if (tl) add(tl, true);
+      for (const l of strips(o.h - TIGHT)) add(l, true);
+    }
     cands.push({ side: 'top', y: GAP, x: 'left' });
     if (hardBar > 0) cands.push({ side: 'top', y: hardBar + GAP, x: 'left' });
     if (bar > hardBar) cands.push({ side: 'top', y: bar + GAP, x: 'left' });
@@ -157,7 +202,7 @@ export function chooseDock(o: {
   };
   /** D-089: the height an open panel may have at this place – up to the next control away from its anchor */
   const fit = (c: Dock, low = false): number => {
-    if (!o.open) return o.h;
+    if (!o.open) return c.tight ? o.h - TIGHT : o.h;
     const minH = Math.min(o.h, (low ? o.minLow : undefined) ?? o.minH ?? o.h);
     const full = boxOf(c, o.h);
     let h = o.h;
@@ -173,22 +218,27 @@ export function chooseDock(o: {
   };
   // tie-break: the bottom (thumb zone) first, right above the bottom row next, then the current place, the left
   const pref = (c: Dock) =>
-    (c.side === 'bottom' ? (c.lift ? 0.1 : 0) : 1) +
+    (c.side === 'bottom' ? (c.lift ? 0.1 + Math.min(0.1, c.lift / (10 * o.vh)) : 0) : 1) +
+    (c.tight ? 0.05 : 0) +
     (c.side === o.current ? -0.25 : 0) +
     (o.mobile || c.x === (o.currentX ?? 'left') ? 0 : 0.5);
   let best = cands[0]!;
   let bestScore = Infinity;
   let bestH = o.h;
+  const near = o.mobile ? NEAR : 0;
   for (const c of cands) {
     let h = fit(c);
-    let s = coverCost(boxOf(c, h), targets, c.side);
+    let s = coverCost(boxOf(c, h), targets, c.side, near);
     if (s > 0 && o.open && o.minLow != null) {
       const hLow = fit(c, true);
-      const sLow = coverCost(boxOf(c, hLow), targets, c.side);
+      const sLow = coverCost(boxOf(c, hLow), targets, c.side, near);
       if (sLow < s) [h, s] = [hLow, sLow];
     }
     const better =
-      s < bestScore - 1e-6 || (Math.abs(s - bestScore) <= 1e-6 && (h > bestH || (h === bestH && pref(c) < pref(best))));
+      s < bestScore - 1e-6 ||
+      (Math.abs(s - bestScore) <= 1e-6 &&
+        // an open sheet: the taller one first; a closed bar (D-097: tight or not) goes by the preference alone
+        (o.open ? h > bestH || (h === bestH && pref(c) < pref(best)) : pref(c) < pref(best)));
     if (better) {
       best = c;
       bestScore = s;
@@ -218,7 +268,7 @@ export function chooseDock(o: {
     for (const { side, y, lift } of allowed)
       for (const x of ['right', 'left'] as const) {
         const c: Dock = { side, y, x, compact: true, ...(lift ? { lift } : {}) };
-        const s = coverCost(boxOf(c, p.h, p.w), targets, side);
+        const s = coverCost(boxOf(c, p.h, p.w), targets, side, near);
         if (s < pillScore - 1e-6) {
           pillBest = c;
           pillScore = s;

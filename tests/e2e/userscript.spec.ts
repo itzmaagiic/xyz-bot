@@ -272,7 +272,7 @@ test.describe('Userscript (GM shim)', () => {
     await expect(page.locator('#pk-status')).toHaveText('Läuft');
     await page.locator('.map-node').first().click({ force: true });
     await expect(page.locator('#pk-status')).toHaveText('Pausiert');
-    await expect(page.locator('#pk-hud-sub')).toHaveText('Du hast übernommen. Mit ▶ spielt der Bot weiter.');
+    await expect(page.locator('#pk-hud-sub')).toHaveText('Du spielst selbst. Weiter mit ▶.');
   });
 
   test('phone: a tap on the game folds the sheet', async ({ page, browserName, isMobile }) => {

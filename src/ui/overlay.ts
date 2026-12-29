@@ -167,6 +167,9 @@ const CSS = `
 /* never across the middle of the screen: a full-width game button keeps its centre free */
 .panel.pill { width:184px; width:min(184px, calc(50vw - 12px)); }
 .panel.pill .hud { min-height:56px; padding:8px; gap:8px; }
+/* D-097: a tight bar for a narrow free strip (team full) – 4 px less padding above and below */
+.panel.tight .hud { min-height:56px; padding-top:4px; padding-bottom:4px; }
+.panel.tight .hud-team { bottom:-4px; height:3px; }
 .panel.pill .hud-main { flex:1; gap:0; }
 .panel.pill .hud-top { gap:4px; }
 .pill-chev { display:none; color: var(--muted); }
@@ -929,7 +932,7 @@ export class Overlay {
       this.sheetLock = { screen: v.screen, side: this.dock.side, lift: this.dock.lift ?? 0 };
     else if (this.sheetLock && this.sheetLock.screen !== v.screen) this.sheetLock = null;
     // D-089: measure the full panel – without the pill and without a cut sheet (no paint happens in between)
-    this.panel.classList.remove('pill', 'folded');
+    this.panel.classList.remove('pill', 'folded', 'tight');
     this.panel.style.removeProperty('--pane-fit');
     const rect = this.panel.getBoundingClientRect();
     const barH = (this.root.querySelector('.hud') as HTMLElement | null)?.getBoundingClientRect().height || 64;
@@ -963,11 +966,13 @@ export class Overlay {
         lockLift: this.sheetLock ? this.sheetLock.lift : stateOnly ? (this.dock?.lift ?? 0) : null,
         open,
         // the bar, the tabs and a readable part of the sheet – about three settings when the player opened it
-        // here (UI review round 3), else 160 px like before
-        minH: Math.min(h, this.paneChrome + (reading ? 240 : 160)),
+        // here (UI review round 3), else 160 px like before. D-097: on a phone the sheet the player reads keeps its
+        // full height (half the screen) – it may cover, a tap into the game closes it (D-093)
+        minH: mobile && open && reading ? h : Math.min(h, this.paneChrome + (reading ? 240 : 160)),
         // UI review round 4: a shorter sheet rather than a touched game control
-        minLow: Math.min(h, this.paneChrome + 160),
+        minLow: mobile && open && reading ? h : Math.min(h, this.paneChrome + 160),
         fold: open && !mobile && !reading ? { barH } : null,
+        barH,
       });
     }
     this.userSheet = false;
@@ -1109,6 +1114,7 @@ export class Overlay {
     this.panel.classList.toggle('dock-bottom', d.side === 'bottom');
     this.panel.classList.toggle('dock-top', d.side === 'top');
     this.panel.classList.toggle('pill', !!d.compact);
+    this.panel.classList.toggle('tight', !!d.tight && !d.compact); // D-097: a narrow strip
     // UI review round 3: a folded sheet – only the bar shows, the arrow and the screen reader say "closed"
     const open = !(this.last?.settings.overlayCollapsed ?? true);
     this.panel.classList.toggle('folded', !!d.folded);

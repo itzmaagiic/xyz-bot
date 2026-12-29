@@ -396,7 +396,7 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     const sub = root.getElementById('pk-hud-sub')!;
     expect(sub.classList.contains('bad')).toBe(true);
     // UI review round 3: the short form – two lines at most, the bar keeps its height
-    expect(sub.textContent).toBe('Keine Reaktion. Prüf das Spiel, dann ▶.');
+    expect(sub.textContent).toBe('Keine Reaktion. Spiel prüfen, dann ▶.');
     expect(sub.getAttribute('data-kind')).toBe('stalled');
     expect(root.querySelector('.hud')?.classList.contains('stopped')).toBe(true);
     // the pill hides line 2: "!" in the problem colour says there is something to read
@@ -408,7 +408,7 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     emit();
     expect(root.getElementById('pk-status')?.textContent).toBe('Pausiert');
     expect(root.getElementById('pk-hud-sub')?.classList.contains('warn')).toBe(true);
-    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Unbekannter Bildschirm: selbst weiter, dann ▶.');
+    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Unbekannt: selbst weiter, dann ▶.');
     expect(root.querySelector('.hud-top .pill-alert:not(.bad)')).not.toBeNull();
     // running again: no "!" and the normal bar
     bot.view.status = 'running';
@@ -426,7 +426,7 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     bot.view.pauseKind = 'unsupported';
     emit();
     const sub = () => root.getElementById('pk-hud-sub')!;
-    expect(sub().textContent).toMatch(/Unbekannter Bildschirm/);
+    expect(sub().textContent).toMatch(/^Unbekannt: /);
     expect(sub().className).toMatch(/warn/); // the player's turn, not a fault
     bot.view.pauseReason = 'stalled: no progress';
     bot.view.pauseKind = 'stalled';

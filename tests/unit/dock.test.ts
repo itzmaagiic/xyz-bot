@@ -79,9 +79,18 @@ describe('dock round 2 (R-002, R-155, D-089)', () => {
     expect(d).toMatchObject({ side: 'bottom' });
     expect(d.y + 66).toBeLessThanOrEqual(604 - 4);
     expect(d.compact).toBeFalsy();
-    // without room above it (a control there) the top below the game bar, as before
+    // without room right above it (a control there): round 5 (D-097) takes the free strip above that control
     const row = { ...r(8, 520, 374, 70), weight: 1 };
-    expect(chooseDock({ ...safari, targets: [hardBar, pokesort, label, row] })).toMatchObject({ side: 'top', y: 52 });
+    const strip = chooseDock({ ...safari, targets: [hardBar, pokesort, label, row] });
+    expect(strip).toMatchObject({ side: 'bottom' });
+    expect(strip.y + 66).toBeLessThanOrEqual(520 - 8);
+    expect(strip.y).toBeGreaterThanOrEqual(0.6 * 664);
+    // with a control there as well, the top below the game bar, as before
+    const mid = { ...r(8, 420, 374, 70), weight: 1 };
+    expect(chooseDock({ ...safari, targets: [hardBar, pokesort, label, row, mid] })).toMatchObject({
+      side: 'top',
+      y: 52,
+    });
   });
 
   it('game over: Play Again and Main Menu at the bottom stay free, the bar goes below the game bar', () => {
@@ -255,5 +264,73 @@ describe('dock round 4 (UI review round 4)', () => {
     // without the smaller minimum the old rule touches the card
     const old = chooseDock({ ...desk, targets: cards, open: true, minH: 128 + 240 });
     expect(cards.some((t) => overlapArea(box(old), t) > 0)).toBe(true);
+  });
+});
+
+describe('dock round 5 (UI review round 5, D-097)', () => {
+  // measured on the iPhone 390×844 over the game's real CSS (tests/e2e/scene.ts)
+  const iphone = { vw: 390, vh: 844, w: 374, h: 66, mobile: true, pill: { w: 183, h: 62 } };
+  const hardBar = { ...r(0, 0, 390, 44), hard: true };
+  const span = (d: ReturnType<typeof chooseDock>, h = 66) => {
+    const left = d.compact ? (d.x === 'left' ? 8 : 390 - 8 - 183) : 8;
+    const bh = d.compact ? 62 : d.tight ? h - 8 : h;
+    return { left, right: left + (d.compact ? 183 : 374), top: d.y, bottom: d.y + bh };
+  };
+  const air = (a: Rect, b: Rect) => Math.max(b.top - a.bottom, a.top - b.bottom, b.left - a.right, a.left - b.right);
+
+  it('relic: a small icon right above SKIP – the bar takes the free strip under the cards, not the top', () => {
+    const cards = [8, 134, 261].map((x) => ({ ...r(x, 275, 121, 281), weight: 3 }));
+    const skip = { ...r(8, 800, 374, 40), weight: 3 };
+    const info = r(175, 744, 18, 18);
+    const d = chooseDock({ ...iphone, targets: [hardBar, ...cards, skip, info] });
+    expect(d.side).toBe('bottom');
+    expect(d.y).toBeGreaterThan(844 / 2); // Start/Pause stays in the thumb zone
+    for (const t of [...cards, skip, info]) expect(air(span(d), t)).toBeGreaterThanOrEqual(8);
+  });
+
+  it('team full: 74 px between the cards and "keep team" – a tight bar with 8 px of air on both sides', () => {
+    const cards = [356, 481, 606]
+      .flatMap((y) => [r(8, y, 185, 120), r(198, y, 184, 120)])
+      .map((x) => ({ ...x, weight: 3 }));
+    const keep = { ...r(8, 800, 374, 40), weight: 3 };
+    const newcomer = { ...r(103, 162, 184, 120), weight: 3 };
+    const d = chooseDock({ ...iphone, targets: [hardBar, newcomer, ...cards, keep] });
+    expect(d).toMatchObject({ side: 'bottom', tight: true });
+    for (const t of [newcomer, ...cards, keep]) expect(air(span(d), t)).toBeGreaterThanOrEqual(8);
+  });
+
+  it('a phone keeps 8 px of air: touching a card costs, so a free place with air wins', () => {
+    const card = { ...r(8, 500, 374, 100), weight: 3 };
+    // right above SKIP the bar would touch the card (gap 0), the plain bottom is free with air
+    const d = chooseDock({ ...iphone, targets: [hardBar, card] });
+    expect(air(span(d), card)).toBeGreaterThanOrEqual(8);
+  });
+
+  it('no tight bar and no strip while the plain places are free', () => {
+    const d = chooseDock({ ...iphone, targets: [hardBar] });
+    expect(d).toMatchObject({ side: 'bottom' });
+    expect(d.tight).toBeFalsy();
+    expect(d.lift ?? 0).toBe(0);
+  });
+
+  it('opening the sheet over a free strip keeps that place (no jump under the thumb)', () => {
+    const cards = [8, 134, 261].map((x) => ({ ...r(x, 275, 121, 281), weight: 3 }));
+    const skip = { ...r(8, 800, 374, 40), weight: 3 };
+    const info = r(175, 744, 18, 18);
+    const targets = [hardBar, ...cards, skip, info];
+    const bar = chooseDock({ ...iphone, targets });
+    const opened = chooseDock({
+      ...iphone,
+      h: 400,
+      open: true,
+      barH: 66,
+      minH: 400,
+      minLow: 400,
+      targets,
+      lockSide: bar.side,
+      lockLift: bar.lift ?? 0,
+    });
+    expect(opened.side).toBe('bottom');
+    expect(opened.lift).toBe(bar.lift);
   });
 });

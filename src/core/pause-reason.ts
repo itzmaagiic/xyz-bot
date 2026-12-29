@@ -110,21 +110,21 @@ export function pauseMessage(kind: PauseKind | null): string {
 export function pauseShort(kind: PauseKind | null): string {
   switch (kind) {
     case 'user':
-      return 'Du hast übernommen. Mit ▶ spielt der Bot weiter.';
+      return 'Du spielst selbst. Weiter mit ▶.';
     case 'unsupported':
-      return 'Unbekannter Bildschirm: selbst weiter, dann ▶.';
+      return 'Unbekannt: selbst weiter, dann ▶.';
     case 'takeover':
-      return 'Fremder Run. ▶ übernimmt, sonst spiel selbst.';
+      return 'Fremder Run. Übernehmen mit ▶.';
     case 'elsewhere':
-      return 'Läuft in anderem Tab. Dort anhalten, dann ▶.';
+      return 'Anderer Tab spielt. Dort aus, dann ▶.';
     case 'config':
-      return 'Einstellung passt nicht. Prüf sie, dann ▶.';
+      return 'Einstellung prüfen, dann ▶.';
     case 'failing':
-      return 'Klick klappt nicht. Einmal selbst, dann ▶.';
+      return 'Klick wirkt nicht. Selbst, dann ▶.';
     case 'stalled':
-      return 'Keine Reaktion. Prüf das Spiel, dann ▶.';
+      return 'Keine Reaktion. Spiel prüfen, dann ▶.';
     case 'blocked':
-      return 'Gesperrt. Selbst machen oder lassen, dann ▶.';
+      return 'Gesperrt. Selbst erledigen, dann ▶.';
     case 'inconsistent':
     case 'internal':
       return 'Fehler im Bot. ▶ versucht es neu.';

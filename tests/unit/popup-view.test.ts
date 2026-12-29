@@ -47,7 +47,7 @@ describe('Chrome popup (UI review round 4)', () => {
     expect(doc.getElementById('state')!.className).toBe('state bad');
     expect(doc.getElementById('status')!.textContent).toBe('Angehalten');
     expect(doc.getElementById('reason')!.hidden).toBe(false);
-    expect(doc.getElementById('reason')!.textContent).toBe('Keine Reaktion. Prüf das Spiel, dann ▶.');
+    expect(doc.getElementById('reason')!.textContent).toBe('Keine Reaktion. Spiel prüfen, dann ▶.');
     renderStatus(doc, reply({ status: 'paused', pauseKind: 'takeover', pauseReason: 'foreign run' }));
     expect(doc.getElementById('state')!.className).toBe('state warn');
     expect(doc.getElementById('toggle')!.textContent).toBe('Start');

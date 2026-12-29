@@ -2,7 +2,7 @@
  * LIVE run against the real https://pokelike.xyz with the unpacked extension loaded.
  *   LIVE=1 [LIVE_MINUTES=5] [LIVE_SAVE_RUNS=1] [PKBOT_SAVE=/path/to/sanitized-save.json] npx playwright test
  *   [LIVE_CHAL=arena|daily|weekly] [LIVE_LEVEL=0..7 (badge level, 0 = Stufe 1)] [LIVE_STARTER=dex no.] [LIVE_DELAY=ms]
- *   [LIVE_STAGE_RUN=weekly:<id>:<sub>] stage test without a save (D-095): the harness starts that challenge run,
+ *   [LIVE_STAGE_RUN=weekly:<id>:<sub>|intro] stage test without a save (D-095): the harness starts that challenge run,
  *   the bot plays it; swaps of "Out With the Old" go to PKBOT_OUT/oldnew-swaps.json
  * The run logs are exported through the overlay ("Runs exportieren") into PKBOT_OUT/runs-export.json; with
  * LIVE_SAVE_RUNS=1 they also go to runs/ after the secret scan (R-007, R-148, R-210).
@@ -75,7 +75,8 @@ test('bot plays the real game without getting stuck', async () => {
   const stageRun = process.env.LIVE_STAGE_RUN;
   if (stageRun) {
     expect(save, 'LIVE_STAGE_RUN only in a throwaway profile without PKBOT_SAVE').toBeFalsy();
-    expect(stageRun).toMatch(/^weekly:[a-z0-9-]+:[a-z0-9-]+$/);
+    // a weekly stage (weekly:<id>:<stage>) or the arena challenge (intro, badge level 1)
+    expect(stageRun).toMatch(/^(weekly:[a-z0-9-]+:[a-z0-9-]+|intro)$/);
     await watchSwaps(page);
     await startStageRun(page, stageRun);
     console.log(`[live] stage run started: ${stageRun}`);

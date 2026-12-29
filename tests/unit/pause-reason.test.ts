@@ -39,7 +39,7 @@ describe('pause reasons (R-082, R-190)', () => {
   });
 });
 
-describe('pauseShort (UI review round 3)', () => {
+describe('pauseShort (UI review rounds 3 and 5)', () => {
   const kinds = [
     'user',
     'finished',
@@ -54,10 +54,12 @@ describe('pauseShort (UI review round 3)', () => {
     'stalled',
     null,
   ] as const;
-  it('fits in two lines of the bar (at most 48 characters) and ends with what to do', () => {
+  // round 5: at 16 px on the iPhone SE the bar line is 189 px wide; 48 characters needed three lines there.
+  // Measured in Chromium: every text up to 40 characters below fits two lines (D-097).
+  it('fits in two lines of the bar on the smallest phone (at most 40 characters) and ends with what to do', () => {
     for (const k of kinds) {
       const t = pauseShort(k);
-      expect(t.length, `${k}: ${t}`).toBeLessThanOrEqual(48);
+      expect(t.length, `${k}: ${t}`).toBeLessThanOrEqual(40);
       if (pauseAction(k)) expect(t, String(k)).toMatch(/▶/);
     }
   });
