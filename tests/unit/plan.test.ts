@@ -211,7 +211,7 @@ describe('overlay line "Heute" (R-273)', () => {
       },
     };
     expect(planLine(del, d)).toEqual({
-      line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche 0/1 · dann Arena',
+      line: 'Tages-Challenge Pflanze (+2.000 ₽) · Woche 0/1 · dann Arena',
       gift: 500,
     });
     expect(planLine({ ...del, daily: { type: 'Dark', done: true } }, d).line).toBe(
@@ -219,7 +219,7 @@ describe('overlay line "Heute" (R-273)', () => {
     );
     const deck = { ...del.weekly!, giftClaimable: false, subs: [{ ...del.weekly!.subs[0]!, flags: ['deck'] }] };
     expect(planLine({ ...del, weekly: deck }, d)).toEqual({
-      line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche nicht unterstützt · dann Arena',
+      line: 'Tages-Challenge Pflanze (+2.000 ₽) · Woche nicht unterstützt · dann Arena',
       gift: null,
     });
     expect(planLine(null, d)).toEqual({ line: 'Tages-Challenge offen · dann Arena', gift: null });

@@ -147,7 +147,7 @@ const STATES: Record<string, [fixture: string, look: Look]> = {
         megaTokens: 1,
         megaTokenTip: { name: 'Despotar', mvp: 3, hours: 60 },
         ladder: { level: 5, attempt: 2, resting: false },
-        plan: { line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche 0/1 · dann Arena', gift: 500 },
+        plan: { line: 'Tages-Challenge Pflanze (+2.000 ₽) · Woche 0/1 · dann Arena', gift: 500 },
         stats: { runs: 23, wins: 6, losses: 17, actions: 4210 },
       },
       open: true,

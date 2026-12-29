@@ -5,6 +5,7 @@ import {
   isErrorPause,
   pauseAction,
   pauseShort,
+  pauseWord,
   type PauseKind,
 } from '../../src/core/pause-reason';
 
@@ -62,5 +63,27 @@ describe('pauseShort (UI review rounds 3 and 5)', () => {
       expect(t.length, `${k}: ${t}`).toBeLessThanOrEqual(40);
       if (pauseAction(k)) expect(t, String(k)).toMatch(/▶/);
     }
+  });
+});
+
+describe('pauseWord (UI review round 5, D-097)', () => {
+  it('one word of at most 10 characters for the pill, per kind; problems keep "Problem"', () => {
+    const kinds = [
+      'user',
+      'finished',
+      'config',
+      'unsupported',
+      'takeover',
+      'elsewhere',
+      'failing',
+      'stalled',
+      'blocked',
+      null,
+    ] as const;
+    for (const k of kinds) expect(pauseWord(k).length, String(k)).toBeLessThanOrEqual(10);
+    expect(pauseWord('unsupported')).toBe('Unbekannt');
+    expect(pauseWord('stalled')).toBe('Hänger');
+    expect(pauseWord('takeover')).toBe('Fremd-Run');
+    expect(pauseWord(null)).toBe('Pausiert');
   });
 });

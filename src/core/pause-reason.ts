@@ -48,6 +48,35 @@ export function isErrorPause(reason: string | null | undefined): boolean {
   return !!reason && ERROR_RE.test(reason);
 }
 
+/** D-097 (UI review round 5): one word for the pill, which hides line 2 – at most 10 characters */
+export function pauseWord(kind: PauseKind | null): string {
+  switch (kind) {
+    case 'user':
+      return 'Du spielst';
+    case 'finished':
+      return 'Vorbei';
+    case 'config':
+      return 'Prüfen';
+    case 'unsupported':
+      return 'Unbekannt';
+    case 'takeover':
+      return 'Fremd-Run';
+    case 'elsewhere':
+      return 'Doppelt';
+    case 'failing':
+      return 'Klick hakt';
+    case 'stalled':
+      return 'Hänger';
+    case 'blocked':
+      return 'Gesperrt';
+    case 'inconsistent':
+    case 'internal':
+      return 'Fehler';
+    default:
+      return 'Pausiert';
+  }
+}
+
 /** German headline for a pause, by its kind (R-254): problems say so, wanted pauses don't */
 export function pauseHeadline(kind: PauseKind | null): string {
   switch (kind) {

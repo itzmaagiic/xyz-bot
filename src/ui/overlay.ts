@@ -21,7 +21,7 @@ import { downloadText } from './download';
 import { exportFileName } from '../core/log/run-log';
 import { LADDER_MAX_ATTEMPTS, LADDER_TARGET } from '../core/strategy/ladder';
 import { noteRejection } from '../core/log/note';
-import { isErrorKind, pauseAction, pauseHeadline, pauseShort } from '../core/pause-reason';
+import { isErrorKind, pauseAction, pauseHeadline, pauseShort, pauseWord } from '../core/pause-reason';
 import { chooseDock, type Dock, type Rect } from './dock';
 import { GAME_MENUS } from '../core/screens/detector';
 import { explainLast } from './explain';
@@ -184,6 +184,9 @@ const CSS = `
 .panel.pill .hud .hud-sub, .panel.pill .case, .panel.pill #pk-collapse { display:none; }
 .pill-note { display:none; font: 12px/1 var(--px); color: var(--muted); flex:none; }
 .panel.pill .pill-note { display:inline; }
+.pill-word { display:none; font-weight:700; white-space:nowrap; }
+.panel.pill .pill-word { display:inline; }
+.panel.pill .hud.has-word #pk-status { display:none; }
 /* the pill has room for "Wartet 25 s" only without the dot and the arrow (the word says the state) */
 .panel.pill .waiting .dot, .panel.pill .waiting .pill-chev { display:none; }
 .panel.pill #pk-toggle { min-width:52px; padding:8px 12px; }
@@ -628,6 +631,14 @@ export class Overlay {
     const stopped = v.status !== 'running' && !!v.pauseReason;
     if (stopped) {
       hud.classList.add('stopped', 'alerting');
+      // UI review round 5 (D-097): the pill names the stop in one word instead of "Pausiert" (a problem stays one)
+      if (!problem) {
+        hud.classList.add('has-word');
+        top.insertBefore(
+          this.h('span', { class: 'pill-word', 'aria-hidden': 'true' }, pauseWord(v.pauseKind)),
+          top.firstChild,
+        );
+      }
       top.appendChild(this.h('span', { class: problem ? 'pill-alert bad' : 'pill-alert', 'aria-hidden': 'true' }, '!'));
     }
     // the pill hides line 2 – the seconds until the bot closes the menu stay next to the status
@@ -676,7 +687,8 @@ export class Overlay {
           this.h(
             'span',
             { class: `hud-odds ${pct >= 80 ? 'good' : pct >= 50 ? 'mid' : 'low'}`, id: 'pk-hud-odds' },
-            `${pct}\u202f%`,
+            // round 5: no narrow space – the pixel font draws it as a full cell ("87  %")
+            `${pct}%`,
           ),
         );
       }
@@ -819,9 +831,15 @@ export class Overlay {
           ...(v.plan.gift ? [`Wochen-Geschenk ${v.plan.gift} ₽ selbst abholen`] : []),
         ),
       );
+    // UI review round 5 (R-169): the win rate on its own line once a run has ended
+    const ended = v.stats.wins + v.stats.losses;
     kv.append(
       this.h('span', {}, 'Runs'),
-      this.h('span', {}, `${v.stats.runs} · ${v.stats.wins} Siege · ${v.stats.losses} Niederlagen`),
+      lines(
+        'pk-runs',
+        `${v.stats.runs} · ${v.stats.wins} Siege · ${v.stats.losses} Niederlagen`,
+        ...(ended > 0 ? [`Siegquote ${Math.round((v.stats.wins / ended) * 100)}\u202f%`] : []),
+      ),
     );
     // R-262: MVP wins of the carry's line toward its mega stone (counted by the game, read at the starter screen)
     if (v.mega)

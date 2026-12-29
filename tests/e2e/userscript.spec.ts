@@ -61,7 +61,7 @@ test.describe('Userscript (GM shim)', () => {
       // D-076: the longest real variant – 3 MVP wins left (5 − 2), a slow line
       app.bot.view.megaTokenTip = { name: 'Despotar', mvp: 3, hours: 60 };
       app.bot.view.ladder = { level: 5, attempt: 2, resting: false }; // R-269
-      app.bot.view.plan = { line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche 0/1 · dann Arena', gift: 500 }; // R-273
+      app.bot.view.plan = { line: 'Tages-Challenge Pflanze (+2.000 ₽) · Woche 0/1 · dann Arena', gift: 500 }; // R-273
       app.bot.emit();
     });
     await frame(page); // D-079: the overlay renders once per frame

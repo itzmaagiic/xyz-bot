@@ -148,8 +148,20 @@ describe('overlay (D-040)', () => {
     expect(
       Array.from(root.querySelectorAll('.kv span'))
         .map((e) => e.textContent)
-        .join('|'),
+        .join('|')
+        .replace(/\u00a0/g, ' '),
     ).toMatch(/Runs\|0 · 0 Siege · 0 Niederlagen/);
+    expect(root.getElementById('pk-runs')?.textContent).not.toMatch(/Siegquote/);
+  });
+
+  it('goals: the win rate under the runs once there are some (UI review round 5, R-169)', () => {
+    const { bot, root, emit } = mounted();
+    bot.view.stats = { runs: 23, wins: 6, losses: 17, actions: 0 };
+    emit();
+    const runs = root.getElementById('pk-runs')!;
+    const ln = (i: number) => runs.querySelectorAll('.ln')[i]?.textContent?.replace(/\u00a0/g, ' ');
+    expect(ln(0)).toBe('23 · 6 Siege · 17 Niederlagen'); // the numbers keep their words (no break)
+    expect(ln(1)).toMatch(/^Siegquote 26\s%$/);
   });
 });
 
@@ -214,10 +226,10 @@ describe('overlay: mega goal progress (R-262, D-063)', () => {
   // R-273: the plan of "Automatisch (alle)" for today, with the weekly gift the player collects
   it('today: the plan line and the gift hint; none without a plan', () => {
     const { bot, root, emit } = mounted();
-    bot.view.plan = { line: 'Tages-Challenge Pflanze (2.000 ₽) · Woche 0/1 · dann Arena', gift: 500 };
+    bot.view.plan = { line: 'Tages-Challenge Pflanze (+2.000 ₽) · Woche 0/1 · dann Arena', gift: 500 };
     emit();
     expect(plain(root.getElementById('pk-plan'))).toBe(
-      'Tages-Challenge Pflanze (2.000 ₽)|Woche 0/1, dann Arena|Wochen-Geschenk 500 ₽ selbst abholen',
+      'Tages-Challenge Pflanze (+2.000 ₽)|Woche 0/1, dann Arena|Wochen-Geschenk 500 ₽ selbst abholen',
     );
     expect(root.getElementById('pk-plan')?.textContent).toContain('2.000\u00a0₽');
     bot.view.plan = { line: 'Tages-Challenge erledigt · dann Arena', gift: null };
@@ -318,8 +330,8 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     expect(hud.querySelectorAll('.case i')).toHaveLength(9);
     expect(hud.querySelectorAll('.case i.done')).toHaveLength(2);
     expect(hud.querySelector('.case i.now')).not.toBeNull();
-    expect(root.getElementById('pk-hud-odds')?.textContent).toBe('82\u202f%');
-    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Weg zu Janine · Sieg 82\u202f%');
+    expect(root.getElementById('pk-hud-odds')?.textContent).toBe('82%');
+    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Weg zu Janine · Sieg 82%');
     expect(hud.querySelector('#pk-toggle')?.textContent).toBe('Pause');
     // what the bot does right now, in German: a fight, a gift, an evolution on top of the map
     for (const [screen, text] of [
@@ -337,7 +349,7 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     bot.view.status = 'idle';
     emit();
     // UI review round 4: the stage is in the badge case, the line names the boss (it was cut on phones)
-    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Boss Janine · Sieg 82\u202f%');
+    expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Boss Janine · Sieg 82%');
   });
 
   it('the bar shows the team HP in a thin strip, one segment per Pokémon (UI review round 2)', () => {
@@ -410,12 +422,16 @@ describe('overlay redesign: bar and tabs (D-079)', () => {
     expect(root.getElementById('pk-hud-sub')?.classList.contains('warn')).toBe(true);
     expect(root.getElementById('pk-hud-sub')?.textContent).toBe('Unbekannt: selbst weiter, dann ▶.');
     expect(root.querySelector('.hud-top .pill-alert:not(.bad)')).not.toBeNull();
+    // UI review round 5 (D-097): the pill hides line 2 – it names the stop in one word instead of "Pausiert"
+    expect(root.querySelector('.hud-top .pill-word')?.textContent).toBe('Unbekannt');
+    expect(root.querySelector('.hud')?.classList.contains('has-word')).toBe(true);
     // running again: no "!" and the normal bar
     bot.view.status = 'running';
     bot.view.pauseReason = null;
     bot.view.pauseKind = null;
     emit();
     expect(root.querySelector('.pill-alert')).toBeNull();
+    expect(root.querySelector('.pill-word')).toBeNull();
     expect(root.querySelector('.hud')?.classList.contains('stopped')).toBe(false);
   });
 

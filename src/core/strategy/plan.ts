@@ -148,7 +148,7 @@ export function planLine(
     const done = dom.dailyDone || !!info?.daily?.done;
     const type = info?.daily ? (TYPE_DE[info.daily.type] ?? info.daily.type) : null;
     parts.push(
-      done ? 'Tages-Challenge erledigt' : type ? `Tages-Challenge ${type} (${pdDe(2000)})` : 'Tages-Challenge offen',
+      done ? 'Tages-Challenge erledigt' : type ? `Tages-Challenge ${type} (+${pdDe(2000)})` : 'Tages-Challenge offen',
     );
   }
   const w = info?.weekly ?? null;

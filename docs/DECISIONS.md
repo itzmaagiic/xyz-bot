@@ -1300,5 +1300,9 @@ Format: **D-NNN – Titel** (Datum) · Entscheidung · Begründung · ggf. Folge
   - **Bei gleichen Kosten** entscheidet für die geschlossene Leiste nur der Platz (unten vor oben), nicht die Höhe.
   - **Blatt auf dem Telefon:** Ein vom Spieler geöffnetes Blatt behält seine volle Höhe (halber Bildschirm) und darf überdecken. Ein Tippen ins Spiel schließt es (D-093). Auf dem großen iPhone über dem Titel waren vorher nur 160 px Inhalt sichtbar.
 - Grenzen: Auf Safari und dem SE gibt es bei Titel und „Team voll“ unten keinen freien Platz (21 bzw. 14 px). Dort bleibt die Pille oben. Spielmenü, Challenge-Wahl und Tower füllen den Bildschirm mit Bedienelementen, dort bleibt es wie bisher.
-- Offen (P2 aus Runde 5): Kurzwort in der Pille statt „Pausiert“, eigener Zustand „Run vorbei“, KP-Streifen im Haltezustand, „87 %“ in Pixelschrift, Spielinfos unter der Pille, halbe Zeilen am Blattrand, Popup-Design, Siegquote und Rekord in „Ziele“.
+- P2 aus Runde 5, behoben:
+  - Die Pille nennt den Halt in einem Wort (höchstens 10 Zeichen, `pauseWord`): „Unbekannt“, „Hänger“, „Fremd-Run“, „Du spielst“. Ein Fehler bleibt „Problem“.
+  - Die Siegchance steht in der Leiste als „87%“, denn die Pixelschrift zeichnet das schmale Leerzeichen als ganze Zelle.
+  - „Ziele“ zeigt unter den Runs die Siegquote. Die Tages-Challenge zeigt die Belohnung als Gewinn („+2.000 ₽“), nicht wie Kosten.
+- Offen (P2): eigener Zustand „Run vorbei“, KP-Streifen im Haltezustand, Spielinfos unter der Pille, halbe Zeilen am Blattrand, Popup-Design, Rekord und Laufzeit in „Ziele“.
 - Prüfung: `tests/unit/dock.test.ts` („dock round 5“ mit den echten Maßen von Relikt und „Team voll“), `tests/unit/pause-reason.test.ts`, Überdeckungstest `tests/e2e/cover.spec.ts` (209 bestanden, 3 gewollt übersprungen, 5 Projekte).
