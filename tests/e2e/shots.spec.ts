@@ -122,7 +122,7 @@ const STATES: Record<string, [fixture: string, look: Look]> = {
     'title',
     {
       view: { status: 'paused', screen: 'unknown', pauseReason: 'unknown screen', pauseKind: 'unsupported' },
-      expect: ['#pk-hud-sub', /Unbekannter Bildschirm/],
+      expect: ['#pk-hud-sub', /^Unbekannt: /],
       // the bar shows the reason, the pill an "!" (UI review round 3)
       visible: ['#pk-hud-sub', '.pill-alert'],
     },
