@@ -14,7 +14,7 @@ _(Phase 0, 1 und 2 sind abgeschlossen, alle Review-Tore bestanden. Jetzt kommt P
   - Spielversion 3.9 ohne Probleme, Ranked spielt der Bot nie (D-054).
 
 ## Nächster Schritt
-0. **2026-12-29:** Screenshots neu, Arena-Bühnentest, dann 0.2.2 ausliefern. Spielstärke in „Raus mit dem Alten“ und R-275 brauchen einen Spielstand des Nutzers.
+0. **2026-12-29:** 0.2.2 ausgeliefert. Spielstärke in „Raus mit dem Alten“ und R-275 brauchen einen Spielstand des Nutzers. Offene P2 aus Runde 5 siehe D-097.
 1. **Phase 3 (Kern und Baseline-Run), weitere Inkremente in dieser Reihenfolge:**
    - ~~Hänger bei langen Bosskämpfen (P3a)~~, ~~Run-Logs, Live-Urteil, MAIN-Welt-Fehler (P3b)~~ und ~~Not-Aus, unerwartete Fehler, Speicherprobleme (P3c)~~ sind erledigt (D-037, D-038, D-039).
    - **Jetzt (D-040): Challenge-Modus.** Baseline in der Arena-Challenge messen, dann Todesursachen aus den Run-Logs auswerten und die Spielstärke gezielt verbessern, mit Messung vorher und nachher.
@@ -138,6 +138,7 @@ Die kleinen Funde mit Fix-Idee kommen in ein späteres P3-Inkrement bzw. nach P5
   - Bühnentest „Großer Kehraus“: 30 Runs, 17 Tausche (auch doppelt), keine Hänger. Fund: Der Carry blieb, obwohl nur sein Tausch den Run rettete (0 gegen 0,75). Jetzt geht er, wenn sein Tausch mindestens 0,3 mehr bringt (`9cf943c`).
   - Runde 5: kein P0, 4 P1 behoben (Haltetext ≤ 40 Zeichen, freier Streifen unten, enge Leiste, 8 px Luft, volles Blatt auf dem iPhone, `df5ff21`). P2 offen, siehe D-097.
   - Prüfung: `vitest` 81 Dateien grün, Überdeckungstest 209 bestanden und 3 gewollt übersprungen.
+  - P2 aus Runde 5: Wort in der Pille, „87%“, Siegquote, „+2.000 ₽“ (`e7627c6`). Arena-Bühnentest auf 3.12: 11 Runs ohne Fehlerpause, bester Run bis Giovanni (D-095).
 - **2026-12-29, Version 0.2.2, UI-Review Runde 4 und Bühnentest (D-093, D-095, R-281):**
   - Runde 4 behoben: Leiste ohne Etappe, breiterer Reiter, „Zuletzt“ oben, Log neueste zuerst, 16 px Haltegrund, Pille, Popup mit Zustand, „Wartet 25 s“, „Orden-Stufe (nur Arena)“ (`4ed6007`, `3e8c15e`).
   - Bühnentest: Der Live-Test startet ohne Spielstand eine gesperrte Challenge im Wegwerf-Profil, danach spielt der Bot (`LIVE_STAGE_RUN`). „Raus mit dem Alten“: echtes Markup als Vorlage, 17 Runs, 14 Tausche, keine Hänger (`70bf44c`).

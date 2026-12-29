@@ -21,6 +21,8 @@ Alle nennenswerten Änderungen am Bot. Format nach [Keep a Changelog](https://ke
 - „Raus mit dem Alten“ ist im echten Spiel geprüft: In 17 Test-Runs mit 14 Tauschen hat der Bot jedes Mal selbst gewählt, und dein Starter blieb im Team (D-095).
 - Dein Carry geht in „Raus mit dem Alten“ nur noch, wenn der Run sonst verloren wäre: Die Simulation muss den Tausch klar besser bewerten (D-096).
 - iPhone: Start/Pause bleibt öfter unten in Daumennähe (etwa beim Relikt), hält 8 px Abstand zu den Karten, und ein geöffnetes Blatt zeigt mehr. Die Haltetexte passen auch auf dem iPhone SE in zwei Zeilen (D-097).
+- Die kleine Pille sagt beim Halt in einem Wort, was los ist („Unbekannt“, „Hänger“, „Du spielst“). „Ziele“ zeigt deine Siegquote (D-097).
+- Die Arena-Challenge ist mit Spiel 3.12 im echten Spiel durchgespielt: 11 Runs ohne Hänger (D-095).
 
 - Overlay (UI-Review Runde 3, D-092):
   - Die Leiste sitzt auf dem iPhone, wo es geht, direkt über der untersten Spielknopf-Reihe, etwa im Kampf über SKIP, in Daumenreichweite.
