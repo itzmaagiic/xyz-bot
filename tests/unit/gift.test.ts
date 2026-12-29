@@ -321,6 +321,26 @@ describe('Out With the Old swap (D-094)', () => {
     expect(chooseGift(scr, null, null)).toMatchObject({ selector: sel(0) });
   });
 
+  // R-281, D-095: the real screen from the stage test in the game (throwaway profile, no save)
+  it('the live capture: Venipede joins, Clamperl leaves, the starter Ivysaur stays (stage test)', () => {
+    const d = loadFixture('weekly-old-new-live');
+    expect(detectScreen(d).kind).toBe('gift');
+    const scr = readGiftScreen(d);
+    expect(scr).toMatchObject({
+      phase: 'oldNew',
+      cards: 2,
+      rows: [
+        { index: 0, level: 17, up: 1, down: 0 },
+        { index: 1, level: 17, up: 0, down: 0 },
+      ],
+    });
+    // the bot's simulation in that run: both choices beat the next boss, slot 2 is the carry (log 18:11:35)
+    expect(chooseGift(scr, sim([1, 1], 1), null)).toMatchObject({
+      selector: sel(0),
+      why: expect.stringMatching(/^swap: member 1 \(Lv 17\) leaves/),
+    });
+  });
+
   it('the engine clicks the chosen row instead of pausing on an "unknown gift"', () => {
     const d = loadFixture('weekly-old-new');
     expect(detectScreen(d).kind).toBe('gift');

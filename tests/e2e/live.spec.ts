@@ -2,6 +2,8 @@
  * LIVE run against the real https://pokelike.xyz with the unpacked extension loaded.
  *   LIVE=1 [LIVE_MINUTES=5] [LIVE_SAVE_RUNS=1] [PKBOT_SAVE=/path/to/sanitized-save.json] npx playwright test
  *   [LIVE_CHAL=arena|daily|weekly] [LIVE_LEVEL=0..7 (badge level, 0 = Stufe 1)] [LIVE_STARTER=dex no.] [LIVE_DELAY=ms]
+ *   [LIVE_STAGE_RUN=weekly:<id>:<sub>] stage test without a save (D-095): the harness starts that challenge run,
+ *   the bot plays it; swaps of "Out With the Old" go to PKBOT_OUT/oldnew-swaps.json
  * The run logs are exported through the overlay ("Runs exportieren") into PKBOT_OUT/runs-export.json; with
  * LIVE_SAVE_RUNS=1 they also go to runs/ after the secret scan (R-007, R-148, R-210).
  * PKBOT_SAVE (optional) is a localStorage export WITHOUT cloud tokens; it is only loaded into this throwaway
@@ -66,6 +68,19 @@ test('bot plays the real game without getting stuck', async () => {
       await st.dispatchEvent('change');
     }
   }
+
+  // D-095 stage test: a fresh throwaway profile keeps the challenges locked. The harness starts one through the
+  // game's own start function – the call the challenge page makes on a click. The bot never does this; from the
+  // trainer screen on it plays by itself (takeover below, D-087). Never together with PKBOT_SAVE.
+  const stageRun = process.env.LIVE_STAGE_RUN;
+  if (stageRun) {
+    expect(save, 'LIVE_STAGE_RUN only in a throwaway profile without PKBOT_SAVE').toBeFalsy();
+    expect(stageRun).toMatch(/^weekly:[a-z0-9-]+:[a-z0-9-]+$/);
+    await watchSwaps(page);
+    await startStageRun(page, stageRun);
+    console.log(`[live] stage run started: ${stageRun}`);
+  }
+  let stageRuns = stageRun ? 1 : 0;
 
   const screens = new Map<string, number>();
   const saveChangesByScreen = new Map<string, number>();
@@ -235,6 +250,21 @@ test('bot plays the real game without getting stuck', async () => {
     if (runsTxt) console.log(`[live]    stats: ${runsTxt}`);
     if (process.env.LIVE_DUMP_LEAGUE === '1') await saveLeagueDumps(page);
     const status = await page.locator('#pk-toggle').textContent();
+    // D-095: the stage run is over and the bot stopped at the locked challenges (a fresh profile) – the harness starts
+    // the next stage run while there is time left, the bot takes it over again
+    if (stageRun && status === 'Start' && now < endAt && st.screen === 'title-screen') {
+      const kind = await page
+        .locator('#pk-pause')
+        .getAttribute('data-kind', { timeout: 2000 })
+        .catch(() => null);
+      if (kind === 'config') {
+        stageRuns++;
+        await startStageRun(page, stageRun);
+        console.log(`[live] stage run ${stageRuns} started: ${stageRun}`);
+        await page.locator('#pk-toggle').click();
+        continue;
+      }
+    }
     if (status === 'Start') break; // paused → stop observing
     if (tracker.stalledOn(now) || tracker.msSinceProgress(now) > STALL_MS) break; // judged by liveVerdict below
     if (now >= endAt) {
@@ -292,6 +322,22 @@ test('bot plays the real game without getting stuck', async () => {
   writeFileSync(join(OUT, 'live-run.log'), log);
   const battleLog = await page.evaluate(() => (window as unknown as { __pkBattleLog?: unknown[] }).__pkBattleLog ?? []);
   writeFileSync(join(OUT, 'battle-buttons.json'), JSON.stringify(battleLog, null, 1));
+  if (stageRun) {
+    // D-095, R-281: every swap of "Out With the Old" with the rows the bot saw and the team before and after
+    const swaps = await page.evaluate(() => (window as unknown as { __pkSwaps?: Swap[] }).__pkSwaps ?? []);
+    writeFileSync(join(OUT, 'oldnew-swaps.json'), JSON.stringify(swaps, null, 1));
+    const html = swaps.find((x) => x.html)?.html;
+    if (html) {
+      mkdirSync(join(OUT, 'candidates'), { recursive: true });
+      writeFileSync(join(OUT, 'candidates', 'weekly-old-new-live.html'), html);
+    }
+    for (const x of swaps)
+      console.log(
+        `[live] swap ${x.done + 1}: ${x.before.map((m) => `${m.name} ${m.level}`).join(', ')} → ` +
+          `${(x.after ?? []).map((m) => `${m.name} ${m.level}`).join(', ')} (${x.ms} ms)`,
+      );
+    console.log(`[live] swaps: ${swaps.length} in ${stageRuns} stage runs`);
+  }
   // R-006/R-007: the structured run logs through the overlay's own export (the same path a user takes)
   await page.locator('[data-tab="more"]').click();
   const [dl] = await Promise.all([page.waitForEvent('download'), page.locator('#pk-export-runs').click()]);
@@ -319,6 +365,75 @@ test('bot plays the real game without getting stuck', async () => {
   // R-082/R-190: no progress, an error pause or a hang while running are failures (D-027: 0 hangs)
   expect(verdict, verdict.join(' | ')).toEqual([]);
 });
+
+/** D-095: starts a challenge run through the game's own start function (only in a throwaway profile) */
+async function startStageRun(page: import('@playwright/test').Page, id: string): Promise<void> {
+  await page.evaluate((cid) => {
+    (0, eval)(`void startEndlessRun(CHALLENGE_STAGE, null, null, ${JSON.stringify(cid)})`);
+  }, id);
+  await page.waitForFunction(
+    (cid) => (0, eval)('typeof state !== "undefined" && state ? state.challengeId : null') === cid,
+    id,
+    { timeout: 15_000 },
+  );
+}
+
+interface SwapMon {
+  name: string;
+  level: number;
+  types: string[];
+}
+interface Swap {
+  t: number;
+  done: number;
+  newcomer: { id: number; shiny: boolean } | null;
+  before: SwapMon[];
+  after?: SwapMon[];
+  ms?: number;
+  rows: { slot: string; text: string }[];
+  html: string | null;
+}
+
+/**
+ * D-095, R-281: records each swap of "Out With the Old" in the page – the rows on the screen, the newcomer and the
+ * team before and after the bot's click. Read only; the first screen's markup is kept as a fixture candidate.
+ */
+async function watchSwaps(page: import('@playwright/test').Page): Promise<void> {
+  await page.evaluate(() => {
+    const w = window as unknown as { __pkSwaps: unknown[] };
+    w.__pkSwaps = [];
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const st = () => (0, eval)('typeof state !== "undefined" ? state : null') as any;
+    const team = () =>
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      ((st()?.team ?? []) as any[]).map((m) => ({ name: m.name, level: m.level, types: [...(m.types ?? [])] }));
+    const done = () => (st()?.oldNewDone ?? 0) | 0;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    let open: any = null;
+    setInterval(() => {
+      const rows = document.querySelectorAll<HTMLElement>('#gift-choices.on-rows .on-row');
+      if (rows.length && !open) {
+        const nx = st()?.oldNewNext;
+        open = {
+          t: Date.now(),
+          done: done(),
+          newcomer: nx ? { id: nx.id, shiny: !!nx.shiny } : null,
+          before: team(),
+          rows: Array.from(rows).map((r) => ({
+            slot: r.dataset.gift ?? '',
+            text: (r.textContent ?? '').replace(/\s+/g, ' ').trim(),
+          })),
+          html: w.__pkSwaps.length ? null : (document.getElementById('gift-screen')?.outerHTML ?? null),
+        };
+      } else if (open && done() > open.done) {
+        open.after = team();
+        open.ms = Date.now() - open.t;
+        w.__pkSwaps.push(open);
+        open = null;
+      }
+    }, 100);
+  });
+}
 
 /**
  * League lab (D-062): copies `state` and `endlessState` once per run when the league boss screen opens before its

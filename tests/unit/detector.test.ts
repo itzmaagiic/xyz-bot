@@ -34,6 +34,7 @@ const cases: [string, string, string | null][] = [
   ['title-app-menu', 'title', 'game-menu'],
   // D-094 (v3.12): the swap after each boss of "Raus mit dem Alten" reuses the gift screen
   ['weekly-old-new', 'gift', null],
+  ['weekly-old-new-live', 'gift', null],
   ['tower-select', 'tower-select', null],
 ];
 
