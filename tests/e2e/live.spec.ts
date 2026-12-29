@@ -176,6 +176,21 @@ test('bot plays the real game without getting stuck', async () => {
   // the last minutes is judged as well (until the next progress or the screen budget, at most STALL_MS)
   const NO_FIXTURE = new Set(['endless-stage-complete', 'win-screen', 'transition-screen', 'stat-buff-screen']);
   const captured = new Set<string>();
+  const keepCandidate = async (screen: string) => {
+    if (captured.has(screen)) return;
+    captured.add(screen);
+    const dir = join(OUT, 'candidates');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${screen}.html`), await page.content().catch(() => ''));
+    console.log(`[live]    candidate fixture kept: ${screen}`);
+  };
+  // R-275: the bot clicks a stage-complete screen away within a second – the 2 s sampling below misses it, so each
+  // screen without a fixture is also watched for directly and kept the moment it shows
+  for (const id of NO_FIXTURE)
+    void page
+      .waitForSelector(`#${id}.active`, { state: 'attached', timeout: MINUTES * 60_000 + STALL_MS })
+      .then(() => keepCandidate(id))
+      .catch(() => undefined);
   const tracker = new ProgressTracker(Date.now());
   tracker.observe(sample(first), Date.now());
   const endAt = start + MINUTES * 60_000;
@@ -194,13 +209,7 @@ test('bot plays the real game without getting stuck', async () => {
     console.log(`[live]    decision: ${await page.locator('#pk-decision').textContent()}`);
     // R-224, R-275: the first sight of a screen without a fixture is kept raw in PKBOT_OUT/candidates/ (gitignored);
     // it becomes a fixture only after cleaning (core/log/snapshot.ts) and the secret scan
-    if (NO_FIXTURE.has(st.screen) && !captured.has(st.screen)) {
-      captured.add(st.screen);
-      const dir = join(OUT, 'candidates');
-      mkdirSync(dir, { recursive: true });
-      writeFileSync(join(dir, `${st.screen}.html`), await page.content().catch(() => ''));
-      console.log(`[live]    candidate fixture kept: ${st.screen}`);
-    }
+    if (NO_FIXTURE.has(st.screen)) await keepCandidate(st.screen);
     // R-214, D-087: the save's run was not started by this bot – the live test hands it over like the player would
     const takeover = await page
       .locator('#pk-hud-sub[data-kind="takeover"]')
@@ -209,6 +218,9 @@ test('bot plays the real game without getting stuck', async () => {
     if (takeover > 0) {
       console.log('[live]    takeover: ▶ hands the run over (R-214)');
       await page.locator('#pk-toggle').click();
+      // the toggle turns to "Pause" a frame later – read it before that and the loop would stop as if paused
+      await expect(page.locator('#pk-toggle')).toHaveText('Pause', { timeout: 5000 });
+      continue;
     }
     // persistent win/loss counter of the overlay – a champion win can't slip through the 2 s sampling
     const statsRow = await page
@@ -235,8 +247,11 @@ test('bot plays the real game without getting stuck', async () => {
   // #pk-pause only exists while paused – never wait for it (a still-running bot is not a failure by itself)
   const pauseEl = page.locator('#pk-pause');
   const paused = (await pauseEl.count()) > 0;
-  const pauseReason = paused ? await pauseEl.textContent({ timeout: 2000 }) : null;
-  const pauseKind = (paused ? await pauseEl.getAttribute('data-kind', { timeout: 2000 }) : null) as PauseKind | null;
+  // the bot may start again between count() and the reads – then there is no pause to report
+  const pauseReason = paused ? await pauseEl.textContent({ timeout: 2000 }).catch(() => null) : null;
+  const pauseKind = (
+    paused ? await pauseEl.getAttribute('data-kind', { timeout: 2000 }).catch(() => null) : null
+  ) as PauseKind | null;
   const running = (await page.locator('#pk-toggle').textContent({ timeout: 2000 })) !== 'Start';
   const endNow = Date.now();
   const progressEvents = tracker.events;
